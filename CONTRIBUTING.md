@@ -2,15 +2,15 @@
 
 Welcome to **MLTheta**! We are building a free, visual, interactive machine learning textbook for college and undergraduate students.
 
-To support **10 to 20 contributors** working concurrently without stepping on each other's toes or causing merge conflicts, please follow this topic-distribution guide.
+To support **10 to 20 contributors** working concurrently without stepping on each other's toes or causing merge conflicts, please follow this topic-distribution and formatting guide.
 
 ---
 
 ## 🎯 Core Philosophy: 1 Contributor = 1 Branch = 1 Topic
 
-Every contributor works on **one specific topic** in **one dedicated branch**. 
+Every contributor works on **one specific topic** in **one dedicated branch**.
 
-Because each topic has its own distinct `.mdx` file, 20 people can work in parallel with **zero merge conflicts** as long as everyone sticks to their assigned topic file.
+Because each topic has its own distinct `.mdx` file and figure component, contributors can work in parallel with **zero merge conflicts** as long as everyone sticks to their assigned topic files.
 
 ---
 
@@ -24,7 +24,7 @@ Before writing any code, claim your topic so other contributors know it is taken
 4. Move the issue to **In Progress**.
 
 ### Step 2: Create Your Topic Branch
-Always branch from the latest `main` branch. Use the naming convention:
+Always branch from the latest `main` branch using the naming convention:
 ```bash
 git checkout main
 git pull origin main
@@ -41,71 +41,221 @@ git checkout -b content/deep-learning/backpropagation
 
 ---
 
-### Step 3: Write Your Topic & Quizzes
+### Step 3: File Ownership
 
-Your topic lives in:
-```text
-src/content/<part>/<chapter>/<topic-slug>.mdx
-```
+#### Files You OWN (Allowed to Create / Edit):
+- ✅ `src/content/<part>/<chapter>/<topic-slug>.mdx` — Your topic lesson and quizzes.
+- ✅ `src/components/figures/<TopicName>Figure.tsx` — Your interactive graph editor / figure component.
+- ✅ `public/images/<topic-slug>/*` — Your static diagrams and visual charts.
+- ✅ `src/lib/contentRegistry.ts` — Register your MDX import if adding a new lesson.
 
-#### What Files You OWN (Allowed to Edit):
-- ✅ `src/content/<part>/<chapter>/<topic-slug>.mdx` — Your topic content.
-- ✅ `public/images/<topic-slug>/*` — Your diagrams and visual charts.
-- ✅ `public/resources/<topic-slug>/*` — Optional offline PDF notes or cheatsheets.
-- ✅ `src/components/figures/<topic-slug>/*` — Optional interactive React slider/figure.
+#### Online Study Notes & PDFs (`mltheta/resources`):
+- 🌐 **Do NOT commit PDFs or notebooks into `public/resources/`** in this repo.
+- Upload downloadable PDFs, LaTeX notes, cheat sheets, and Jupyter notebooks to the [`mltheta/resources`](https://github.com/mltheta/resources) repository under:
+  ```text
+  <part>/<chapter>/<topic-slug>/
+  ```
+- The web app automatically syncs files from `mltheta/resources` on GitHub (both live in the browser and at build time via `npm run sync:resources`).
 
-#### What Files NOT to Touch:
-- ❌ `src/lib/toc.ts` — The repository maintainer marks `done: true` when merging your PR to avoid 20-person merge conflicts.
+#### Files NOT to Touch (Unless Coordinated):
+- ❌ `src/lib/toc.ts` — Maintainers mark `done: true` when merging your PR to avoid merge conflicts (if testing locally, revert or coordinate before PR).
 - ❌ `package.json` / `package-lock.json` — Do not install new dependencies without prior approval.
 - ❌ `android/*`, `src/app/layout.tsx`, `src/app/globals.css` — Core infrastructure files.
 
 ---
 
-### Step 4: Topic Quality Checklist
+## ✍️ Step 4: Concept Lesson Format & Rules
 
-Every completed chapter must meet these pedagogical standards:
+Use [`src/content/classical-ml/supervised-regression/linear-regression.mdx`](src/content/classical-ml/supervised-regression/linear-regression.mdx) as your **canonical reference template**. Every concept lesson must follow the exact same UI components, section order, interactive graph editor style, and pedagogical standards.
 
-1. **Target Audience**: High school and university students learning ML concepts for the first time.
-2. **Visual & Intuitive**: Explain ideas using geometric analogies, coordinate spaces, and visual intuition before introducing mathematical formulas.
-3. **Responsive LaTeX Math**:
-   - Wrap all multi-line equations inside `\begin{aligned} ... \end{aligned}` with `&=` alignment.
-   - Never leave unwrapped `\\` or `&` directly inside `$$ ... $$` (this causes KaTeX parse errors on mobile).
-   - Break long equations across lines so they fit comfortably on mobile phone screens.
-4. **Comprehensive Interactive Quiz**:
-   - Provide **15 to 25 MCQs** using the `<Quiz questions={[...]} />` component.
-   - Every question must include a thorough `explanation` note explaining *why* the correct answer is true and *why* common traps fail.
-   - Note: The app automatically enforces a 3-second study countdown on incorrect answers so students read your notes!
-5. **Takeaways & Self-Check**:
-   - Include `<TeachThisCard />` summarizing the one-liner, 4 key takeaways, and the #1 common trap.
-   - Include `<ExplainInOwnWords />` checklist.
-   - Include `<ResourcesSection />` with offline/reading materials.
+### 1. Required MDX Imports & Metadata
+```tsx
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { YourTopicFigure } from '@/components/figures/YourTopicFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Your Topic Title',
+  description: 'One-sentence summary of what the student will master.',
+};
+```
+
+### 2. Required 8-Section Structure (Same Order as `linear-regression.mdx`)
+Every concept page must use `<Section label="...">` (not `title=`) with these exact 8 sections:
+
+1. **`<Section label="What is it?">`**
+   - Clear beginner-friendly definition + motivating real-world table/example.
+2. **`<Section label="Why we need it">`**
+   - 3–4 concrete real-world applications and why simpler baselines fail.
+3. **`<Section label="Explained in detail">`**
+   - Place your interactive `<YourTopicFigure />` right at the start or core of the explanation.
+   - Build geometric/visual intuition first before formal math.
+   - Use `<Analogy>` for everyday mental models and `<Callout kind="tip" | "warning" | "info">` for key insights and common pitfalls.
+   - Embed static diagrams from `public/images/<topic-slug>/`.
+4. **`<Section label="What to try">`**
+   - Give students 4–5 concrete experiments to try on your interactive graph editor (referencing specific presets, sliders, toggles, or dragging points).
+5. **`<Section label="Notes & Formula">`**
+   - Summarize all key equations using `<Formula label="...">...</Formula>`.
+   - Follow immediately with `<SymbolTable rows={[{ symbol: '...', meaning: '...' }]} />` defining every symbol used.
+6. **`<Section label="Quiz">`**
+   - 15–25 interactive multiple-choice questions via `<Quiz questions={[...]} />`.
+7. **`<Section label="Teach & Solidify">`**
+   - `<TeachThisCard oneLiner="..." takeaways={[...]} commonTrap="..." />`
+   - `<ExplainInOwnWords subchapterSlug="<topic-slug>" topicTitle="..." referenceChecklist={[...]} />`
+8. **`<Section label="Resources & GitHub">`**
+   - `<ResourcesSection githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>" items={[...]} />`
 
 ---
 
-### Step 5: Test Locally & Open a Pull Request
+### 3. Interactive Graph Editor Rules (Match `LinearRegressionFigure.tsx`)
+Use [`src/components/figures/LinearRegressionFigure.tsx`](src/components/figures/LinearRegressionFigure.tsx) as the exact blueprint for every interactive figure:
 
-Before pushing, always run the production build to ensure there are no syntax, TypeScript, or KaTeX errors:
+- **Wrapper**: Always wrap your visualization in `<FigureBox>` (`@/components/figures/FigureBox`) with:
+  - `title` and `caption` (no `subtitle` prop).
+  - `controls`: placed in the controls slot using shared UI primitives from `@/components/figures/FigureControls` (`Presets`, `Slider`, `Toggle`) plus a Reset button.
+  - `liveValues`: a dark telemetry panel (`bg-slate-900 text-white rounded-xl p-3`) displaying live equation values, loss/cost metrics, and model parameters as the student interacts.
+- **Interactive Canvas**:
+  - Use `d3` inside a responsive SVG (`viewBox="0 0 W H"`, `preserveAspectRatio="xMidYMid meet"`).
+  - Support **direct manipulation** where applicable (e.g., draggable data points via `d3.drag()`, clickable class toggles, live decision boundary/curve updates, hover tooltips).
+- **Presets & Modes**:
+  - Include **4 curated presets** (e.g., clean/ideal data, noisy/overlapping data, outlier sensitivity, edge case) and at least one view `Toggle` (e.g., showing residuals, loss contours, or decision regions).
+
+---
+
+### 4. Necessary Images & Diagrams
+- Save all static diagrams inside `public/images/<topic-slug>/` (e.g., `public/images/logistic-regression/01_linear_vs_sigmoid.png`).
+- Reference them in MDX using root-relative paths:
+  ```mdx
+  ![Caption describing the diagram](/images/<topic-slug>/01_diagram.png)
+  ```
+- Include diagrams for concepts that benefit from visual comparison (e.g., failure mode vs. fix, pipeline architecture, loss curve comparison, or geometric intuition).
+- Use clean light backgrounds, crisp typography, and high-contrast colorblind-friendly palettes.
+
+---
+
+### 5. Equations & Mobile-First LaTeX Rules
+Many students read MLTheta on mobile phones. Follow these strict KaTeX rules:
+
+- **Wrap multi-line display math** inside `\begin{aligned} ... \end{aligned}` with `&=` alignment:
+  ```latex
+  $$
+  \begin{aligned}
+  z &= wx + b \\
+  \hat{y} &= \sigma(z) = \frac{1}{1 + e^{-z}}
+  \end{aligned}
+  $$
+  ```
+- **Keep lines short for mobile**: Break long equations across multiple lines (aim for ~30–35 visible characters per line) so they do not clip on narrow mobile screens.
+- **Never use JSX template literals inside `<Formula>`**:
+  - ✅ Good:
+    ```mdx
+    <Formula label="Prediction Equation">
+      $\hat{y} = \beta_0 + \beta_1 x$
+    </Formula>
+    ```
+  - ✅ Good (multi-line):
+    ```mdx
+    <Formula label="Binary Cross-Entropy Loss">
+
+    $$
+    \begin{aligned}
+    \mathcal{L}(w,b) = -\frac{1}{n}\sum_{i=1}^{n}\Big[ &y_i\log\hat{y}_i \\
+    &+ (1{-}y_i)\log(1{-}\hat{y}_i) \Big]
+    \end{aligned}
+    $$
+
+    </Formula>
+    ```
+  - ❌ Bad: `{`$$\\begin{aligned}...$$`}` (double-escapes backslashes and renders raw LaTeX text).
+- Never leave bare `\\` or `&` outside `\begin{aligned}` / `\begin{cases}` inside `$$ ... $$`.
+
+---
+
+### 6. Quiz Bank Rules
+Provide **15 to 25 MCQs** using `<Quiz questions={[...]} />`. Every question object must include:
+```ts
+{
+  id: '<topic-slug>-q1',
+  kind: 'mcq',
+  text: 'Question prompt here (supports inline $LaTeX$)?',
+  options: ['Option A', 'Option B', 'Option C', 'Option D'],
+  correctIndex: 1,
+  explanation: 'Clear explanation of why Option B is right and why the common traps fail.',
+  figureHint: 'Optional hint pointing the student back to a preset or slider in the figure.',
+}
+```
+- Note: The app enforces a 3-second study countdown on wrong answers so students read your `explanation`.
+
+---
+
+### 7. Online Resources (`<ResourcesSection>`)
+Include online resources in `<ResourcesSection>` at the bottom of the lesson:
+```tsx
+<ResourcesSection
+  githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Solutions',
+      type: 'github',
+      description: 'Direct link to LaTeX derivations, compiled PDFs, and notebooks in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/<part>/<chapter>/<topic-slug>',
+    },
+    {
+      title: '<Topic> Lecture Notes (PDF)',
+      type: 'pdf',
+      description: 'Compiled LaTeX reference notes covering derivations and worked examples.',
+      url: 'https://github.com/mltheta/resources/blob/main/<part>/<chapter>/<topic-slug>/<filename>.pdf',
+    },
+    {
+      title: 'Curated Video Lecture (e.g., StatQuest / 3Blue1Brown)',
+      type: 'video',
+      description: 'Visual explanation of the core intuition.',
+      url: 'https://www.youtube.com/watch?v=...',
+    },
+    {
+      title: 'Official Library Documentation',
+      type: 'cheatsheet',
+      description: 'Reference guide for practical implementation.',
+      url: 'https://scikit-learn.org/...',
+    },
+  ]}
+/>
+```
+- Valid `type` values: `'github' | 'pdf' | 'video' | 'book' | 'paper' | 'cheatsheet' | 'code'`.
+- Upload any downloadable PDFs/notebooks to `mltheta/resources` on GitHub so they also appear automatically in the **Topic Resources** download panel and `/resources` vault.
+
+---
+
+## 🧪 Step 5: Test Locally & Open a Pull Request
+
+Before pushing, always run lint and the production build to verify there are no TypeScript, ESLint, or KaTeX errors:
 
 ```bash
+npm run lint
 npm run build
 ```
 
-If the build outputs `✓ Generating static pages (176/176)` with 0 errors:
+If both pass with 0 errors:
 
 ```bash
-git add src/content/<part>/<chapter>/<topic-slug>.mdx public/
+git add src/ public/images/
 git commit -m "feat(content): add <topic-name> interactive chapter and quiz bank"
 git push origin content/<part-slug>/<topic-slug>
 ```
 
 Then go to GitHub and click **"Compare & pull request"**:
-- Target: `main`
-- PR Title: `feat(content): <Topic Name>`
-- Description: Link the issue you claimed (e.g., `Closes #12`).
+- **Target**: `main`
+- **PR Title**: `feat(content): <Topic Name>`
+- **Description**: Link the issue you claimed (e.g., `Closes #12`).
 
 ---
 
-## 🤝 Questions & Review Process
+## 🤝 Review Process
 
-- Once your PR is submitted, maintainers will review the pedagogical flow, visual formatting, and quiz explanations.
-- Once approved, your PR will be **Squashed and Merged** into `main`, and your topic will go live on the website and offline Android app!
+- Maintainers will review your interactive graph editor, pedagogical flow, mobile equation formatting, and quiz explanations.
+- Once approved, your PR will be **Squashed and Merged** into `main`, and your topic will go live on the web and offline Android app!
