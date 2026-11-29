@@ -232,6 +232,29 @@ Include online resources in `<ResourcesSection>` at the bottom of the lesson:
 
 ---
 
+## 🔌 Connecting Your `.mdx` and `.tsx` to the Webpage
+
+Creating the `.mdx` and `.tsx` files alone is not enough — you must wire them up so the page renders instead of showing **"Lesson In Preparation"**:
+
+1. **Connect `<TopicName>Figure.tsx` → `.mdx` Lesson**:
+   Import and render your interactive graph editor inside `<Section label="Explained in detail">` in `src/content/<part>/<chapter>/<topic-slug>.mdx`:
+   ```tsx
+   import { YourTopicFigure } from '@/components/figures/YourTopicFigure';
+   ...
+   <YourTopicFigure />
+   ```
+2. **Connect `.mdx` Lesson → Webpage (`src/lib/contentRegistry.ts`)**:
+   Register your topic path in `contentRegistry` inside `src/lib/contentRegistry.ts`:
+   ```ts
+   '<part>/<chapter>/<topic-slug>': () =>
+     import('@/content/<part>/<chapter>/<topic-slug>.mdx'),
+   ```
+   This maps `/learn/<part>/<chapter>/<topic-slug>` to your MDX content.
+3. **Navigation Badge (`src/lib/toc.ts`)**:
+   Your topic slug is already listed in `src/lib/toc.ts`. Maintainers add `done: true` to your subchapter entry when merging your PR (you can test it locally before opening the PR).
+
+---
+
 ## 🧪 Step 5: Test Locally & Open a Pull Request
 
 Before pushing, always run lint and the production build to verify there are no TypeScript, ESLint, or KaTeX errors:
