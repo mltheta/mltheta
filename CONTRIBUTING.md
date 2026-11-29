@@ -49,13 +49,13 @@ git checkout -b content/deep-learning/backpropagation
 - ✅ `public/images/<topic-slug>/*` — Your static diagrams and visual charts.
 - ✅ `src/lib/contentRegistry.ts` — Register your MDX import if adding a new lesson.
 
-#### Online Study Notes & PDFs (`resources/<part>/<chapter>/<topic>`):
-- 🌐 **Do NOT commit PDFs or notebooks into `public/resources/`** in this repo.
-- Alongside adding the concept webpage here, upload your topic's downloadable PDFs, LaTeX notes, cheat sheets, and Jupyter notebooks to the [`mltheta/resources`](https://github.com/mltheta/resources) repository under:
+#### Online Study Notes & PDFs (Separate `mltheta/resources` Repo):
+- 🌐 **Do NOT commit any resource files (PDFs, LaTeX, notebooks, etc.) into the `mltheta` repo** (`public/resources/` or anywhere else).
+- Alongside adding the concept webpage here, upload your topic's downloadable PDFs, LaTeX notes, cheat sheets, and Jupyter notebooks to the separate [`mltheta/resources`](https://github.com/mltheta/resources) repository under:
   ```text
-  resources/<part>/<chapter>/<topic>/
+  <part>/<chapter>/<topic>/
   ```
-  Example: `resources/classical-ml/supervised-classification/logistic-regression/logistic_regression.pdf`
+  Example in `mltheta/resources`: `classical-ml/supervised-classification/logistic-regression/logistic_regression.pdf`
 - The web app automatically syncs files from `mltheta/resources` on GitHub (both live in the browser and at build time via `npm run sync:resources`), so they immediately appear on your concept webpage's **Topic Resources** panel and in the `/resources` vault.
 
 #### Files NOT to Touch (Unless Coordinated):
@@ -228,7 +228,7 @@ Include online resources in `<ResourcesSection>` at the bottom of the lesson:
 />
 ```
 - Valid `type` values: `'github' | 'pdf' | 'video' | 'book' | 'paper' | 'cheatsheet' | 'code'`.
-- Always upload your topic's PDFs/notebooks to `resources/<part>/<chapter>/<topic>/` in [`mltheta/resources`](https://github.com/mltheta/resources) along with your webpage PR so they appear automatically in the **Topic Resources** download panel and `/resources` vault.
+- Always upload your topic's PDFs/notebooks to `<part>/<chapter>/<topic>/` in the separate [`mltheta/resources`](https://github.com/mltheta/resources) repository (never inside `mltheta/mltheta`) along with your webpage PR so they appear automatically in the **Topic Resources** download panel and `/resources` vault.
 
 ---
 
