@@ -1,0 +1,377 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section,
+  Callout,
+  Analogy,
+  Formula,
+  SymbolTable,
+  Divider,
+} from '@/components/subchapter/SubchapterBlocks';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+import { LogisticRegressionFigure } from '@/components/figures/LogisticRegressionFigure';
+
+export const metadata = {
+  title: 'Logistic Regression',
+  description:
+    'Master binary classification from intuition to mathematical foundations: odds, log-odds, sigmoid, binary cross-entropy, gradient descent, and regularization.',
+};
+
+<Section title="What is it?">
+  **Logistic Regression** is a supervised classification algorithm that predicts the **probability** that an input belongs to a particular class (for example, `1` for Spam vs `0` for Not Spam, or Malignant vs Benign).
+
+  Despite having "regression" in its name, it is a **classification** algorithm. It first computes a linear score $z = w^T x + b$, and then passes $z$ through the **sigmoid function** $\sigma(z)$ to squash the output into a valid probability between $0$ and $1$.
+
+  <Analogy>
+    Think of a **dimmer switch with a soft threshold**. A linear model is like a ramp that keeps going up forever ($-\infty$ to $+\infty$). The sigmoid function bends that ramp into an S-curve so that very negative scores approach $0\%$, very positive scores approach $100\%$, and $z = 0$ sits right at $50\%$.
+  </Analogy>
+</Section>
+
+<Section title="Why we need it">
+  If we try to use **Linear Regression** for binary classification ($y \in \{0, 1\}$), two things break immediately:
+  - **Unbounded predictions**: A straight line can predict $1.4$ or $-0.3$, which are meaningless as probabilities.
+  - **Outlier sensitivity**: A single extreme positive point can tilt the entire regression line and shift the $0.5$ decision threshold.
+
+  <img
+    src="/images/logistic-regression/01_linear_vs_sigmoid.png"
+    alt="Comparison of Linear Regression unbounded fit vs Logistic Regression bounded S-curve"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  Logistic Regression solves both problems by modeling the **probability** $P(y=1 \mid x) \in (0, 1)$ directly and optimizing a **convex** log-loss objective.
+</Section>
+
+<Section title="Explained in detail">
+  ### 1. The Pipeline: Linear Score to Probability
+  Every prediction in Logistic Regression follows a clean two-step pipeline:
+  1. **Linear Combination (Logit)**: Compute $z = w^T x + b$.
+  2. **Sigmoid Activation**: Map $z$ to $\hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}$.
+
+  <img
+    src="/images/logistic-regression/logistic_pipeline.png"
+    alt="Logistic regression pipeline from features x through linear score z and sigmoid to probability"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  ### 2. Odds, Log-Odds, and the Sigmoid Function
+  Why does the sigmoid function have the exact form $\frac{1}{1 + e^{-z}}$? It comes from **odds** and **log-odds (logit)**.
+
+  If an event has probability $p$, its **odds** are $\frac{p}{1-p}$ (the ratio of success to failure). Taking the natural logarithm gives the **log-odds**, which ranges from $-\infty$ to $+\infty$—matching a linear function $w^T x + b$:
+
+  <Formula>
+    {`$$\\log\\left(\\frac{p}{1 - p}\\right) = w^T x + b$$`}
+  </Formula>
+
+  Solving this equation for $p$ yields the sigmoid function $\sigma(z)$. Notice that $\sigma(-z) = 1 - \sigma(z)$, and its derivative has the remarkably clean form:
+
+  <Formula>
+    {`$$\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$$`}
+  </Formula>
+
+  <img
+    src="/images/logistic-regression/sigmoid_curve.png"
+    alt="Sigmoid curve showing S-shape between 0 and 1 with inflection at z=0"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  ### 3. Geometric Meaning: Decision Boundaries
+  When we classify $\hat{y} \ge 0.5$ as Class $1$ and $\hat{y} < 0.5$ as Class $0$, the boundary occurs where $\sigma(z) = 0.5$, which is simply the **hyperplane** $w^T x + b = 0$.
+
+  - The weight vector $w$ is **orthogonal (perpendicular)** to the decision boundary and points toward Class $1$.
+  - The magnitude $\|w\|$ controls how **steep** the probability transition is across the boundary.
+  - The bias $b$ shifts the boundary away from the origin.
+
+  <img
+    src="/images/logistic-regression/02_decision_boundary.png"
+    alt="2D linear decision boundary separating Class 0 and Class 1 with probability field"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  ### 4. Why Not MSE? Binary Cross-Entropy (Log-Loss)
+  If we plug $\hat{y} = \sigma(w^T x + b)$ into Mean Squared Error (MSE), the resulting loss surface is **non-convex** with flat plateaus where gradients vanish.
+
+  Instead, we derive the loss from **Maximum Likelihood Estimation (MLE)** assuming $y_i \sim \text{Bernoulli}(\hat{y}_i)$. Maximizing the log-likelihood is equivalent to minimizing **Binary Cross-Entropy (BCE)**, which is **strictly convex**:
+
+  <img
+    src="/images/logistic-regression/03_mse_vs_bce.png"
+    alt="MSE with sigmoid vs strictly convex Binary Cross-Entropy loss"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  ### 5. Optimization & Regularization
+  Because BCE has no closed-form solution (unlike Ordinary Least Squares), we minimize it iteratively using **Gradient Descent**:
+
+  <img
+    src="/images/logistic-regression/gradient_descent.png"
+    alt="Gradient descent stepping down a convex loss bowl toward the global minimum"
+    className="w-full rounded-xl border border-zinc-800 my-4"
+  />
+
+  To prevent weights from growing to $\pm\infty$ on linearly separable data—and to reduce overfitting—we add **L2 (Ridge)** or **L1 (Lasso)** regularization to the loss:
+  - **Feature scaling** (standardization) is strongly recommended so gradient descent converges smoothly and regularization penalizes all features fairly.
+  - **Threshold tuning**: While $0.5$ is the default, you can lower the threshold (e.g., $0.3$) to prioritize **recall** (medical screening) or raise it (e.g., $0.8$) to prioritize **precision** (spam filtering).
+</Section>
+
+<LogisticRegressionFigure />
+
+<Section title="What to try">
+  Use the interactive explorer above to build intuition:
+  - **1D Sigmoid Curve**: Increase $w$ from $1.5$ to $4.0$ and watch the S-curve become steeper. Slide $b$ to shift the curve left or right.
+  - **Threshold**: Move the threshold $t$ from $0.5$ to $0.8$ and observe how the decision boundary shifts without changing the underlying probability curve.
+  - **2D Decision Boundary**: Switch to **2D Decision Boundary**, try the **Overlapping** preset, and see how no linear boundary can achieve $100\%$ accuracy, even though log-loss still finds the best probabilistic separator.
+</Section>
+
+<Section title="Notes & Formula">
+  <Formula>
+    {`$$\\begin{aligned}
+z &= w^T x + b \\\\
+\\hat{y} &= \\sigma(z) = \\frac{1}{1 + e^{-z}}
+\\end{aligned}$$`}
+  </Formula>
+
+  <Formula>
+    {`$$\\begin{aligned}
+\\mathcal{L}(w, b) = -\\frac{1}{n} \\sum_{i=1}^{n} \\Big[ &y_i \\log(\\hat{y}_i) \\\\
+&+ (1 - y_i)\\log(1 - \\hat{y}_i) \\Big]
+\\end{aligned}$$`}
+  </Formula>
+
+  <Formula>
+    {`$$\\begin{aligned}
+\\nabla_w \\mathcal{L} &= \\frac{1}{n} X^T (\\hat{y} - y) \\\\
+\\frac{\\partial \\mathcal{L}}{\\partial b} &= \\frac{1}{n} \\sum_{i=1}^{n} (\\hat{y}_i - y_i)
+\\end{aligned}$$`}
+  </Formula>
+
+  <SymbolTable
+    rows={[
+      { symbol: 'x', meaning: 'Input feature vector in ℝᵈ' },
+      { symbol: 'w, b', meaning: 'Weight vector and scalar bias' },
+      { symbol: 'z', meaning: 'Linear score (logit), wᵀx + b' },
+      { symbol: 'σ(z)', meaning: 'Sigmoid probability in (0, 1)' },
+      { symbol: 'ŷ', meaning: 'Predicted probability P(y = 1 | x)' },
+      { symbol: 'L(w, b)', meaning: 'Binary Cross-Entropy (Log-Loss)' },
+    ]}
+  />
+
+  <Callout type="tip" title="Clean Gradient Identity">
+    Even though Logistic Regression applies the nonlinear sigmoid function, the gradient of BCE with respect to $w$ has the exact same form $\frac{1}{n} X^T(\hat{y} - y)$ as Linear Regression!
+  </Callout>
+</Section>
+
+<Quiz
+  questions={[
+    {
+      id: 'lr-q1',
+      kind: 'mcq',
+      text: 'What is the output range of the sigmoid function σ(z) for any real number z?',
+      options: ['(-∞, +∞)', '[0, 1]', '(0, 1)', '[-1, 1]'],
+      correctIndex: 2,
+      explanation: 'For finite real z, 1 / (1 + e^{-z}) is strictly between 0 and 1, approaching 0 as z → -∞ and 1 as z → +∞.',
+    },
+    {
+      id: 'lr-q2',
+      kind: 'mcq',
+      text: 'Why is Linear Regression unsuitable for binary classification?',
+      options: [
+        'It cannot handle more than one feature',
+        'Its predictions are unbounded and sensitive to extreme outliers',
+        'It always has 0% accuracy',
+        'It requires categorical features only',
+      ],
+      correctIndex: 1,
+      explanation: 'Linear Regression outputs values outside [0, 1] and extreme points can tilt the line, shifting the 0.5 threshold.',
+    },
+    {
+      id: 'lr-q3',
+      kind: 'mcq',
+      text: 'In Logistic Regression, what does the linear score z = wᵀx + b represent?',
+      options: [
+        'The predicted probability',
+        'The log-odds (logit) of class 1',
+        'The squared error',
+        'The classification threshold',
+      ],
+      correctIndex: 1,
+      explanation: 'Setting log(p / (1 - p)) = wᵀx + b and solving for p gives the sigmoid function.',
+    },
+    {
+      id: 'lr-q4',
+      kind: 'mcq',
+      text: 'What is the value of σ(0)?',
+      options: ['0', '0.25', '0.5', '1'],
+      correctIndex: 2,
+      explanation: 'σ(0) = 1 / (1 + e^0) = 1 / 2 = 0.5.',
+    },
+    {
+      id: 'lr-q5',
+      kind: 'mcq',
+      text: 'What is the derivative of the sigmoid function σ(z)?',
+      options: ['σ(z)²', 'σ(z)(1 - σ(z))', '1 - σ(z)', 'e^{-z}'],
+      correctIndex: 1,
+      explanation: 'Differentiating (1 + e^{-z})^{-1} simplifies cleanly to σ(z)(1 - σ(z)).',
+    },
+    {
+      id: 'lr-q6',
+      kind: 'mcq',
+      text: 'Why do we use Binary Cross-Entropy instead of MSE with sigmoid?',
+      options: [
+        'MSE is non-convex with flat plateaus when combined with sigmoid',
+        'MSE cannot be differentiated',
+        'BCE has a closed-form solution',
+        'BCE always equals zero',
+      ],
+      correctIndex: 0,
+      explanation: 'BCE is strictly convex for Logistic Regression, guaranteeing a single global minimum.',
+    },
+    {
+      id: 'lr-q7',
+      kind: 'mcq',
+      text: 'Geometrically, what is the decision boundary of Logistic Regression in ℝᵈ?',
+      options: [
+        'A parabola',
+        'A circle',
+        'A hyperplane wᵀx + b = 0 (at threshold 0.5)',
+        'A step function',
+      ],
+      correctIndex: 2,
+      explanation: 'At threshold 0.5, σ(wᵀx + b) = 0.5 corresponds to wᵀx + b = 0, which is a linear hyperplane.',
+    },
+    {
+      id: 'lr-q8',
+      kind: 'mcq',
+      text: 'How does increasing ||w|| affect the sigmoid curve?',
+      options: [
+        'It shifts the curve horizontally',
+        'It makes the transition around the boundary steeper',
+        'It flattens the curve into a horizontal line',
+        'It changes the maximum value from 1 to 2',
+      ],
+      correctIndex: 1,
+      explanation: 'Larger ||w|| scales z = wᵀx + b, making σ(z) transition more sharply from 0 to 1.',
+    },
+    {
+      id: 'lr-q9',
+      kind: 'mcq',
+      text: 'If y = 1 and the model predicts ŷ → 0, what happens to the Binary Cross-Entropy loss?',
+      options: [
+        'It approaches 0',
+        'It approaches 1',
+        'It approaches +∞',
+        'It becomes negative',
+      ],
+      correctIndex: 2,
+      explanation: 'When y = 1, the loss is -log(ŷ), which grows toward +∞ as ŷ → 0.',
+    },
+    {
+      id: 'lr-q10',
+      kind: 'mcq',
+      text: 'Does Logistic Regression have a closed-form solution like Ordinary Least Squares?',
+      options: [
+        'Yes, w = (XᵀX)^{-1}Xᵀy',
+        'No, it is solved iteratively using methods like Gradient Descent',
+        'Yes, using the median of x',
+        'Only when d = 1',
+      ],
+      correctIndex: 1,
+      explanation: 'Because of the nonlinear sigmoid in the gradient equation, there is no closed-form solution.',
+    },
+    {
+      id: 'lr-q11',
+      kind: 'mcq',
+      text: 'What happens if you train unregularized Logistic Regression on perfectly linearly separable data?',
+      options: [
+        'Weights converge to 0',
+        'Weights grow toward ±∞ to push probabilities to 0 and 1',
+        'The loss becomes negative',
+        'Gradient descent stops after 1 step',
+      ],
+      correctIndex: 1,
+      explanation: 'To drive σ(z) → 1 and 0, ||w|| must grow without bound; L2 regularization prevents this.',
+    },
+    {
+      id: 'lr-q12',
+      kind: 'mcq',
+      text: 'Why is feature standardization recommended before training Logistic Regression with regularization?',
+      options: [
+        'To make all features positive',
+        'So gradient descent converges faster and regularization penalizes features fairly',
+        'To convert classification into regression',
+        'To remove the bias term b',
+      ],
+      correctIndex: 1,
+      explanation: 'Features on larger scales would otherwise dominate gradients and receive smaller weight penalties.',
+    },
+    {
+      id: 'lr-q13',
+      kind: 'mcq',
+      text: 'If you want higher Recall (fewer false negatives) in a medical screening model, how should you adjust the threshold?',
+      options: [
+        'Increase it above 0.5 (e.g., 0.8)',
+        'Decrease it below 0.5 (e.g., 0.3)',
+        'Set it to 1.0',
+        'Threshold does not affect recall',
+      ],
+      correctIndex: 1,
+      explanation: 'Lowering the threshold classifies more borderline cases as positive, increasing recall.',
+    },
+    {
+      id: 'lr-q14',
+      kind: 'mcq',
+      text: 'What is the gradient of Binary Cross-Entropy with respect to w?',
+      options: [
+        '(1/n) Xᵀ(ŷ - y)',
+        '(1/n) Xᵀ(y - ŷ)²',
+        '2 Xᵀŷ',
+        'σ(w)',
+      ],
+      correctIndex: 0,
+      explanation: 'The sigmoid derivative cancels the denominator of the log-loss derivative, leaving (1/n) Xᵀ(ŷ - y).',
+    },
+    {
+      id: 'lr-q15',
+      kind: 'mcq',
+      text: 'Which probability distribution underlies the Maximum Likelihood derivation of Logistic Regression?',
+      options: [
+        'Gaussian (Normal)',
+        'Poisson',
+        'Bernoulli',
+        'Uniform',
+      ],
+      correctIndex: 2,
+      explanation: 'Binary outcomes y ∈ {0, 1} are modeled as Bernoulli(ŷ) random variables.',
+    },
+  ]}
+/>
+
+<Divider />
+
+<TeachThisCard
+  topic="Logistic Regression"
+  oneLiner="Logistic Regression predicts class probabilities by passing a linear score wᵀx + b through the sigmoid function and minimizing Binary Cross-Entropy."
+  takeaways={[
+    'Log-odds log(p/(1-p)) = wᵀx + b maps probabilities in (0, 1) to (-∞, +∞).',
+    'Binary Cross-Entropy is strictly convex, unlike MSE with sigmoid.',
+    'The gradient has the clean form (1/n) Xᵀ(ŷ - y).',
+  ]}
+  commonTrap="Assuming Logistic Regression is a regression algorithm or using MSE instead of Binary Cross-Entropy."
+/>
+
+<ExplainInOwnWords
+  prompt="In 2–3 sentences, describe what the weight vector w and bias b control geometrically in 2D Logistic Regression."
+/>
+
+<ResourcesSection
+  githubPath="src/content/classical-ml/supervised-classification/logistic-regression.mdx"
+  items={[
+    {
+      label: 'Logistic Regression — Theory Notes (LaTeX)',
+      href: 'https://github.com/mltheta/mltheta',
+    },
+    {
+      label: 'Scikit-Learn: LogisticRegression Documentation',
+      href: 'https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression',
+    },
+  ]}
+/>

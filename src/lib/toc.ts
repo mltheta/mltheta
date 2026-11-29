@@ -226,7 +226,7 @@ export const toc: Part[] = [
         slug: 'supervised-classification',
         title: 'Supervised — Classification',
         subchapters: [
-          { slug: 'logistic-regression',           title: 'Logistic Regression',               estimatedMinutes: 8 },
+          { slug: 'logistic-regression',           title: 'Logistic Regression',               estimatedMinutes: 8, done: true },
           { slug: 'knn',                           title: 'k-Nearest Neighbors',               estimatedMinutes: 7 },
           { slug: 'naive-bayes',                   title: 'Naive Bayes',                       estimatedMinutes: 6 },
           { slug: 'svm-and-kernels',               title: 'Support Vector Machines and Kernels', estimatedMinutes: 8 },
