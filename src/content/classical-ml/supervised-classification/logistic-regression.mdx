@@ -356,7 +356,14 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
 <Section label="Notes & Formula">
 
 <Formula label="Logistic Regression Prediction">
-  {`$$\\begin{aligned} z &= wx + b \\\\ \\hat{y} &= \\sigma(z) = \\frac{1}{1 + e^{-z}} \\end{aligned}$$`}
+
+$$
+\begin{aligned}
+z &= wx + b \\
+\hat{y} &= \sigma(z) = \frac{1}{1 + e^{-z}}
+\end{aligned}
+$$
+
 </Formula>
 
 <Formula label="Log-Odds (Logit) Relationship">
@@ -364,11 +371,25 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
 </Formula>
 
 <Formula label="Binary Cross-Entropy Loss">
-  {`$$\\begin{aligned} \\mathcal{L}(w,b) = -\\frac{1}{n}\\sum_{i=1}^{n}\\Big[ &y_i\\log\\hat{y}_i \\\\ &+ (1{-}y_i)\\log(1{-}\\hat{y}_i) \\Big] \\end{aligned}$$`}
+
+$$
+\begin{aligned}
+\mathcal{L}(w,b) = -\frac{1}{n}\sum_{i=1}^{n}\Big[ &y_i\log\hat{y}_i \\
+&+ (1{-}y_i)\log(1{-}\hat{y}_i) \Big]
+\end{aligned}
+$$
+
 </Formula>
 
 <Formula label="Gradient of BCE (Scalar)">
-  {`$$\\begin{aligned} \\frac{\\partial \\mathcal{L}}{\\partial w} &= \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{y}_i - y_i)\\,x_i \\\\[6pt] \\frac{\\partial \\mathcal{L}}{\\partial b} &= \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{y}_i - y_i) \\end{aligned}$$`}
+
+$$
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial w} &= \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)\,x_i \\[6pt]
+\frac{\partial \mathcal{L}}{\partial b} &= \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)
+\end{aligned}
+$$
+
 </Formula>
 
 <Formula label="Gradient of BCE (Vectorized)">
@@ -793,8 +814,8 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
     {
       title: 'Logistic Regression Theory Notes (Author LaTeX PDF)',
       type: 'pdf',
-      description: 'Complete handwritten and compiled LaTeX reference notes by Md. Inzamamul Lohani covering all derivations, MLE proof, gradient derivation, and regularization.',
-      url: '/resources/logistic-regression/Logistic_Regression.pdf',
+      description: 'Complete handwritten and compiled LaTeX reference notes covering all derivations, MLE proof, gradient derivation, and regularization.',
+      url: '/resources/logistic-regression/logistic_regression.pdf',
     },
     {
       title: 'StatQuest: Logistic Regression',
