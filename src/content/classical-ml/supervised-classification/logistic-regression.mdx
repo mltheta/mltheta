@@ -73,10 +73,12 @@ The sigmoid function has three essential properties:
 
 Its derivative has a remarkably clean closed form:
 $$
-\sigma'(z) = \sigma(z)\bigl(1 - \sigma(z)\bigr)
+\sigma'(z) = \sigma(z)\,\bigl(1 - \sigma(z)\bigr)
 $$
 
 This simplicity is exactly why sigmoid is preferred for the derivation of the gradient — the nonlinearity almost cancels itself out during backpropagation.
+
+![Sigmoid S-curve showing smooth transition from 0 to 1 with inflection at z=0](/images/logistic-regression/sigmoid_curve.png)
 
 ---
 
@@ -98,12 +100,16 @@ $$
 
 Solving this equation for $p$ algebraically:
 $$
-\frac{p}{1-p} = e^{wx + b}
-\implies p = \frac{e^{wx+b}}{1 + e^{wx+b}}
-= \frac{1}{1 + e^{-(wx+b)}} = \sigma(z)
+\begin{aligned}
+\frac{p}{1-p} &= e^{wx + b} \\
+p &= \frac{e^{wx+b}}{1 + e^{wx+b}} \\
+  &= \frac{1}{1 + e^{-(wx+b)}} = \sigma(z)
+\end{aligned}
 $$
 
 The sigmoid function is **not an arbitrary choice** — it is the unique function that maps a linear score to a Bernoulli probability when log-odds is linear in $x$.
+
+![Logistic regression pipeline: features → linear score z → sigmoid → probability](/images/logistic-regression/logistic_pipeline.png)
 
 <Callout kind="tip">
   **The Geometric Meaning of w and b**:
@@ -117,19 +123,26 @@ The sigmoid function is **not an arbitrary choice** — it is the unique functio
 When we classify inputs using a threshold $t$ (default: $t = 0.5$):
 
 $$
-\hat{y} = \begin{cases} 1 & \text{if } \sigma(wx + b) \ge t \\ 0 & \text{otherwise} \end{cases}
+\hat{y} = \begin{cases}
+1 & \text{if } \sigma(wx + b) \ge t \\
+0 & \text{otherwise}
+\end{cases}
 $$
 
-The **decision boundary** is the value of $x$ where $\sigma(wx + b) = t$, which simplifies to:
+The **decision boundary** is where $\sigma(wx + b) = t$, simplifying to:
 
 $$
-wx + b = \ln\!\left(\frac{t}{1 - t}\right)
-\implies x^* = \frac{\ln\!\left(\tfrac{t}{1-t}\right) - b}{w}
+\begin{aligned}
+wx + b &= \ln\!\left(\frac{t}{1 - t}\right) \\[6pt]
+x^* &= \frac{\ln\!\left(\tfrac{t}{1-t}\right) - b}{w}
+\end{aligned}
 $$
 
 For $t = 0.5$: $\ln(1) = 0$, so $x^* = -b/w$.
 
 In 2D (two features $x_1, x_2$), the boundary becomes the **hyperplane** $w_1 x_1 + w_2 x_2 + b = \text{logit}(t)$, which is a straight line in the feature space.
+
+![2D linear decision boundary separating Class 0 and Class 1 with probability field](/images/logistic-regression/02_decision_boundary.png)
 
 <Callout kind="warning">
   **Linear Boundaries Only**: Logistic Regression produces only **linear** decision boundaries. If the true decision boundary is curved (e.g., a circle or parabola), standard Logistic Regression will underfit. Solutions include kernel methods (SVM) or adding polynomial feature interactions.
@@ -143,21 +156,32 @@ If we plug $\hat{y} = \sigma(wx + b)$ into Mean Squared Error, the resulting los
 
 Instead, we derive the correct loss from **Maximum Likelihood Estimation (MLE)**. We model each label as a Bernoulli random variable:
 $$
-P(y_i \mid x_i; w, b) = \hat{y}_i^{\,y_i} (1 - \hat{y}_i)^{1 - y_i}
+P(y_i \mid x_i;\, w, b)
+= \hat{y}_i^{\,y_i}\,(1 - \hat{y}_i)^{1 - y_i}
 $$
 
 The joint log-likelihood of the entire training set (assumed i.i.d.) is:
 $$
-\ell(w, b) = \sum_{i=1}^{n} \bigl[ y_i \log \hat{y}_i + (1 - y_i) \log(1 - \hat{y}_i) \bigr]
+\begin{aligned}
+\ell(w, b) = \sum_{i=1}^{n} \bigl[
+  &y_i \log \hat{y}_i \\
+  &+ (1 - y_i) \log(1 - \hat{y}_i)
+\bigr]
+\end{aligned}
 $$
 
-**Minimizing the negative log-likelihood** (maximizing the likelihood) gives the **Binary Cross-Entropy (BCE) loss**:
+**Minimizing the negative log-likelihood** gives the **Binary Cross-Entropy (BCE) loss**:
 
 $$
-\mathcal{L}(w, b)
-= -\frac{1}{n} \sum_{i=1}^{n}
-\bigl[ y_i \log \hat{y}_i + (1 - y_i) \log(1 - \hat{y}_i) \bigr]
+\begin{aligned}
+\mathcal{L}(w, b) = -\frac{1}{n} \sum_{i=1}^{n} \bigl[
+  &y_i \log \hat{y}_i \\
+  &+ (1 - y_i) \log(1 - \hat{y}_i)
+\bigr]
+\end{aligned}
 $$
+
+![Linear Regression unbounded vs. Logistic Regression bounded S-curve on binary data](/images/logistic-regression/01_linear_vs_sigmoid.png)
 
 Properties of BCE:
 - **Strictly convex**: Only one global minimum. Gradient Descent is guaranteed to find it.
@@ -190,21 +214,29 @@ $$
 
 The gradient update rules (learning rate $\alpha$) are:
 $$
-w \leftarrow w - \alpha \cdot \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i) x_i
-$$
-$$
-b \leftarrow b - \alpha \cdot \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)
+\begin{aligned}
+w &\leftarrow w - \frac{\alpha}{n}
+  \sum_{i=1}^{n} (\hat{y}_i - y_i)\, x_i \\[6pt]
+b &\leftarrow b - \frac{\alpha}{n}
+  \sum_{i=1}^{n} (\hat{y}_i - y_i)
+\end{aligned}
 $$
 
 <Callout kind="tip">
   **Identical Form to Linear Regression**: Although Logistic Regression uses a nonlinear sigmoid, the gradient of BCE with respect to $w$ has the **exact same algebraic structure** as the gradient of MSE in Linear Regression — just with $\hat{y}_i = \sigma(w x_i + b)$ instead of $\hat{y}_i = w x_i + b$. The sigmoid derivative cancels perfectly.
 </Callout>
 
-**Vectorized Form** (for a dataset matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$, labels $\mathbf{y} \in \mathbb{R}^n$):
+**Vectorized Form** (dataset matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$, labels $\mathbf{y} \in \mathbb{R}^n$):
 
 $$
-\nabla_w \mathcal{L} = \frac{1}{n}\,\mathbf{X}^T (\hat{\mathbf{y}} - \mathbf{y})
+\nabla_w \mathcal{L}
+= \frac{1}{n}\,\mathbf{X}^T
+  (\hat{\mathbf{y}} - \mathbf{y})
 $$
+
+![Non-convex MSE vs strictly convex Binary Cross-Entropy loss](/images/logistic-regression/03_mse_vs_bce.png)
+
+![Gradient descent stepping down a convex loss bowl toward the global minimum](/images/logistic-regression/gradient_descent.png)
 
 ---
 
@@ -218,10 +250,12 @@ Let us trace one full gradient descent step by hand.
 
 **Step 1 — Compute predictions:**
 $$
-\hat{y}_1 = \sigma(0.5 \cdot (-1) + 0) = \sigma(-0.5) \approx 0.378
-$$
-$$
-\hat{y}_2 = \sigma(0.5 \cdot 2 + 0) = \sigma(1.0) \approx 0.731
+\begin{aligned}
+\hat{y}_1 &= \sigma(0.5 \cdot (-1) + 0)
+           = \sigma(-0.5) \approx 0.378 \\[4pt]
+\hat{y}_2 &= \sigma(0.5 \cdot 2 + 0)
+           = \sigma(1.0) \approx 0.731
+\end{aligned}
 $$
 
 **Step 2 — Compute errors:**
@@ -234,9 +268,11 @@ $$
 
 **Step 3 — Compute gradients:**
 $$
+\begin{aligned}
 \frac{\partial \mathcal{L}}{\partial w}
-= \frac{1}{2}\bigl[(0.378)(-1) + (-0.269)(2)\bigr]
-= \frac{-0.378 - 0.538}{2} = -0.458
+&= \frac{1}{2}\bigl[(0.378)(-1) + (-0.269)(2)\bigr] \\[4pt]
+&= \frac{-0.378 - 0.538}{2} = -0.458
+\end{aligned}
 $$
 $$
 \frac{\partial \mathcal{L}}{\partial b}
@@ -245,10 +281,10 @@ $$
 
 **Step 4 — Update parameters:**
 $$
-w \leftarrow 0.5 - 0.1 \cdot (-0.458) = \mathbf{0.546}
-$$
-$$
-b \leftarrow 0 - 0.1 \cdot 0.055 = \mathbf{-0.006}
+\begin{aligned}
+w &\leftarrow 0.5 - 0.1 \cdot (-0.458) = \mathbf{0.546} \\
+b &\leftarrow 0 - 0.1 \cdot 0.055 = \mathbf{-0.006}
+\end{aligned}
 $$
 
 The weight $w$ increased, correctly pushing the boundary to better separate $x = -1$ (Class 0) from $x = 2$ (Class 1).
@@ -263,17 +299,24 @@ We solve this by adding a **regularization term** to the loss:
 
 **L2 Ridge Regularization** (most common):
 $$
-\mathcal{L}_{\text{Ridge}} = \mathcal{L}_{\text{BCE}} + \frac{\lambda}{2n} \|w\|^2
+\mathcal{L}_{\text{Ridge}}
+= \mathcal{L}_{\text{BCE}} + \frac{\lambda}{2n} \|w\|^2
 $$
 
 **L1 Lasso Regularization** (promotes sparsity):
 $$
-\mathcal{L}_{\text{Lasso}} = \mathcal{L}_{\text{BCE}} + \frac{\lambda}{n} \|w\|_1
+\mathcal{L}_{\text{Lasso}}
+= \mathcal{L}_{\text{BCE}} + \frac{\lambda}{n} \|w\|_1
 $$
 
 The gradient update for Ridge includes an extra shrinkage term:
 $$
-w \leftarrow w - \alpha \left[\frac{1}{n}\sum(\hat{y}_i - y_i)x_i + \frac{\lambda}{n} w\right]
+\begin{aligned}
+w \leftarrow w - \alpha \Big[
+  &\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)x_i \\
+  &+ \frac{\lambda}{n} w
+\Big]
+\end{aligned}
 $$
 
 <Callout kind="warning">
@@ -313,7 +356,7 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
 <Section label="Notes & Formula">
 
 <Formula label="Logistic Regression Prediction">
-  $z = wx + b,\quad \hat{y} = \sigma(z) = \dfrac{1}{1 + e^{-z}}$
+  {`$$\\begin{aligned} z &= wx + b \\\\ \\hat{y} &= \\sigma(z) = \\frac{1}{1 + e^{-z}} \\end{aligned}$$`}
 </Formula>
 
 <Formula label="Log-Odds (Logit) Relationship">
@@ -321,11 +364,11 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
 </Formula>
 
 <Formula label="Binary Cross-Entropy Loss">
-  $\mathcal{L}(w,b) = -\dfrac{1}{n}\displaystyle\sum_{i=1}^{n}\bigl[y_i\log\hat{y}_i + (1{-}y_i)\log(1{-}\hat{y}_i)\bigr]$
+  {`$$\\begin{aligned} \\mathcal{L}(w,b) = -\\frac{1}{n}\\sum_{i=1}^{n}\\Big[ &y_i\\log\\hat{y}_i \\\\ &+ (1{-}y_i)\\log(1{-}\\hat{y}_i) \\Big] \\end{aligned}$$`}
 </Formula>
 
 <Formula label="Gradient of BCE (Scalar)">
-  $\dfrac{\partial \mathcal{L}}{\partial w} = \dfrac{1}{n}\displaystyle\sum_{i=1}^{n}(\hat{y}_i - y_i)\,x_i,\qquad \dfrac{\partial \mathcal{L}}{\partial b} = \dfrac{1}{n}\displaystyle\sum_{i=1}^{n}(\hat{y}_i - y_i)$
+  {`$$\\begin{aligned} \\frac{\\partial \\mathcal{L}}{\\partial w} &= \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{y}_i - y_i)\\,x_i \\\\[6pt] \\frac{\\partial \\mathcal{L}}{\\partial b} &= \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{y}_i - y_i) \\end{aligned}$$`}
 </Formula>
 
 <Formula label="Gradient of BCE (Vectorized)">
