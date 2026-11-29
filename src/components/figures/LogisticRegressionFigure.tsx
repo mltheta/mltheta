@@ -3,83 +3,82 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import * as d3 from 'd3';
 import { FigureBox } from '@/components/figures/FigureBox';
-import { Slider, Toggle, Presets } from '@/components/figures/FigureControls';
+import { Slider } from '@/components/figures/FigureControls';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+type Mode = '1d' | '2d';
+type PresetKey = 'default' | 'separable' | 'overlapping';
 
-interface Point {
-  id: number;
-  x: number;   // feature value  (z-score-like, range -4..4)
-  y: 0 | 1;    // binary class label
+interface Point1D {
+  x: number;
+  y: 0 | 1;
 }
 
-type ViewMode = 'sigmoid' | 'boundary';
+interface Point2D {
+  x1: number;
+  x2: number;
+  y: 0 | 1;
+}
 
-// ─── Initial Dataset (exam hours vs pass/fail) ───────────────────────────────
+const DATA_1D: Record<PresetKey, Point1D[]> = {
+  default: [
+    { x: -3.2, y: 0 }, { x: -2.5, y: 0 }, { x: -1.8, y: 0 }, { x: -1.1, y: 0 }, { x: -0.4, y: 0 },
+    { x: 0.5, y: 1 }, { x: 1.2, y: 1 }, { x: 1.9, y: 1 }, { x: 2.6, y: 1 }, { x: 3.3, y: 1 },
+  ],
+  separable: [
+    { x: -3.5, y: 0 }, { x: -2.8, y: 0 }, { x: -2.2, y: 0 }, { x: -1.5, y: 0 },
+    { x: 1.5, y: 1 }, { x: 2.2, y: 1 }, { x: 2.9, y: 1 }, { x: 3.6, y: 1 },
+  ],
+  overlapping: [
+    { x: -2.8, y: 0 }, { x: -1.6, y: 0 }, { x: -0.5, y: 0 }, { x: 0.4, y: 0 }, { x: 1.0, y: 0 },
+    { x: -0.6, y: 1 }, { x: 0.2, y: 1 }, { x: 1.1, y: 1 }, { x: 2.1, y: 1 }, { x: 3.1, y: 1 },
+  ],
+};
 
-const INITIAL_POINTS: Point[] = [
-  { id: 1,  x: -3.2, y: 0 },
-  { id: 2,  x: -2.4, y: 0 },
-  { id: 3,  x: -1.8, y: 0 },
-  { id: 4,  x: -1.2, y: 0 },
-  { id: 5,  x: -0.5, y: 0 },
-  { id: 6,  x:  0.3, y: 0 },
-  { id: 7,  x:  0.6, y: 1 },
-  { id: 8,  x:  1.3, y: 1 },
-  { id: 9,  x:  2.1, y: 1 },
-  { id: 10, x:  2.8, y: 1 },
-  { id: 11, x:  3.5, y: 1 },
-];
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+const DATA_2D: Record<PresetKey, Point2D[]> = {
+  default: [
+    { x1: -2.5, x2: -2.0, y: 0 }, { x1: -1.8, x2: -1.2, y: 0 }, { x1: -2.1, x2: 0.4, y: 0 },
+    { x1: -0.9, x2: -1.5, y: 0 }, { x1: -0.5, x2: -0.4, y: 0 }, { x1: -1.2, x2: 0.9, y: 0 },
+    { x1: 0.8, x2: 1.4, y: 1 }, { x1: 1.5, x2: 0.6, y: 1 }, { x1: 2.2, x2: 1.9, y: 1 },
+    { x1: 1.1, x2: 2.3, y: 1 }, { x1: 2.5, x2: -0.3, y: 1 }, { x1: 0.4, x2: 0.8, y: 1 },
+  ],
+  separable: [
+    { x1: -2.8, x2: -2.2, y: 0 }, { x1: -2.2, x2: -1.5, y: 0 }, { x1: -1.6, x2: -2.4, y: 0 },
+    { x1: -2.5, x2: -0.8, y: 0 }, { x1: -1.2, x2: -1.2, y: 0 },
+    { x1: 1.2, x2: 1.4, y: 1 }, { x1: 1.9, x2: 2.2, y: 1 }, { x1: 2.6, x2: 1.1, y: 1 },
+    { x1: 1.5, x2: 2.6, y: 1 }, { x1: 2.3, x2: 2.4, y: 1 },
+  ],
+  overlapping: [
+    { x1: -2.0, x2: -1.5, y: 0 }, { x1: -1.0, x2: -0.8, y: 0 }, { x1: 0.3, x2: 0.4, y: 0 },
+    { x1: -0.4, x2: 1.1, y: 0 }, { x1: 0.9, x2: -0.5, y: 0 },
+    { x1: -0.5, x2: -0.2, y: 1 }, { x1: 0.6, x2: 0.8, y: 1 }, { x1: 1.6, x2: 1.5, y: 1 },
+    { x1: 2.1, x2: 0.4, y: 1 }, { x1: 0.2, x2: 1.9, y: 1 },
+  ],
+};
 
 function sigmoid(z: number): number {
-  if (z >  30) return 1;
+  if (z > 30) return 1;
   if (z < -30) return 0;
   return 1 / (1 + Math.exp(-z));
 }
 
-function computeStats(points: Point[], w: number, b: number, threshold: number) {
-  const n   = points.length;
-  const eps = 1e-9;
-  let loss  = 0;
-  let correct = 0;
-
-  for (const p of points) {
-    const prob = sigmoid(w * p.x + b);
-    loss += -(p.y * Math.log(prob + eps) + (1 - p.y) * Math.log(1 - prob + eps));
-    if ((prob >= threshold ? 1 : 0) === p.y) correct++;
-  }
-  return {
-    bce:      loss / n,
-    accuracy: (correct / n) * 100,
-  };
-}
-
-// ─── Component ───────────────────────────────────────────────────────────────
-
 export function LogisticRegressionFigure() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef       = useRef<SVGSVGElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 620, height: 350 });
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 620, height: 360 });
 
-  // State
-  const [points,    setPoints]    = useState<Point[]>(INITIAL_POINTS);
-  const [w,         setW]         = useState<number>(1.4);     // weight
-  const [b,         setB]         = useState<number>(0.0);     // bias
+  const [mode, setMode] = useState<Mode>('1d');
+  const [preset, setPreset] = useState<PresetKey>('default');
+  const [w1, setW1] = useState<number>(1.5);
+  const [w2, setW2] = useState<number>(1.2);
+  const [bias, setBias] = useState<number>(0.0);
   const [threshold, setThreshold] = useState<number>(0.5);
-  const [showProbs, setShowProbs] = useState<boolean>(true);
-  const [mode,      setMode]      = useState<ViewMode>('sigmoid');
 
-  // Responsive resize
   useEffect(() => {
     if (!containerRef.current) return;
     const updateSize = () => {
-      const rect   = containerRef.current?.getBoundingClientRect();
-      const width  = rect?.width ?? 620;
-      const height = width < 480
-        ? 290
-        : Math.round(Math.min(380, Math.max(290, width * 0.55)));
+      const rect = containerRef.current?.getBoundingClientRect();
+      const width = rect?.width ?? 620;
+      const height = width < 480 ? 300 : Math.round(Math.min(390, Math.max(290, width * 0.56)));
       setDimensions({ width, height });
     };
     updateSize();
@@ -88,353 +87,280 @@ export function LogisticRegressionFigure() {
     return () => ro.disconnect();
   }, []);
 
-  // Live stats
-  const stats = useMemo(
-    () => computeStats(points, w, b, threshold),
-    [points, w, b, threshold],
-  );
+  const stats = useMemo(() => {
+    const eps = 1e-9;
+    let loss = 0;
+    let correct = 0;
 
-  // ── D3 Render ──────────────────────────────────────────────────────────────
+    if (mode === '1d') {
+      const pts = DATA_1D[preset];
+      for (const p of pts) {
+        const prob = sigmoid(w1 * p.x + bias);
+        loss += -(p.y * Math.log(prob + eps) + (1 - p.y) * Math.log(1 - prob + eps));
+        const pred = prob >= threshold ? 1 : 0;
+        if (pred === p.y) correct++;
+      }
+      return {
+        loss: loss / pts.length,
+        accuracy: (correct / pts.length) * 100,
+      };
+    } else {
+      const pts = DATA_2D[preset];
+      for (const p of pts) {
+        const prob = sigmoid(w1 * p.x1 + w2 * p.x2 + bias);
+        loss += -(p.y * Math.log(prob + eps) + (1 - p.y) * Math.log(1 - prob + eps));
+        const pred = prob >= threshold ? 1 : 0;
+        if (pred === p.y) correct++;
+      }
+      return {
+        loss: loss / pts.length,
+        accuracy: (correct / pts.length) * 100,
+      };
+    }
+  }, [mode, preset, w1, w2, bias, threshold]);
+
   useEffect(() => {
     if (!svgRef.current) return;
-
     const svg = d3.select(svgRef.current);
     const { width, height } = dimensions;
     const isMobile = width < 500;
     const margin = isMobile
-      ? { top: 18, right: 20, bottom: 32, left: 36 }
+      ? { top: 18, right: 18, bottom: 32, left: 36 }
       : { top: 22, right: 28, bottom: 36, left: 46 };
 
-    const iW = width  - margin.left  - margin.right;
-    const iH = height - margin.top   - margin.bottom;
-
-    const X_DOMAIN: [number, number] = [-4, 4];
-    const Y_DOMAIN: [number, number] = [-0.08, 1.08];
-
-    const xs = d3.scaleLinear().domain(X_DOMAIN).range([0, iW]);
-    const ys = d3.scaleLinear().domain(Y_DOMAIN).range([iH, 0]);
+    const iW = width - margin.left - margin.right;
+    const iH = height - margin.top - margin.bottom;
 
     svg.selectAll('*').remove();
+    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
-    const g = svg.append('g')
-      .attr('transform', `translate(${margin.left},${margin.top})`);
+    if (mode === '1d') {
+      const xs = d3.scaleLinear().domain([-4, 4]).range([0, iW]);
+      const ys = d3.scaleLinear().domain([-0.1, 1.1]).range([iH, 0]);
 
-    // ── 1. Grid ───────────────────────────────────────────────────────────────
-    const gridX = g.append('g')
-      .call(d3.axisBottom(xs).ticks(8).tickSize(-iH).tickFormat(() => ''))
-      .attr('transform', `translate(0,${iH})`);
-    gridX.selectAll('line').attr('stroke', '#f1f5f9');
-    gridX.select('.domain').remove();
+      // Grid
+      g.append('g')
+        .attr('class', 'grid')
+        .attr('transform', `translate(0,${iH})`)
+        .call(d3.axisBottom(xs).ticks(8).tickSize(-iH).tickFormat(() => ''))
+        .selectAll('line')
+        .attr('stroke', 'currentColor')
+        .attr('stroke-opacity', 0.08);
 
-    const gridY = g.append('g')
-      .call(d3.axisLeft(ys).ticks(6).tickSize(-iW).tickFormat(() => ''));
-    gridY.selectAll('line').attr('stroke', '#f1f5f9');
-    gridY.select('.domain').remove();
+      g.append('g')
+        .attr('class', 'grid')
+        .call(d3.axisLeft(ys).ticks(5).tickSize(-iW).tickFormat(() => ''))
+        .selectAll('line')
+        .attr('stroke', 'currentColor')
+        .attr('stroke-opacity', 0.08);
 
-    // ── 2. Axes ───────────────────────────────────────────────────────────────
-    g.append('g')
-      .attr('transform', `translate(0,${iH})`)
-      .call(d3.axisBottom(xs).ticks(isMobile ? 6 : 8).tickSize(4))
-      .attr('color', '#94a3b8')
-      .attr('font-size', isMobile ? 9 : 10);
+      // Axes
+      g.append('g')
+        .attr('transform', `translate(0,${ys(0)})`)
+        .call(d3.axisBottom(xs).ticks(8))
+        .attr('color', '#94a3b8');
 
-    g.append('g')
-      .call(d3.axisLeft(ys).ticks(isMobile ? 4 : 6).tickSize(4))
-      .attr('color', '#94a3b8')
-      .attr('font-size', isMobile ? 9 : 10);
+      g.append('g')
+        .call(d3.axisLeft(ys).ticks(5))
+        .attr('color', '#94a3b8');
 
-    // Axis labels
-    g.append('text')
-      .attr('x', iW).attr('y', iH - 6)
-      .attr('fill', '#64748b').attr('font-size', 10).attr('font-weight', 600)
-      .attr('text-anchor', 'end')
-      .text('Feature z = wx + b');
+      // Threshold horizontal line
+      g.append('line')
+        .attr('x1', 0)
+        .attr('x2', iW)
+        .attr('y1', ys(threshold))
+        .attr('y2', ys(threshold))
+        .attr('stroke', '#a855f7')
+        .attr('stroke-width', 1.5)
+        .attr('stroke-dasharray', '5,4');
 
-    g.append('text')
-      .attr('x', 6).attr('y', 10)
-      .attr('fill', '#64748b').attr('font-size', 10).attr('font-weight', 600)
-      .text('P(y = 1)');
-
-    // ── 3. Class regions (subtle shading) ────────────────────────────────────
-    if (mode === 'boundary') {
-      const logit   = Math.log(threshold / (1 - threshold));
-      const xBound  = Math.abs(w) > 0.05 ? (logit - b) / w : null;
-
-      if (xBound !== null) {
-        const left  = xs(X_DOMAIN[0]);
-        const right = xs(X_DOMAIN[1]);
-        const xBpx  = xs(Math.max(X_DOMAIN[0], Math.min(X_DOMAIN[1], xBound)));
-
-        // Class 0 region
-        g.append('rect')
-          .attr('x', left).attr('y', 0)
-          .attr('width',  Math.max(0, xBpx - left))
-          .attr('height', iH)
-          .attr('fill', '#3b82f6').attr('opacity', 0.07);
-
-        // Class 1 region
-        g.append('rect')
-          .attr('x', xBpx).attr('y', 0)
-          .attr('width',  Math.max(0, right - xBpx))
-          .attr('height', iH)
-          .attr('fill', '#ef4444').attr('opacity', 0.07);
+      // Decision boundary vertical line where sigmoid(w1*x + b) = threshold
+      if (Math.abs(w1) > 0.05) {
+        const logit = Math.log(threshold / (1 - threshold));
+        const xBound = (logit - bias) / w1;
+        if (xBound >= -4 && xBound <= 4) {
+          g.append('line')
+            .attr('x1', xs(xBound))
+            .attr('x2', xs(xBound))
+            .attr('y1', 0)
+            .attr('y2', iH)
+            .attr('stroke', '#f59e0b')
+            .attr('stroke-width', 1.5)
+            .attr('stroke-dasharray', '4,4');
+        }
       }
-    }
 
-    // ── 4. Threshold line ─────────────────────────────────────────────────────
-    g.append('line')
-      .attr('x1', 0).attr('x2', iW)
-      .attr('y1', ys(threshold)).attr('y2', ys(threshold))
-      .attr('stroke', '#f59e0b').attr('stroke-width', 1.5)
-      .attr('stroke-dasharray', '5 3');
+      // Sigmoid curve
+      const curvePts: [number, number][] = d3.range(-4, 4.05, 0.08).map((x) => [
+        xs(x),
+        ys(sigmoid(w1 * x + bias)),
+      ]);
+      const lineGen = d3.line<[number, number]>();
+      g.append('path')
+        .datum(curvePts)
+        .attr('fill', 'none')
+        .attr('stroke', '#10b981')
+        .attr('stroke-width', 3)
+        .attr('d', lineGen);
 
-    g.append('text')
-      .attr('x', iW - 4).attr('y', ys(threshold) - 4)
-      .attr('fill', '#f59e0b').attr('font-size', 9)
-      .attr('text-anchor', 'end')
-      .text(`t = ${threshold.toFixed(2)}`);
+      // Data points
+      const pts = DATA_1D[preset];
+      g.selectAll('circle.pt')
+        .data(pts)
+        .enter()
+        .append('circle')
+        .attr('cx', (d) => xs(d.x))
+        .attr('cy', (d) => ys(d.y))
+        .attr('r', 6)
+        .attr('fill', (d) => (d.y === 1 ? '#f43f5e' : '#38bdf8'))
+        .attr('stroke', '#0f172a')
+        .attr('stroke-width', 1.5);
+    } else {
+      const xs = d3.scaleLinear().domain([-3.5, 3.5]).range([0, iW]);
+      const ys = d3.scaleLinear().domain([-3.5, 3.5]).range([iH, 0]);
 
-    // ── 5. Vertical decision boundary line ───────────────────────────────────
-    if (Math.abs(w) > 0.05) {
-      const logit  = Math.log(threshold / (1 - threshold));
-      const xBound = (logit - b) / w;
-      if (xBound >= X_DOMAIN[0] && xBound <= X_DOMAIN[1]) {
-        g.append('line')
-          .attr('x1', xs(xBound)).attr('x2', xs(xBound))
-          .attr('y1', 0).attr('y2', iH)
-          .attr('stroke', '#6366f1').attr('stroke-width', 2)
-          .attr('stroke-dasharray', '4 3');
+      // Probability heatmap cells
+      const gridN = 28;
+      const step = 7 / gridN;
+      const cellW = iW / gridN + 0.5;
+      const cellH = iH / gridN + 0.5;
+      const colorScale = d3.interpolateRdBu;
 
-        g.append('text')
-          .attr('x', xs(xBound) + 4).attr('y', 14)
-          .attr('fill', '#6366f1').attr('font-size', 9).attr('font-weight', 600)
-          .text('Decision Boundary');
+      for (let i = 0; i < gridN; i++) {
+        for (let j = 0; j < gridN; j++) {
+          const x1 = -3.5 + (i + 0.5) * step;
+          const x2 = -3.5 + (j + 0.5) * step;
+          const p = sigmoid(w1 * x1 + w2 * x2 + bias);
+          g.append('rect')
+            .attr('x', xs(-3.5 + i * step))
+            .attr('y', ys(-3.5 + (j + 1) * step))
+            .attr('width', cellW)
+            .attr('height', cellH)
+            .attr('fill', colorScale(1 - p))
+            .attr('opacity', 0.28);
+        }
       }
-    }
 
-    // ── 6. Sigmoid curve: σ(w·x + b) ─────────────────────────────────────────
-    const curvePts: [number, number][] = d3
-      .range(X_DOMAIN[0], X_DOMAIN[1] + 0.05, 0.05)
-      .map((x) => [xs(x), ys(sigmoid(w * x + b))]);
+      // Axes
+      g.append('g')
+        .attr('transform', `translate(0,${ys(0)})`)
+        .call(d3.axisBottom(xs).ticks(6))
+        .attr('color', '#94a3b8');
 
-    const lineGen = d3.line<[number, number]>()
-      .x((d) => d[0])
-      .y((d) => d[1]);
+      g.append('g')
+        .attr('transform', `translate(${xs(0)},0)`)
+        .call(d3.axisLeft(ys).ticks(6))
+        .attr('color', '#94a3b8');
 
-    g.append('path')
-      .datum(curvePts)
-      .attr('fill', 'none')
-      .attr('stroke', '#2563eb')
-      .attr('stroke-width', 2.5)
-      .attr('d', lineGen);
-
-    // ── 7. Probability drop lines (optional) ──────────────────────────────────
-    if (showProbs) {
-      points.forEach((p) => {
-        const prob  = sigmoid(w * p.x + b);
-        const isOne = p.y === 1;
+      // Decision boundary line: w1*x1 + w2*x2 + b = logit(threshold)
+      const logit = Math.log(threshold / (1 - threshold));
+      const target = logit - bias;
+      if (Math.abs(w2) > 0.05) {
+        const yAtLeft = (target - w1 * -3.5) / w2;
+        const yAtRight = (target - w1 * 3.5) / w2;
         g.append('line')
-          .attr('x1', xs(p.x)).attr('y1', ys(isOne ? 1 : 0))
-          .attr('x2', xs(p.x)).attr('y2', ys(prob))
-          .attr('stroke', '#94a3b8')
-          .attr('stroke-width', 1)
-          .attr('stroke-dasharray', '3 2')
-          .attr('opacity', 0.7);
+          .attr('x1', xs(-3.5))
+          .attr('y1', ys(yAtLeft))
+          .attr('x2', xs(3.5))
+          .attr('y2', ys(yAtRight))
+          .attr('stroke', '#f8fafc')
+          .attr('stroke-width', 2.5)
+          .attr('stroke-dasharray', '6,4');
+      } else if (Math.abs(w1) > 0.05) {
+        const xVal = target / w1;
+        g.append('line')
+          .attr('x1', xs(xVal))
+          .attr('y1', 0)
+          .attr('x2', xs(xVal))
+          .attr('y2', iH)
+          .attr('stroke', '#f8fafc')
+          .attr('stroke-width', 2.5)
+          .attr('stroke-dasharray', '6,4');
+      }
 
-        // Predicted prob dot on the curve
-        g.append('circle')
-          .attr('cx', xs(p.x)).attr('cy', ys(prob))
-          .attr('r', 3)
-          .attr('fill', '#2563eb').attr('opacity', 0.8);
-      });
+      // 2D Points
+      const pts = DATA_2D[preset];
+      g.selectAll('circle.pt2d')
+        .data(pts)
+        .enter()
+        .append('circle')
+        .attr('cx', (d) => xs(d.x1))
+        .attr('cy', (d) => ys(d.x2))
+        .attr('r', 6.5)
+        .attr('fill', (d) => (d.y === 1 ? '#f43f5e' : '#38bdf8'))
+        .attr('stroke', '#0f172a')
+        .attr('stroke-width', 1.5);
     }
-
-    // ── 8. Data points (draggable) ────────────────────────────────────────────
-    const dragPoint = d3.drag<SVGGElement, Point>()
-      .on('drag', (event, d) => {
-        const rawX    = xs.invert(event.x);
-        const clampedX = Math.max(-3.9, Math.min(3.9, Math.round(rawX * 10) / 10));
-        setPoints((prev) =>
-          prev.map((item) => item.id === d.id ? { ...item, x: clampedX } : item)
-        );
-      });
-
-    const pointGroups = g.selectAll('.data-point')
-      .data(points, (d) => (d as Point).id)
-      .enter()
-      .append('g')
-      .attr('class', 'data-point')
-      .attr('transform', (d) => `translate(${xs(d.x)},${ys(d.y)})`)
-      .style('cursor', 'grab')
-      .call(dragPoint);
-
-    // Large invisible touch target
-    pointGroups.append('circle')
-      .attr('r', 20)
-      .attr('fill', 'transparent')
-      .style('touch-action', 'none');
-
-    // Visible dot: class 0 = blue, class 1 = red
-    pointGroups.append('circle')
-      .attr('r', isMobile ? 6 : 5.5)
-      .attr('fill', '#1e293b')
-      .attr('stroke', (d) => d.y === 1 ? '#ef4444' : '#38bdf8')
-      .attr('stroke-width', 2.5)
-      .style('filter', 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))');
-
-  }, [points, w, b, threshold, showProbs, mode, dimensions]);
-
-  // ── Preset configurations ─────────────────────────────────────────────────
-  const INITIAL_W = 1.4;
-  const INITIAL_B = 0.0;
-
-  const presets = [
-    {
-      label: 'Default',
-      onApply: () => {
-        setPoints(INITIAL_POINTS);
-        setW(INITIAL_W); setB(INITIAL_B); setThreshold(0.5);
-      },
-    },
-    {
-      label: 'Steep Boundary',
-      onApply: () => { setW(4.0); setB(0.0); },
-    },
-    {
-      label: 'Shift Right',
-      onApply: () => { setW(1.4); setB(-2.0); },
-    },
-    {
-      label: 'Shift Left',
-      onApply: () => { setW(1.4); setB(2.0); },
-    },
-  ];
-
-  const accuracyColor = stats.accuracy >= 90
-    ? 'text-emerald-400'
-    : stats.accuracy >= 70
-      ? 'text-blue-400'
-      : 'text-red-400';
+  }, [dimensions, mode, preset, w1, w2, bias, threshold]);
 
   return (
-    <FigureBox
-      title="Interactive Logistic Regression: Sigmoid Curve & Decision Boundary"
-      caption="Drag data points (blue = Class 0, red = Class 1) or adjust w and b sliders to reshape the sigmoid curve. Watch BCE log-loss and accuracy update in real time."
-      controls={
-        <div className="flex flex-col gap-3 w-full">
-          {/* Mode toggle */}
-          <div className="flex items-center gap-2 flex-wrap pt-1 px-4">
-            <span className="control-label text-[10px] sm:text-xs">View:</span>
-            {(['sigmoid', 'boundary'] as ViewMode[]).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`px-2.5 py-1 text-xs rounded-lg border font-medium transition-colors ${
-                  mode === m
-                    ? 'bg-blue-600 border-blue-600 text-white'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {m === 'sigmoid' ? 'Sigmoid Curve' : '+ Decision Regions'}
-              </button>
-            ))}
-          </div>
-
-          {/* Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-center px-4">
-            <Slider
-              label="Weight w (slope of logit)"
-              value={w}
-              min={-6}
-              max={6}
-              step={0.1}
-              onChange={(val) => setW(Math.round(val * 10) / 10)}
-            />
-            <Slider
-              label="Bias b (logit intercept)"
-              value={b}
-              min={-4}
-              max={4}
-              step={0.1}
-              onChange={(val) => setB(Math.round(val * 10) / 10)}
-            />
-            <Slider
-              label="Threshold t (decision cut-off)"
-              value={threshold}
-              min={0.1}
-              max={0.9}
-              step={0.05}
-              onChange={(val) => setThreshold(Math.round(val * 100) / 100)}
-            />
-          </div>
-
-          {/* Presets + Toggle + Reset */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 border-t border-slate-200/80 px-4 pb-1">
-            <Presets
-              presets={presets}
-              onReset={() => {
-                setPoints(INITIAL_POINTS);
-                setW(INITIAL_W); setB(INITIAL_B); setThreshold(0.5);
-              }}
-            />
-            <Toggle
-              label={showProbs ? 'Prob Lines' : 'Prob Lines'}
-              value={showProbs}
-              onChange={setShowProbs}
-            />
-          </div>
+    <FigureBox title="Interactive Logistic Regression Explorer">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMode('1d')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
+              mode === '1d'
+                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                : 'bg-zinc-900/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            1D Sigmoid Curve
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('2d')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
+              mode === '2d'
+                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                : 'bg-zinc-900/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            2D Decision Boundary
+          </button>
         </div>
-      }
-      liveValues={
-        <div className="bg-slate-900 border-t border-slate-800 px-3 py-2.5 text-xs font-mono select-none">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {/* Model equation */}
-            <div className="flex items-center justify-between bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-blue-500/30">
-              <span className="text-slate-400 text-xs">Model:</span>
-              <span className="text-blue-400 font-bold tabular-nums text-xs">
-                σ({w}·x {b >= 0 ? '+' : ''}{b})
-              </span>
-            </div>
 
-            {/* BCE Loss */}
-            <div className="flex items-center justify-between bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
-              <span className="text-slate-400 text-xs">BCE Loss:</span>
-              <span className={`font-bold tabular-nums text-xs ${stats.bce < 0.3 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {stats.bce.toFixed(3)}
-              </span>
-            </div>
-
-            {/* Accuracy */}
-            <div className="flex items-center justify-between bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
-              <span className="text-slate-400 text-xs">Accuracy:</span>
-              <span className={`font-bold tabular-nums text-xs ${accuracyColor}`}>
-                {stats.accuracy.toFixed(0)}%
-              </span>
-            </div>
-
-            {/* Boundary x */}
-            <div className="flex items-center justify-between bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
-              <span className="text-slate-400 text-xs">Boundary:</span>
-              <span className="text-indigo-400 font-bold tabular-nums text-xs">
-                {Math.abs(w) > 0.05
-                  ? `x = ${(( Math.log(threshold / (1 - threshold)) - b) / w).toFixed(2)}`
-                  : '—'}
-              </span>
-            </div>
-          </div>
+        <div className="flex gap-1.5">
+          {(['default', 'separable', 'overlapping'] as PresetKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPreset(key)}
+              className={`px-2.5 py-1 text-xs rounded-md border capitalize transition-colors ${
+                preset === key
+                  ? 'bg-sky-500/20 border-sky-500 text-sky-300'
+                  : 'bg-zinc-900/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {key}
+            </button>
+          ))}
         </div>
-      }
-    >
-      <div ref={containerRef} className="relative w-full select-none touch-none">
-        <div className="absolute top-2 right-2 pointer-events-none px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur text-[10px] text-slate-200 font-medium">
-          👆 Drag points or adjust sliders
+      </div>
+
+      <div ref={containerRef} className="w-full overflow-hidden rounded-lg bg-zinc-950/60 border border-zinc-800/80">
+        <svg ref={svgRef} width={dimensions.width} height={dimensions.height} className="block" />
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 text-center">
+        <div className="rounded-lg bg-zinc-900/60 border border-zinc-800 px-3 py-2">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Log-Loss (BCE)</div>
+          <div className="text-base font-mono font-semibold text-amber-400">{stats.loss.toFixed(3)}</div>
         </div>
-        <svg
-          ref={svgRef}
-          width={dimensions.width}
-          height={dimensions.height}
-          className="w-full block touch-none"
-        />
+        <div className="rounded-lg bg-zinc-900/60 border border-zinc-800 px-3 py-2">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Accuracy</div>
+          <div className="text-base font-mono font-semibold text-emerald-400">{stats.accuracy.toFixed(0)}%</div>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Slider label={mode === '1d' ? 'Weight (w)' : 'Weight (w₁)'} value={w1} min={-4} max={4} step={0.1} onChange={setW1} />
+        {mode === '2d' && (
+          <Slider label="Weight (w₂)" value={w2} min={-4} max={4} step={0.1} onChange={setW2} />
+        )}
+        <Slider label="Bias (b)" value={bias} min={-4} max={4} step={0.1} onChange={setBias} />
+        <Slider label="Threshold (t)" value={threshold} min={0.1} max={0.9} step={0.05} onChange={setThreshold} />
       </div>
     </FigureBox>
   );
