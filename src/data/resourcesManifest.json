@@ -1,4 +1,16 @@
 {
+  "logistic-regression": {
+    "part": "classical-ml",
+    "chapter": "supervised-classification",
+    "sub": "logistic-regression",
+    "files": [
+      {
+        "name": "logistic_regression.pdf",
+        "size": "527.4 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
   "lasso-regression": {
     "part": "classical-ml",
     "chapter": "supervised-regression",
