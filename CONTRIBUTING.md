@@ -49,13 +49,14 @@ git checkout -b content/deep-learning/backpropagation
 - ✅ `public/images/<topic-slug>/*` — Your static diagrams and visual charts.
 - ✅ `src/lib/contentRegistry.ts` — Register your MDX import if adding a new lesson.
 
-#### Online Study Notes & PDFs (`mltheta/resources`):
+#### Online Study Notes & PDFs (`resources/<part>/<chapter>/<topic>`):
 - 🌐 **Do NOT commit PDFs or notebooks into `public/resources/`** in this repo.
-- Upload downloadable PDFs, LaTeX notes, cheat sheets, and Jupyter notebooks to the [`mltheta/resources`](https://github.com/mltheta/resources) repository under:
+- Alongside adding the concept webpage here, upload your topic's downloadable PDFs, LaTeX notes, cheat sheets, and Jupyter notebooks to the [`mltheta/resources`](https://github.com/mltheta/resources) repository under:
   ```text
-  <part>/<chapter>/<topic-slug>/
+  resources/<part>/<chapter>/<topic>/
   ```
-- The web app automatically syncs files from `mltheta/resources` on GitHub (both live in the browser and at build time via `npm run sync:resources`).
+  Example: `resources/classical-ml/supervised-classification/logistic-regression/logistic_regression.pdf`
+- The web app automatically syncs files from `mltheta/resources` on GitHub (both live in the browser and at build time via `npm run sync:resources`), so they immediately appear on your concept webpage's **Topic Resources** panel and in the `/resources` vault.
 
 #### Files NOT to Touch (Unless Coordinated):
 - ❌ `src/lib/toc.ts` — Maintainers mark `done: true` when merging your PR to avoid merge conflicts (if testing locally, revert or coordinate before PR).
@@ -227,7 +228,7 @@ Include online resources in `<ResourcesSection>` at the bottom of the lesson:
 />
 ```
 - Valid `type` values: `'github' | 'pdf' | 'video' | 'book' | 'paper' | 'cheatsheet' | 'code'`.
-- Upload any downloadable PDFs/notebooks to `mltheta/resources` on GitHub so they also appear automatically in the **Topic Resources** download panel and `/resources` vault.
+- Always upload your topic's PDFs/notebooks to `resources/<part>/<chapter>/<topic>/` in [`mltheta/resources`](https://github.com/mltheta/resources) along with your webpage PR so they appear automatically in the **Topic Resources** download panel and `/resources` vault.
 
 ---
 
