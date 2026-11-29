@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import type { TopicDirectory, TopicFile } from '@/lib/topicFiles';
+import { fetchLiveResourceTree } from '@/lib/liveTopicFiles';
 import { downloadStudyResource } from '@/lib/resourceDownload';
 import { openExternalUrl } from '@/lib/externalLinks';
 import { OfflineModal } from '@/components/common/OfflineModal';
@@ -33,6 +34,7 @@ function getFileBadge(name: string, ext: string) {
 }
 
 export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
+  const [liveTopics, setLiveTopics] = useState<TopicDirectory[]>(topics);
   const [search, setSearch] = useState('');
   const [filterCustomOnly, setFilterCustomOnly] = useState(false);
   const [selectedPart, setSelectedPart] = useState<number | 'all'>('all');
@@ -41,6 +43,24 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
   );
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
   const [activeFileName, setActiveFileName] = useState('');
+
+  useEffect(() => {
+    setLiveTopics(topics);
+    let cancelled = false;
+    fetchLiveResourceTree().then((liveTree) => {
+      if (!cancelled && liveTree) {
+        setLiveTopics(
+          topics.map((t) => ({
+            ...t,
+            files: liveTree[t.slug] ?? [],
+          }))
+        );
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [topics]);
 
   async function handleDownload(file: TopicFile, topicSlug: string) {
     setActiveFileName(file.name);
@@ -69,7 +89,7 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
     }>;
   }>();
 
-  for (const topic of topics) {
+  for (const topic of liveTopics) {
     if (selectedPart !== 'all' && topic.partNumber !== selectedPart) continue;
 
     // Filter logic

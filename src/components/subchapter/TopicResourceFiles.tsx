@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { TopicFile } from '@/lib/topicFiles';
+import { fetchLiveTopicFiles } from '@/lib/liveTopicFiles';
 import { downloadStudyResource } from '@/lib/resourceDownload';
 import { openExternalUrl } from '@/lib/externalLinks';
 import { OfflineModal } from '@/components/common/OfflineModal';
@@ -46,11 +47,25 @@ function getFileMeta(name: string, ext: string) {
 }
 
 export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResourceFilesProps) {
+  const [liveFiles, setLiveFiles] = useState<TopicFile[]>(files);
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
   const [activeFileName, setActiveFileName] = useState<string>('');
   const loc = getTopicLocation(topicSlug);
   const relPath = loc ? `${loc.partSlug}/${loc.chapterSlug}/${topicSlug}` : topicSlug;
   const githubFolderUrl = `https://github.com/mltheta/resources/tree/main/${relPath}`;
+
+  useEffect(() => {
+    setLiveFiles(files);
+    let cancelled = false;
+    fetchLiveTopicFiles(topicSlug).then((fetched) => {
+      if (!cancelled && fetched !== null) {
+        setLiveFiles(fetched);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [topicSlug, files]);
 
   async function handleDownload(file: TopicFile) {
     setActiveFileName(file.name);
@@ -77,7 +92,7 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
                   Study Notes & Files
                 </span>
                 <span className="text-[10px] px-2 py-0.2 rounded-full font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                  {files.length} {files.length === 1 ? 'file' : 'files'}
+                  {liveFiles.length} {liveFiles.length === 1 ? 'file' : 'files'}
                 </span>
               </div>
               <h3 className="text-base font-bold text-slate-900">
@@ -103,9 +118,9 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
           </a>
         </div>
 
-        {files.length > 0 ? (
+        {liveFiles.length > 0 ? (
           <div className="space-y-2.5">
-            {files.map((file) => {
+            {liveFiles.map((file) => {
               const meta = getFileMeta(file.name, file.extension);
 
               return (
