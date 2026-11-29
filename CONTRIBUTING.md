@@ -65,7 +65,7 @@ git checkout -b content/deep-learning/backpropagation
 
 ---
 
-## ✍️ Step 4: Concept Lesson Format & Rules
+### Step 4: Concept Lesson Format & Rules
 
 Use [`src/content/classical-ml/supervised-regression/linear-regression.mdx`](src/content/classical-ml/supervised-regression/linear-regression.mdx) as your **canonical reference template**. Every concept lesson must follow the exact same UI components, section order, interactive graph editor style, and pedagogical standards.
 
@@ -172,7 +172,7 @@ Many students read MLTheta on mobile phones. Follow these strict KaTeX rules:
 
     </Formula>
     ```
-  - ❌ Bad: `{`$$\\begin{aligned}...$$`}` (double-escapes backslashes and renders raw LaTeX text).
+  - ❌ Bad: ``{`$$\\begin{aligned}...$$`}`` (double-escapes backslashes and renders raw LaTeX text).
 - Never leave bare `\\` or `&` outside `\begin{aligned}` / `\begin{cases}` inside `$$ ... $$`.
 
 ---
@@ -232,7 +232,7 @@ Include online resources in `<ResourcesSection>` at the bottom of the lesson:
 
 ---
 
-## 🔌 Connecting Your `.mdx` and `.tsx` to the Webpage
+### 8. Connect Your `.mdx` and `.tsx` to the Webpage
 
 Creating the `.mdx` and `.tsx` files alone is not enough — you must wire them up so the page renders instead of showing **"Lesson In Preparation"**:
 
@@ -255,7 +255,7 @@ Creating the `.mdx` and `.tsx` files alone is not enough — you must wire them 
 
 ---
 
-## 🧪 Step 5: Test Locally & Open a Pull Request
+### Step 5: Test Locally & Open a Pull Request
 
 Before pushing, always run lint and the production build to verify there are no TypeScript, ESLint, or KaTeX errors:
 
@@ -264,10 +264,11 @@ npm run lint
 npm run build
 ```
 
-If both pass with 0 errors:
+If both pass with 0 errors, verify `git status` and commit only your topic files:
 
 ```bash
-git add src/ public/images/
+git status
+git add src/content/<part>/<chapter>/<topic-slug>.mdx src/components/figures/<TopicName>Figure.tsx src/lib/contentRegistry.ts public/images/<topic-slug>/
 git commit -m "feat(content): add <topic-name> interactive chapter and quiz bank"
 git push origin content/<part-slug>/<topic-slug>
 ```
