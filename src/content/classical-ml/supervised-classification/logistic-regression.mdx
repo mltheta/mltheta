@@ -18,7 +18,7 @@ export const metadata = {
     'Master binary classification from intuition to mathematical foundations: odds, log-odds, sigmoid, binary cross-entropy, gradient descent, and regularization.',
 };
 
-<Section title="What is it?">
+<Section label="What is it?">
   **Logistic Regression** is a supervised classification algorithm that predicts the **probability** that an input belongs to a particular class (for example, `1` for Spam vs `0` for Not Spam, or Malignant vs Benign).
 
   Despite having "regression" in its name, it is a **classification** algorithm. It first computes a linear score $z = w^T x + b$, and then passes $z$ through the **sigmoid function** $\sigma(z)$ to squash the output into a valid probability between $0$ and $1$.
@@ -28,7 +28,7 @@ export const metadata = {
   </Analogy>
 </Section>
 
-<Section title="Why we need it">
+<Section label="Why we need it">
   If we try to use **Linear Regression** for binary classification ($y \in \{0, 1\}$), two things break immediately:
   - **Unbounded predictions**: A straight line can predict $1.4$ or $-0.3$, which are meaningless as probabilities.
   - **Outlier sensitivity**: A single extreme positive point can tilt the entire regression line and shift the $0.5$ decision threshold.
@@ -42,7 +42,7 @@ export const metadata = {
   Logistic Regression solves both problems by modeling the **probability** $P(y=1 \mid x) \in (0, 1)$ directly and optimizing a **convex** log-loss objective.
 </Section>
 
-<Section title="Explained in detail">
+<Section label="Explained in detail">
   ### 1. The Pipeline: Linear Score to Probability
   Every prediction in Logistic Regression follows a clean two-step pipeline:
   1. **Linear Combination (Logit)**: Compute $z = w^T x + b$.
@@ -115,14 +115,14 @@ export const metadata = {
 
 <LogisticRegressionFigure />
 
-<Section title="What to try">
+<Section label="What to try">
   Use the interactive explorer above to build intuition:
   - **1D Sigmoid Curve**: Increase $w$ from $1.5$ to $4.0$ and watch the S-curve become steeper. Slide $b$ to shift the curve left or right.
   - **Threshold**: Move the threshold $t$ from $0.5$ to $0.8$ and observe how the decision boundary shifts without changing the underlying probability curve.
   - **2D Decision Boundary**: Switch to **2D Decision Boundary**, try the **Overlapping** preset, and see how no linear boundary can achieve $100\%$ accuracy, even though log-loss still finds the best probabilistic separator.
 </Section>
 
-<Section title="Notes & Formula">
+<Section label="Notes & Formula">
   <Formula>
     {`$$\\begin{aligned}
 z &= w^T x + b \\\\
@@ -155,7 +155,9 @@ z &= w^T x + b \\\\
     ]}
   />
 
-  <Callout type="tip" title="Clean Gradient Identity">
+  <Callout kind="tip">
+    **Clean Gradient Identity**
+
     Even though Logistic Regression applies the nonlinear sigmoid function, the gradient of BCE with respect to $w$ has the exact same form $\frac{1}{n} X^T(\hat{y} - y)$ as Linear Regression!
   </Callout>
 </Section>
