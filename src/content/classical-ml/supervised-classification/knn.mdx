@@ -1,0 +1,616 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { KNNFigure } from '@/components/figures/KNNFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'k-Nearest Neighbors (KNN)',
+  description:
+    'Master non-parametric classification from scratch: lazy learning, distance metrics (L2, L1, Minkowski, Hamming), distance-weighted voting, feature scaling, bias-variance trade-off, KD-trees, and the curse of dimensionality.',
+};
+
+<Section label="What is it?">
+
+**k-Nearest Neighbors (KNN)** is a non-parametric, instance-based (**"lazy"**) supervised machine learning algorithm. Instead of fitting an explicit mathematical equation (such as weights $w, b$ in Logistic Regression) during training, KNN simply memorizes the labelled training dataset and defers all computation until a new query point arrives.
+
+When asked to classify a new observation $\mathbf{x}_q$, KNN measures the distance from $\mathbf{x}_q$ to every stored training point, finds the **$k$ closest neighbors**, and predicts the majority class among them.
+
+### A Motivating Example
+Suppose we want to predict whether a student **Passes** or **Fails** an exam based on two features: **Study Hours ($x_1$)** and **Attendance % ($x_2$)**.
+
+| Point | Study Hours ($x_1$) | Attendance % ($x_2$) | Label ($y$) |
+| :---: | :---: | :---: | :---: |
+| A | 1 | 30 | Fail |
+| B | 2 | 35 | Fail |
+| C | 3 | 50 | Pass |
+| D | 4 | 60 | Pass |
+| E | 5 | 65 | Pass |
+| F | 6 | 80 | Pass |
+
+If a new student $\mathbf{x}_q = (3.5, 55)$ arrives and we pick $k = 3$, the three closest records are **C**, **D**, and **E** — all of which are `Pass`. Therefore, KNN predicts **Pass**.
+
+<Callout kind="info">
+**Eager vs. Lazy Learners:** Parametric models like Logistic Regression or Neural Networks are **eager learners** — they spend effort upfront optimizing weights, after which raw training data can be discarded. KNN is a **lazy learner** — training is $O(1)$ memorization, and all distance work happens at prediction time.
+</Callout>
+
+</Section>
+
+<Section label="Why we need it">
+
+Real-world classification boundaries are rarely clean straight lines. KNN shines whenever local similarity matters more than global algebraic equations:
+
+1. **Irregular, Non-Linear Boundaries:** When classes form crescent moons, islands, or multi-modal clusters, linear classifiers fail unless you manually engineer polynomial features or kernel tricks. KNN adapts naturally to arbitrary shapes.
+2. **Zero Distributional Assumptions:** Because KNN is **non-parametric**, it does not assume Gaussian features, linear log-odds, or any fixed functional form.
+3. **Instant Online Updates:** Adding new labelled examples to a KNN system requires zero retraining — just append the new point to the database.
+4. **Natural Multiclass Support:** Unlike binary classifiers that require One-vs-Rest wrappers, KNN handles $C$ classes natively by counting neighbor votes across all $C$ labels.
+
+### KNN vs. Logistic Regression
+
+| Property | K-Nearest Neighbors (KNN) | Logistic Regression |
+| :--- | :--- | :--- |
+| **Learning Paradigm** | Instance-based (lazy learner) | Model-based (eager learner) |
+| **Model Representation** | Retains full training dataset | Fixed weight vector $\boldsymbol{\beta} \in \mathbb{R}^{m+1}$ |
+| **Training Complexity** | $O(1)$ memorization | Iterative gradient optimization |
+| **Prediction Complexity** | $O(nm)$ brute-force per query | $O(m)$ single dot product |
+| **Decision Boundary** | Non-linear, local, adaptive | Linear hyperplane |
+| **Memory Footprint** | Scales with dataset size $n$ | Minimal ($m+1$ weights) |
+| **High Dimensions ($m \gg 20$)** | Degrades via curse of dimensionality | Robust with $L_1 / L_2$ regularization |
+
+</Section>
+
+<Section label="Explained in detail">
+
+<KNNFigure />
+
+### The Five-Step KNN Pipeline
+Every KNN prediction follows five deterministic steps:
+1. **Store Data:** Keep the clean, labelled training set $(\mathbf{X}, \mathbf{y})$ in memory.
+2. **Choose Hyperparameters:** Pick the neighbor count $k$ and a distance metric $d(\cdot, \cdot)$.
+3. **Compute Distances:** Measure $d(\mathbf{x}_q, \mathbf{x}_i)$ from the query $\mathbf{x}_q$ to every training point $\mathbf{x}_i$.
+4. **Select $k$ Nearest Neighbors:** Extract the set $N_k(\mathbf{x}_q)$ containing the $k$ smallest distances.
+5. **Vote:** Aggregate neighbor labels (uniform majority vote or distance-weighted vote) to output $\hat{y}_q$.
+
+<Analogy title="Moving to a New Neighborhood">
+Suppose you move into an unfamiliar neighborhood and want to guess the typical household style. You do not build a city-wide regression formula — you simply look at the **$k$ closest houses** on your street and go with the majority. Looking at just **1 house** ($k=1$) is risky if your next-door neighbor happens to be an eccentric outlier; looking at **500 houses** ($k$ too large) blurs your street's character into the whole city average.
+</Analogy>
+
+![How hyperparameter k changes the majority vote](/images/knn/01_knn_neighborhood.png)
+
+### Geometric Intuition: Voronoi Tessellation
+When $k = 1$, KNN partitions the feature space into a **Voronoi tessellation**: every point in space is assigned the label of the single closest training point. This achieves **0% training error** (every training point is its own nearest neighbor), but creates jagged islands around noisy points — classic **overfitting**.
+
+---
+
+### Distance Metrics in Metric Spaces
+Because "nearest" depends entirely on how we measure distance, choosing the right metric is critical.
+
+![Unit distance contours for Euclidean, Manhattan, and Chebyshev metrics](/images/knn/02_distance_metrics.png)
+
+1. **Euclidean Distance ($L_2$ Norm):** Straight-line distance between two points. Best default for continuous, standardized numerical features.
+   $$
+   \begin{aligned}
+   d_E(\mathbf{x}, \mathbf{z}) &= \sqrt{\sum_{j=1}^m (x_j - z_j)^2}
+   \end{aligned}
+   $$
+2. **Manhattan Distance ($L_1$ Norm / City Block):** Sum of absolute axis-aligned differences. Preferred when features represent distinct grid steps or contain moderate outliers (since absolute errors grow slower than squared errors).
+   $$
+   \begin{aligned}
+   d_M(\mathbf{x}, \mathbf{z}) &= \sum_{j=1}^m |x_j - z_j|
+   \end{aligned}
+   $$
+3. **Minkowski Distance ($L_p$ Metric):** A unified family parameterized by $p \ge 1$. Setting $p=1$ gives Manhattan, $p=2$ gives Euclidean, and $p \to \infty$ gives **Chebyshev distance** ($\max_j |x_j - z_j|$).
+4. **Hamming Distance:** For binary or categorical vectors $\mathbf{x}, \mathbf{z} \in \{0,1\}^m$, counts how many positions disagree:
+   $$
+   \begin{aligned}
+   d_H(\mathbf{x}, \mathbf{z}) &= \sum_{j=1}^m \mathbb{1}(x_j \neq z_j)
+   \end{aligned}
+   $$
+
+#### Worked Example: Hand Prediction ($k = 3$)
+Using the student table above, let $\mathbf{x}_q = (3.5, 55)$ with Euclidean distance:
+- $d(A) = \sqrt{(1 - 3.5)^2 + (30 - 55)^2} = \sqrt{631.25} \approx 25.125$
+- $d(B) = \sqrt{(2 - 3.5)^2 + (35 - 55)^2} = \sqrt{402.25} \approx 20.106$
+- $d(C) = \sqrt{(3 - 3.5)^2 + (50 - 55)^2} = \sqrt{25.25} \approx \mathbf{5.025}$ (`Pass`)
+- $d(D) = \sqrt{(4 - 3.5)^2 + (60 - 55)^2} = \sqrt{25.25} \approx \mathbf{5.025}$ (`Pass`)
+- $d(E) = \sqrt{(5 - 3.5)^2 + (65 - 55)^2} = \sqrt{102.25} \approx \mathbf{10.112}$ (`Pass`)
+- $d(F) = \sqrt{(6 - 3.5)^2 + (80 - 55)^2} = \sqrt{631.25} \approx 25.125$
+
+The 3 nearest neighbors are $\{C, D, E\}$, all labelled `Pass`, so $\hat{y}_q = \text{Pass}$.
+
+---
+
+### Distance-Weighted Voting
+In uniform voting, a neighbor at distance $0.01$ and a neighbor at distance $10.0$ each get 1 vote. With **distance-weighted KNN**, closer neighbors carry stronger weight $w_i = \frac{1}{d(\mathbf{x}_q, \mathbf{x}_i) + \varepsilon}$:
+
+- Suppose $k = 3$ returns neighbors: **A** (`Red`, $d=1$), **B** (`Blue`, $d=2$), **C** (`Blue`, $d=3$).
+- **Uniform vote:** Blue wins $2$ to $1$.
+- **Weighted vote:** $S(\text{Red}) = \frac{1}{1} = 1.000$ vs. $S(\text{Blue}) = \frac{1}{2} + \frac{1}{3} = 0.833$ → **Red wins!**
+
+---
+
+### Feature Scaling & Preventing Data Leakage
+Notice in our student example how **Attendance %** (range 30–80) dominated **Study Hours** (range 1–6) inside Euclidean distance! If one feature is **Annual Income** (\$30,000–\$120,000) and another is **Age** (20–60), Income completely drowns out Age unless features are scaled.
+
+![Impact of feature scaling on KNN neighborhoods](/images/knn/03_feature_scaling.png)
+
+Two standard scaling methods:
+- **Z-Score Standardization:** $z_{ij} = \dfrac{x_{ij} - \mu_j}{\sigma_j}$ (zero mean, unit variance).
+- **Min–Max Normalization:** $x'_{ij} = \dfrac{x_{ij} - \min(x_{\cdot j})}{\max(x_{\cdot j}) - \min(x_{\cdot j})}$ (maps values to $[0, 1]$).
+
+<Callout kind="warning">
+**Data Leakage Alert:** Never fit `StandardScaler` on the entire dataset before splitting into train/test or cross-validation folds! Always compute $\mu_j$ and $\sigma_j$ **strictly on the training fold** inside a scikit-learn `Pipeline`, then transform the validation/test fold with those saved statistics.
+</Callout>
+
+---
+
+### Choosing $k$: The Bias–Variance Trade-off
+Hyperparameter $k$ controls model complexity directly:
+
+| Property | Small $k$ (e.g., $k=1$) | Large $k$ (e.g., $k \to n$) |
+| :--- | :--- | :--- |
+| **Bias** | Low (captures fine local detail) | High (oversmooths local patterns) |
+| **Variance** | High (sensitive to noise/outliers) | Low (stable regional averaging) |
+| **Decision Boundary** | Jagged, island-prone | Smooth, approaches global majority |
+| **Primary Risk** | **Overfitting** | **Underfitting** |
+
+![Bias-variance trade-off curve as k increases](/images/knn/04_bias_variance_k.png)
+
+<Callout kind="tip">
+**Odd $k$ Rule:** For binary classification, choosing an **odd** $k$ ($3, 5, 7, \dots$) prevents exact voting ties. In multiclass settings ($C \ge 3$), ties can still happen even with odd $k$, so break ties using distance weighting or select $k$ via $F$-fold cross-validation.
+</Callout>
+
+---
+
+### Speeding Up Search & The Curse of Dimensionality
+Brute-force KNN takes $O(nm)$ time per query and $O(nm)$ memory. To accelerate search in low dimensions ($m < 20$), spatial trees like **KD-Trees** (axis-aligned splits) and **Ball Trees** (nested hyperspheres) prune distant branches, cutting query time toward $O(m \log n)$.
+
+However, as dimensionality $m$ grows large ($m \gg 20$), space expands exponentially ($V \propto r^m$) and points become sparse. This causes **distance concentration**:
+
+$$
+\begin{aligned}
+\lim_{m \to \infty} \frac{d_{\max}(\mathbf{x}_q) - d_{\min}(\mathbf{x}_q)}{d_{\min}(\mathbf{x}_q)} \to 0
+\end{aligned}
+$$
+
+When the nearest and farthest points are nearly equidistant, both KNN accuracy and KD-tree pruning collapse. Mitigate this with **feature selection** or **dimensionality reduction (PCA)**.
+
+![Curse of dimensionality collapsing distance contrast](/images/knn/05_curse_of_dimensionality.png)
+
+---
+
+### Evaluation Under Class Imbalance
+If 99% of samples are `Healthy` and 1% are `Disease`, predicting `Healthy` everywhere gives **99% accuracy** while missing every sick patient! Always inspect:
+- **Precision:** $\dfrac{\text{TP}}{\text{TP} + \text{FP}}$ (when it predicts positive, how often is it right?)
+- **Recall:** $\dfrac{\text{TP}}{\text{TP} + \text{FN}}$ (of all true positives, how many did it catch?)
+- **Macro $F_1$:** Harmonic mean of Precision and Recall averaged equally across classes.
+
+### Scikit-Learn Pipeline Example
+```python
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, stratify=y, random_state=42
+)
+
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("knn", KNeighborsClassifier()),
+])
+
+grid = GridSearchCV(
+    pipe,
+    param_grid={
+        "knn__n_neighbors": [3, 5, 7, 9, 11],
+        "knn__weights": ["uniform", "distance"],
+        "knn__metric": ["euclidean", "manhattan"],
+    },
+    cv=5,
+    scoring="f1_macro",
+)
+grid.fit(X_train, y_train)
+```
+
+</Section>
+
+<Section label="What to try">
+
+Use the interactive explorer above to build intuition:
+1. **Test Overfitting vs. Smoothing (`Overlapping` preset):** Drag `k` from `1` up to `11`. Watch how `k = 1` creates isolated islands around noisy points, while larger `k` smooths the decision boundary.
+2. **Beat the Outlier (`Outlier Trap` preset):** Notice the single Blue outlier inside the Orange cluster. At `k = 1`, `x_q` is misclassified as Blue; raise `k` to `5` and watch the Orange neighborhood outvote the outlier!
+3. **Flip the Vote with Distance Weighting:** On `Outlier Trap` with `k = 5`, toggle **Distance-Weighted (1/d)** ON and drag `x_q` very close to the Blue outlier — see how a single ultra-close neighbor can outweigh four farther neighbors.
+4. **Compare Metric Geometry:** Switch between **Euclidean ($L_2$)**, **Manhattan ($L_1$)**, and **Chebyshev ($L_\infty$)** and watch the dashed neighborhood boundary morph from a circle → diamond → square.
+5. **Non-Linear Flexibility (`Non-Linear Arc` preset):** Observe how KNN wraps cleanly around a curved boundary without any polynomial features.
+
+</Section>
+
+<Section label="Notes & Formula">
+
+<Formula label="k-Nearest Neighborhood">
+  $N_k(\mathbf{x}_q) = \operatorname{arg\,kmin}_{i \in \{1,\dots,n\}} d(\mathbf{x}_q, \mathbf{x}_i)$
+</Formula>
+
+<Formula label="Majority-Vote & Posterior Probability">
+
+$$
+\begin{aligned}
+\hat{y}_q &= \operatorname*{arg\,max}_{c \in \{1,\dots,C\}} \sum_{i \in N_k(\mathbf{x}_q)} \mathbb{1}(y_i = c) \\[6pt]
+\hat{P}(Y = c \mid \mathbf{x}_q) &= \frac{1}{k} \sum_{i \in N_k(\mathbf{x}_q)} \mathbb{1}(y_i = c)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Distance-Weighted Score">
+
+$$
+\begin{aligned}
+S(c \mid \mathbf{x}_q) &= \sum_{i \in N_k(\mathbf{x}_q)} w_i\,\mathbb{1}(y_i = c) \\
+w_i &= \frac{1}{d(\mathbf{x}_q, \mathbf{x}_i) + \varepsilon}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Minkowski, Euclidean (p=2) & Manhattan (p=1)">
+
+$$
+\begin{aligned}
+d_p(\mathbf{x}, \mathbf{z}) &= \left(\sum_{j=1}^{m} |x_j - z_j|^p\right)^{1/p} \\[6pt]
+d_E(\mathbf{x}, \mathbf{z}) &= \sqrt{\sum_{j=1}^{m} (x_j - z_j)^2} \\[6pt]
+d_M(\mathbf{x}, \mathbf{z}) &= \sum_{j=1}^{m} |x_j - z_j|
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Z-Score Standardization & Min-Max Scaling">
+
+$$
+\begin{aligned}
+z_{ij} &= \frac{x_{ij} - \mu_j}{\sigma_j} \\[6pt]
+x'_{ij} &= \frac{x_{ij} - \min(x_{\cdot j})}{\max(x_{\cdot j}) - \min(x_{\cdot j})}
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'x_q', meaning: 'Unlabelled query feature vector in R^m' },
+    { symbol: 'k', meaning: 'Number of nearest neighbors consulted for voting' },
+    { symbol: 'N_k(x_q)', meaning: 'Indices of the k training points closest to x_q' },
+    { symbol: 'd(x, z)', meaning: 'Distance metric between vectors x and z' },
+    { symbol: 'w_i', meaning: 'Inverse-distance voting weight 1 / (d + ε)' },
+    { symbol: 'n, m', meaning: 'Number of training samples (n) and features (m)' },
+    { symbol: '1(·)', meaning: 'Indicator function: 1 if condition holds, else 0' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'knn-q1',
+      kind: 'mcq',
+      text: 'Why is k-Nearest Neighbors classified as a "lazy learner"?',
+      options: [
+        'It uses a very slow gradient descent optimizer during training',
+        'It stores the training data in O(1) time and defers all distance computations to prediction time',
+        'It drops 50% of training samples randomly to save memory',
+        'It only works when features are strictly binary',
+      ],
+      correctIndex: 1,
+      explanation:
+        'KNN performs no iterative optimization upfront; it simply memorizes (X, y) and computes distances only when a query x_q arrives.',
+    },
+    {
+      id: 'knn-q2',
+      kind: 'mcq',
+      text: 'What is the time complexity of brute-force KNN to classify a single query point given n training samples and m features?',
+      options: ['O(1)', 'O(m)', 'O(nm + n log k)', 'O(n² m²)'],
+      correctIndex: 2,
+      explanation:
+        'Computing distances to all n points across m features takes O(nm), and extracting the k smallest distances with a heap takes O(n log k).',
+    },
+    {
+      id: 'knn-q3',
+      kind: 'mcq',
+      text: 'What geometric partition does 1-Nearest Neighbor (k = 1) induce on the feature space?',
+      options: [
+        'A single linear hyperplane',
+        'A Voronoi tessellation',
+        'A Gaussian mixture ellipse',
+        'An axis-aligned decision stump',
+      ],
+      correctIndex: 1,
+      explanation:
+        'For k = 1, every point in space takes the label of its single closest training sample, forming a Voronoi diagram.',
+    },
+    {
+      id: 'knn-q4',
+      kind: 'mcq',
+      text: 'What happens to model bias and variance when k decreases toward k = 1?',
+      options: [
+        'Bias increases and variance decreases (underfitting)',
+        'Both bias and variance drop to zero',
+        'Bias decreases and variance increases (overfitting)',
+        'Bias and variance remain unchanged',
+      ],
+      correctIndex: 2,
+      explanation:
+        'Smaller k follows fine local noise closely, giving low bias but high variance — a single outlier can flip predictions.',
+      figureHint: 'Try k = 1 vs k = 9 on the Overlapping preset in the figure.',
+    },
+    {
+      id: 'knn-q5',
+      kind: 'mcq',
+      text: 'What happens when k is set very large (approaching the dataset size n)?',
+      options: [
+        'The model overfits every training point',
+        'The model underfits and tends to predict the global majority class everywhere',
+        'Training time explodes exponentially',
+        'Distance metrics automatically switch to Hamming',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Averaging over almost the entire dataset washes out local boundaries, leading to high bias (underfitting).',
+    },
+    {
+      id: 'knn-q6',
+      kind: 'mcq',
+      text: 'Calculate the Euclidean distance between A = (2, 3) and B = (5, 7).',
+      options: ['4', '5', '7', '25'],
+      correctIndex: 1,
+      explanation:
+        'd_E = sqrt((5 - 2)² + (7 - 3)²) = sqrt(3² + 4²) = sqrt(9 + 16) = sqrt(25) = 5.',
+    },
+    {
+      id: 'knn-q7',
+      kind: 'mcq',
+      text: 'Calculate the Manhattan (L₁) distance between A = (2, 3) and B = (5, 7).',
+      options: ['5', '6', '7', '12'],
+      correctIndex: 2,
+      explanation:
+        'd_M = |5 - 2| + |7 - 3| = 3 + 4 = 7.',
+      figureHint: 'Switch the Distance Metric button to Manhattan (L₁) to see its diamond contour.',
+    },
+    {
+      id: 'knn-q8',
+      kind: 'mcq',
+      text: 'Which special case of Minkowski distance corresponds to p → ∞?',
+      options: ['Euclidean distance', 'Manhattan distance', 'Chebyshev distance', 'Hamming distance'],
+      correctIndex: 2,
+      explanation:
+        'As p → ∞, the Minkowski norm converges to max_j |x_j - z_j|, known as Chebyshev (L∞) distance, whose unit ball is a square.',
+    },
+    {
+      id: 'knn-q9',
+      kind: 'mcq',
+      text: 'Which distance metric is specifically designed for binary or discrete categorical strings like 10110 vs. 10011?',
+      options: ['Euclidean distance', 'Hamming distance', 'Cosine similarity', 'Chebyshev distance'],
+      correctIndex: 1,
+      explanation:
+        'Hamming distance counts the number of positions where two discrete vectors disagree (here 2 mismatches).',
+    },
+    {
+      id: 'knn-q10',
+      kind: 'mcq',
+      text: 'Suppose k = 3 neighbors are: Red (d = 1), Blue (d = 2), Blue (d = 3). What does distance-weighted voting (w = 1/d) predict?',
+      options: [
+        'Blue, because 2 votes > 1 vote',
+        'Red, because 1/1 = 1.000 > (1/2 + 1/3) = 0.833',
+        'Tie between Red and Blue',
+        'Cannot be determined without scaling',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Red gets score 1.000 while Blue gets 0.500 + 0.333 = 0.833, so the single very close Red neighbor outweighs two farther Blue neighbors.',
+      figureHint: 'Enable Distance-Weighted (1/d) on the Outlier Trap preset.',
+    },
+    {
+      id: 'knn-q11',
+      kind: 'mcq',
+      text: 'Why is feature scaling mandatory before running Euclidean KNN on features like Age (20–60) and Income (\$30,000–\$120,000)?',
+      options: [
+        'KNN cannot accept floating-point numbers',
+        'Income has a much larger numerical range and will completely dominate the distance calculation',
+        'Scaling reduces the number of samples n',
+        'Scaling converts KNN into an eager learner',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Squared differences in Income (~10⁸) overwhelm Age (~10²), making Age effectively invisible unless features are standardized.',
+    },
+    {
+      id: 'knn-q12',
+      kind: 'mcq',
+      text: 'How do you prevent data leakage when scaling features for KNN cross-validation?',
+      options: [
+        'Fit StandardScaler on the full dataset once before train_test_split',
+        'Scale only the test set',
+        'Wrap StandardScaler and KNeighborsClassifier inside a scikit-learn Pipeline so each CV fold fits the scaler only on its training split',
+        'Use k = 1 instead of scaling',
+      ],
+      correctIndex: 2,
+      explanation:
+        'Fitting a scaler on all data leaks validation/test mean and variance into training. A Pipeline fits the scaler strictly on each training fold.',
+    },
+    {
+      id: 'knn-q13',
+      kind: 'mcq',
+      text: 'Why is an odd value of k commonly preferred for binary classification?',
+      options: [
+        'Even values of k cause division by zero',
+        'Odd k prevents exact 50/50 voting ties in binary tasks',
+        'KD-Trees only support odd k',
+        'Odd k guarantees 100% accuracy',
+      ],
+      correctIndex: 1,
+      explanation:
+        'With 2 classes and uniform weights, an odd k ensures one class always gets strictly more votes.',
+    },
+    {
+      id: 'knn-q14',
+      kind: 'mcq',
+      text: 'Which statement accurately distinguishes hyperparameter k from F in F-fold cross-validation?',
+      options: [
+        'Both refer to the number of nearest neighbors',
+        'k is the number of neighbors voting on a query; F is the number of data splits used for validation',
+        'k must always equal F',
+        'F is the number of features and k is the number of classes',
+      ],
+      correctIndex: 1,
+      explanation:
+        'k is KNN’s neighborhood size hyperparameter; F is the number of cross-validation partitions used to evaluate candidate hyperparameters.',
+    },
+    {
+      id: 'knn-q15',
+      kind: 'mcq',
+      text: 'What happens in high-dimensional feature spaces (m ≫ 20) — known as the curse of dimensionality?',
+      options: [
+        'All points collapse onto the origin',
+        'Data becomes sparse and the relative difference between nearest and farthest neighbor distances shrinks toward zero',
+        'KNN training time becomes O(n²)',
+        'Manhattan distance becomes identical to Hamming distance',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Volume grows exponentially with m, causing distance concentration where (d_max - d_min) / d_min → 0 and nearest neighbors lose meaning.',
+    },
+    {
+      id: 'knn-q16',
+      kind: 'mcq',
+      text: 'When can brute-force search actually outperform a KD-Tree in KNN?',
+      options: [
+        'When m = 2 and n = 1,000,000',
+        'When dimensionality m is high (m > 20) or the dataset is very small',
+        'Whenever Manhattan distance is used on 1D data',
+        'Never — KD-Trees are always faster',
+      ],
+      correctIndex: 1,
+      explanation:
+        'In high dimensions (m > 20), KD-Tree bounding-box pruning fails and visits nearly every leaf, making tree overhead slower than a vectorized scan.',
+    },
+    {
+      id: 'knn-q17',
+      kind: 'mcq',
+      text: 'A medical dataset has 990 Healthy and 10 Disease samples. A model predicts Healthy for every patient. What are its Accuracy and Disease Recall?',
+      options: [
+        'Accuracy = 99%, Recall = 100%',
+        'Accuracy = 99%, Recall = 0%',
+        'Accuracy = 1%, Recall = 99%',
+        'Accuracy = 50%, Recall = 50%',
+      ],
+      correctIndex: 1,
+      explanation:
+        'It gets 990/1000 = 99% accuracy, but detects 0 out of 10 sick patients (Recall = 0/10 = 0%).',
+    },
+    {
+      id: 'knn-q18',
+      kind: 'mcq',
+      text: 'Given TP = 45, FP = 5, FN = 15, what is the Precision?',
+      options: ['75% (45/60)', '90% (45/50)', '80% (45/56.25)', '60% (45/75)'],
+      correctIndex: 1,
+      explanation:
+        'Precision = TP / (TP + FP) = 45 / (45 + 5) = 45 / 50 = 0.90 (90%).',
+    },
+    {
+      id: 'knn-q19',
+      kind: 'mcq',
+      text: 'Which mitigation strategy helps KNN recover performance when you have 100 noisy or correlated features?',
+      options: [
+        'Remove feature scaling',
+        'Apply PCA or feature selection before KNN inside the pipeline',
+        'Always set k = 1',
+        'Duplicate the minority class 100 times without splitting',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Reducing dimensionality via PCA or feature selection removes noisy dimensions and restores meaningful distance contrast.',
+    },
+    {
+      id: 'knn-q20',
+      kind: 'mcq',
+      text: 'If a query point x_q has 4 Blue neighbors and 1 Orange neighbor with k = 5 (uniform weights), what is KNN’s estimated posterior probability P(Blue | x_q)?',
+      options: ['0.20', '0.50', '0.80', '1.00'],
+      correctIndex: 2,
+      explanation:
+        'Posterior probability is the fraction of k neighbors belonging to that class: 4 / 5 = 0.80.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  oneLiner="KNN is a lazy, non-parametric classifier that predicts a query's label by taking a (possibly distance-weighted) vote among its k nearest training neighbors in scaled feature space."
+  takeaways={[
+    'Lazy learning means O(1) training memorization and O(nm) prediction cost — fast to update, slower at inference.',
+    'Feature scaling (Z-score or Min-Max) inside a cross-validation Pipeline is mandatory so large-scale features do not dominate distances.',
+    'Small k gives low bias / high variance (overfitting); large k gives high bias / low variance (underfitting).',
+    'In high dimensions (m ≫ 20), distance contrast collapses (curse of dimensionality), so use feature selection or PCA.',
+  ]}
+  commonTrap="Fitting StandardScaler on the entire dataset before train/test splitting leaks test statistics into training, and using unscaled features causes high-magnitude columns (like salary) to completely drown out small-scale features (like age)."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="knn"
+  topicTitle="k-Nearest Neighbors (KNN)"
+  referenceChecklist={[
+    'Why KNN is called a lazy, non-parametric learner compared to Logistic Regression',
+    'How Euclidean (L2), Manhattan (L1), and Hamming distances differ geometrically',
+    'How k controls the bias-variance trade-off and why odd k avoids binary ties',
+    'Why feature scaling inside a CV Pipeline prevents both scale distortion and data leakage',
+    'How the curse of dimensionality affects distance concentration and KD-Trees',
+  ]}
+/>
+
+</Section>
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/supervised-classification/knn"
+  items={[
+    {
+      title: 'GitHub Resource Folder & LaTeX Source',
+      type: 'github',
+      description: 'Direct link to knn.tex study notes and companion materials in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/supervised-classification/knn',
+    },
+    {
+      title: 'K-Nearest Neighbors Theory Notes (knn.tex)',
+      type: 'code',
+      description: 'Complete LaTeX study notes by Md. Inzamamul Lohani covering metric axioms, worked examples, scaling, KD-trees, and self-test solutions.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/supervised-classification/knn/knn.tex',
+    },
+    {
+      title: 'StatQuest: K-Nearest Neighbors, Clearly Explained',
+      type: 'video',
+      description: 'Visual walkthrough of how KNN picks k, measures distance, and classifies new points.',
+      url: 'https://www.youtube.com/watch?v=HVXime0nQeI',
+    },
+    {
+      title: 'Scikit-Learn: Nearest Neighbors Documentation',
+      type: 'cheatsheet',
+      description: 'Official scikit-learn guide covering KNeighborsClassifier, distance metrics, KDTree, BallTree, and weighted voting.',
+      url: 'https://scikit-learn.org/stable/modules/neighbors.html',
+    },
+  ]}
+/>
+
+</Section>

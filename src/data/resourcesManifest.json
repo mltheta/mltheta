@@ -1,4 +1,16 @@
 {
+  "knn": {
+    "part": "classical-ml",
+    "chapter": "supervised-classification",
+    "sub": "knn",
+    "files": [
+      {
+        "name": "knn.tex",
+        "size": "41.5 KB",
+        "extension": "tex"
+      }
+    ]
+  },
   "logistic-regression": {
     "part": "classical-ml",
     "chapter": "supervised-classification",
