@@ -44,19 +44,30 @@ function cleanInlineText(raw) {
 function extractMetadata(src) {
   const titleMatch = src.match(/title\s*:\s*['"`]([^'"`]+)['"`]/);
   const descMatch = src.match(/description\s*:\s*\n?\s*['"`]([^'"`]+)['"`]/);
+  // Optional keywords array: keywords: ['term 1', 'term 2']
+  const kwMatch = src.match(/keywords\s*:\s*\[([^\]]+)\]/);
+  const metaKeywords = [];
+  if (kwMatch) {
+    for (const m of kwMatch[1].matchAll(/['"`]([^'"`]+)['"`]/g)) {
+      const kw = m[1].trim();
+      if (kw.length >= 2) metaKeywords.push(kw);
+    }
+  }
   return {
     title: titleMatch ? titleMatch[1].trim() : '',
     description: descMatch ? descMatch[1].trim() : '',
+    metaKeywords,
   };
 }
 
 function extractFromMdx(src) {
-  const { title, description } = extractMetadata(src);
+  const { title, description, metaKeywords } = extractMetadata(src);
   const lines = src.split('\n');
 
   const headings = [];
   const seenHeadingIds = new Set();
-  const keywordSet = new Set();
+  // Pre-seed from optional metadata.keywords array
+  const keywordSet = new Set(metaKeywords);
 
   let inFence = false;
   for (const line of lines) {

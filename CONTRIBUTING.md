@@ -83,6 +83,11 @@ import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
 export const metadata = {
   title: 'Your Topic Title',
   description: 'One-sentence summary of what the student will master.',
+  // Optional — add search keywords that are NOT already captured as headings or **Bold** terms.
+  // These feed directly into the curriculum search index so students can find your lesson
+  // by typing these concepts in the sidebar search or the /learn directory search.
+  // Examples: ['frobenius norm', 'unit ball', 'voronoi tessellation', 'lazy learner']
+  keywords: ['alias for concept 1', 'alias for concept 2'],
 };
 ```
 
@@ -110,6 +115,29 @@ Every concept page must use `<Section label="...">` (not `title=`) with these ex
    - `<ExplainInOwnWords subchapterSlug="<topic-slug>" topicTitle="..." referenceChecklist={[...]} />`
 8. **`<Section label="Resources & GitHub">`**
    - `<ResourcesSection githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>" items={[...]} />`
+
+---
+
+### 2b. Search Keywords (Optional but Recommended)
+
+The build script automatically indexes `##`/`###` headings, `<Formula label>`, `<Analogy title>`, `<SymbolTable>` meanings, and `**Bold**` terms for the sidebar and `/learn` directory search.
+
+If your lesson contains important concepts that **do not appear** as headings or bold terms, add them to the `keywords` array in your metadata export:
+
+```tsx
+export const metadata = {
+  title: 'K-Nearest Neighbors',
+  description: 'A non-parametric algorithm that classifies ...',
+  keywords: ['voronoi tessellation', 'lazy learner', 'instance-based learning', 'unit ball'],
+};
+```
+
+**Guidelines:**
+- Keep each entry lowercase (search is case-insensitive).
+- Prefer **concept aliases and common abbreviations** that students might type (e.g., `'knn'`, `'l2 norm'`, `'decision boundary'`).
+- Do **not** duplicate terms that already appear as `##`/`###` headings or `**Bold**` text — the indexer deduplicates automatically.
+- Aim for 3–10 keywords per lesson; more than 15 adds noise.
+- Run `npm run sync:search` after editing to regenerate `src/data/searchIndex.json`.
 
 ---
 
