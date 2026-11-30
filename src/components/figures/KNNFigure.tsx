@@ -563,7 +563,7 @@ export function KNNFigure() {
       title="Interactive K-Nearest Neighbors Explorer"
       caption="Drag the star query point (x_q) or any colored training point. Notice how k, the distance metric shape (circle vs. diamond vs. square), and distance weighting reshape the neighborhood and decision regions."
       liveValues={
-        <div className="bg-slate-900 text-white px-4 py-3 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="bg-slate-900 text-white px-3 sm:px-4 py-2.5 sm:py-3 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
           <div>
             <div className="text-[10px] uppercase tracking-wider text-slate-400">
               Predicted Class
@@ -604,18 +604,16 @@ export function KNNFigure() {
         </div>
       }
       controls={
-        <div className="p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Presets
-              presets={PRESETS.map((p) => ({
-                label: p.label,
-                onApply: () => selectPreset(p.id),
-              }))}
-              onReset={handleReset}
-            />
-          </div>
+        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+          <Presets
+            presets={PRESETS.map((p) => ({
+              label: p.label,
+              onApply: () => selectPreset(p.id),
+            }))}
+            onReset={handleReset}
+          />
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <Slider
               label="Neighbors (k)"
               value={k}
@@ -626,40 +624,41 @@ export function KNNFigure() {
               onChange={(v) => setK(Math.round(v))}
             />
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 w-full sm:w-auto">
               <span className="control-label">Distance Metric</span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">
                 {(
                   [
-                    { id: 'euclidean', label: 'Euclidean (L₂)' },
-                    { id: 'manhattan', label: 'Manhattan (L₁)' },
-                    { id: 'chebyshev', label: 'Chebyshev (L∞)' },
+                    { id: 'euclidean', short: 'L₂ Euclid', full: 'Euclidean (L₂)' },
+                    { id: 'manhattan', short: 'L₁ Manhat', full: 'Manhattan (L₁)' },
+                    { id: 'chebyshev', short: 'L∞ Cheb', full: 'Chebyshev (L∞)' },
                   ] as const
                 ).map((m) => (
                   <button
                     key={m.id}
                     onClick={() => setMetric(m.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium border transition-colors text-center whitespace-nowrap ${
                       metric === m.id
                         ? 'bg-brand-600 border-brand-600 text-white'
                         : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    {m.label}
+                    <span className="sm:hidden">{m.short}</span>
+                    <span className="hidden sm:inline">{m.full}</span>
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 [&>button]:w-full sm:[&>button]:w-auto [&>button]:justify-center [&>button]:text-[11px] sm:[&>button]:text-xs [&>button]:px-2 sm:[&>button]:px-3 [&>button]:whitespace-nowrap">
             <Toggle
-              label="Distance-Weighted (1/d)"
+              label="Weighted (1/d)"
               value={weighted}
               onChange={setWeighted}
             />
             <Toggle
-              label="Show Decision Regions"
+              label="Decision Regions"
               value={showRegions}
               onChange={setShowRegions}
             />
