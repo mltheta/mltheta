@@ -1,10 +1,43 @@
 import type { MDXComponents } from 'mdx/types';
+import React from 'react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { ResponsiveTable } from '@/components/common/ResponsiveTable';
+
+function extractReactText(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractReactText).join('');
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return extractReactText(node.props.children);
+  }
+  return '';
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/['"`]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function makeHeading(Tag: 'h2' | 'h3' | 'h4') {
+  return function Heading({ children, id, className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+    const computedId = id || slugifyHeading(extractReactText(children)) || undefined;
+    const mergedClass = ['scroll-mt-20', className].filter(Boolean).join(' ');
+    return (
+      <Tag id={computedId} className={mergedClass} {...props}>
+        {children}
+      </Tag>
+    );
+  };
+}
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components,
+    h2: makeHeading('h2'),
+    h3: makeHeading('h3'),
+    h4: makeHeading('h4'),
     pre: (props) => <CodeBlock {...props} />,
     code: ({ children, className, ...props }) => {
       // Inline code pills (e.g. `learning_rate`, `self.weights_`)

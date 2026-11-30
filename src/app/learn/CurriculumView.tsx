@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { toc } from '@/lib/toc';
+import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useCompletedSlugs } from '@/lib/progress';
 
 export function CurriculumView() {
@@ -67,11 +68,14 @@ export function CurriculumView() {
       <div className="space-y-6">
         {toc.map((part) => {
           const matchedChapters = part.chapters.map((chap) => {
-            const matchedSubs = chap.subchapters.filter((sub) =>
-              !q || sub.title.toLowerCase().includes(q) || chap.title.toLowerCase().includes(q) || part.title.toLowerCase().includes(q)
-            );
-            return { ...chap, subchapters: matchedSubs };
-          }).filter((chap) => chap.subchapters.length > 0);
+            const matchedSubs = chap.subchapters
+              .map((sub) => ({
+                sub,
+                match: matchesTopicSearch(part.title, chap.title, sub.title, sub.slug, q),
+              }))
+              .filter((item) => item.match.matched);
+            return { ...chap, matchedSubs };
+          }).filter((chap) => chap.matchedSubs.length > 0);
 
           if (q && matchedChapters.length === 0) return null;
 
@@ -120,33 +124,44 @@ export function CurriculumView() {
                         {chapter.title} →
                       </Link>
                       <span className="text-[11px] text-slate-400">
-                        {chapter.subchapters.length} topics
+                        {chapter.matchedSubs.length} topics
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {chapter.subchapters.map((sub) => {
+                      {chapter.matchedSubs.map(({ sub, match }) => {
                         const isDone = completed.has(sub.slug);
+                        const inner = q ? match.innerMatch : null;
+                        const href = inner?.anchor
+                          ? `/learn/${part.slug}/${chapter.slug}/${sub.slug}#${inner.anchor}`
+                          : `/learn/${part.slug}/${chapter.slug}/${sub.slug}`;
 
                         return (
                           <Link
                             key={sub.slug}
-                            href={`/learn/${part.slug}/${chapter.slug}/${sub.slug}`}
+                            href={href}
                             className={`flex items-center justify-between p-2.5 rounded-xl border transition-all text-xs group ${
                               isDone
                                 ? 'bg-green-50/50 border-green-200 text-green-900'
                                 : 'bg-slate-50/50 border-slate-100 hover:border-brand-200 hover:bg-white text-slate-700'
                             }`}
                           >
-                            <div className="flex items-center gap-2 truncate">
-                              <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
+                            <div className="flex items-start gap-2 min-w-0">
+                              <span className={`w-4 h-4 mt-0.5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
                                 isDone ? 'bg-green-600 text-white' : 'bg-slate-200 text-slate-600'
                               }`}>
                                 {isDone ? '✓' : '•'}
                               </span>
-                              <span className="font-medium truncate group-hover:text-brand-600 transition-colors">
-                                {sub.title}
-                              </span>
+                              <div className="min-w-0">
+                                <span className="block font-medium truncate group-hover:text-brand-600 transition-colors">
+                                  {sub.title}
+                                </span>
+                                {inner && (
+                                  <span className="block text-[10px] text-brand-600 truncate mt-0.5">
+                                    {inner.type === 'section' ? `Section: ${inner.label}` : inner.type === 'keyword' ? `Covers: ${inner.label}` : inner.label}
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             <span className="text-[10px] text-slate-400 flex-shrink-0 ml-2">

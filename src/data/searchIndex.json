@@ -1,0 +1,2732 @@
+{
+  "knn": {
+    "title": "k-Nearest Neighbors (KNN)",
+    "description": "Master non-parametric classification from scratch: lazy learning, distance metrics (L2, L1, Minkowski, Hamming), distance-weighted voting, feature scaling, bias-variance trade-off, KD-trees, and the curse of dimensionality.",
+    "headings": [
+      {
+        "text": "A Motivating Example",
+        "id": "a-motivating-example"
+      },
+      {
+        "text": "KNN vs. Logistic Regression",
+        "id": "knn-vs-logistic-regression"
+      },
+      {
+        "text": "The Five-Step KNN Pipeline",
+        "id": "the-five-step-knn-pipeline"
+      },
+      {
+        "text": "Geometric Intuition: Voronoi Tessellation",
+        "id": "geometric-intuition-voronoi-tessellation"
+      },
+      {
+        "text": "Distance Metrics in Metric Spaces",
+        "id": "distance-metrics-in-metric-spaces"
+      },
+      {
+        "text": "Worked Example: Hand Prediction (k = 3)",
+        "id": "worked-example-hand-prediction-k-3"
+      },
+      {
+        "text": "Distance-Weighted Voting",
+        "id": "distance-weighted-voting"
+      },
+      {
+        "text": "Feature Scaling & Preventing Data Leakage",
+        "id": "feature-scaling-preventing-data-leakage"
+      },
+      {
+        "text": "Choosing k: The Bias–Variance Trade-off",
+        "id": "choosing-k-the-bias-variance-trade-off"
+      },
+      {
+        "text": "Speeding Up Search & The Curse of Dimensionality",
+        "id": "speeding-up-search-the-curse-of-dimensionality"
+      },
+      {
+        "text": "Evaluation Under Class Imbalance",
+        "id": "evaluation-under-class-imbalance"
+      },
+      {
+        "text": "Scikit-Learn Pipeline Example",
+        "id": "scikit-learn-pipeline-example"
+      }
+    ],
+    "keywords": [
+      "k-Nearest Neighbors (KNN)",
+      "\"lazy\"",
+      "k closest neighbors",
+      "Passes",
+      "Fails",
+      "Study Hours (x1)",
+      "Attendance % (x2)",
+      ", and",
+      "— all of which are Pass. Therefore, KNN predicts",
+      "Eager vs. Lazy Learners",
+      "eager learners",
+      "lazy learner",
+      "Irregular, Non-Linear Boundaries",
+      "Zero Distributional Assumptions",
+      "non-parametric",
+      "Instant Online Updates",
+      "Natural Multiclass Support",
+      "Learning Paradigm",
+      "Model Representation",
+      "Training Complexity",
+      "Prediction Complexity",
+      "Decision Boundary",
+      "Memory Footprint",
+      "High Dimensions (m 20)",
+      "Store Data",
+      "Choose Hyperparameters",
+      "Compute Distances",
+      "Select k Nearest Neighbors",
+      "Vote",
+      "k closest houses",
+      "1 house",
+      "500 houses",
+      "Voronoi tessellation",
+      "0% training error",
+      "overfitting",
+      "Euclidean Distance (L2 Norm)",
+      "Manhattan Distance (L1 Norm / City Block)",
+      "Minkowski Distance (Lp Metric)",
+      "Chebyshev distance",
+      "Hamming Distance"
+    ]
+  },
+  "logistic-regression": {
+    "title": "Logistic Regression",
+    "description": "Master binary classification from scratch: sigmoid function, odds and log-odds, Binary Cross-Entropy loss, gradient descent, decision boundaries, regularization, and threshold tuning.",
+    "headings": [
+      {
+        "text": "A Motivating Example",
+        "id": "a-motivating-example"
+      },
+      {
+        "text": "1. From Linear Score to Probability: The Sigmoid Function",
+        "id": "1-from-linear-score-to-probability-the-sigmoid-function"
+      },
+      {
+        "text": "2. Odds, Log-Odds, and Why Sigmoid Appears",
+        "id": "2-odds-log-odds-and-why-sigmoid-appears"
+      },
+      {
+        "text": "3. The Decision Boundary",
+        "id": "3-the-decision-boundary"
+      },
+      {
+        "text": "4. Why Not MSE? Deriving Binary Cross-Entropy from MLE",
+        "id": "4-why-not-mse-deriving-binary-cross-entropy-from-mle"
+      },
+      {
+        "text": "5. The Gradient and Gradient Descent",
+        "id": "5-the-gradient-and-gradient-descent"
+      },
+      {
+        "text": "6. A Complete Worked Numerical Example",
+        "id": "6-a-complete-worked-numerical-example"
+      },
+      {
+        "text": "7. Regularization: Preventing Overfitting",
+        "id": "7-regularization-preventing-overfitting"
+      },
+      {
+        "text": "8. Threshold Tuning: Precision vs. Recall Trade-off",
+        "id": "8-threshold-tuning-precision-vs-recall-trade-off"
+      }
+    ],
+    "keywords": [
+      "Logistic Regression",
+      "probability",
+      "classification",
+      "logit",
+      "sigmoid function",
+      "passes",
+      "fails",
+      "threshold",
+      "dimmer switch",
+      "Linear Regression",
+      "Unbounded predictions",
+      "Outlier sensitivity",
+      "convex",
+      "Medicine",
+      "Finance",
+      "Spam Filtering",
+      "NLP",
+      "Compute the logit (linear score)",
+      "Apply the sigmoid activation",
+      "odds",
+      "log-odds",
+      "not an arbitrary choice",
+      "The Geometric Meaning of w and b",
+      "steepness",
+      "shifts",
+      "decision boundary",
+      "hyperplane",
+      "Linear Boundaries Only",
+      "linear",
+      "flat plateaus",
+      "Maximum Likelihood Estimation (MLE)",
+      "Minimizing the negative log-likelihood",
+      "Binary Cross-Entropy (BCE) loss",
+      "Strictly convex",
+      "Interpretable",
+      "Asymmetric penalty",
+      "Identical Form to Linear Regression",
+      "exact same algebraic structure",
+      "Vectorized Form",
+      "linearly separable"
+    ]
+  },
+  "lasso-regression": {
+    "title": "Lasso Regression",
+    "description": "Master Lasso Regression (L1 regularization): sparsity, diamond geometry, subgradients, KKT conditions, soft-thresholding, and coordinate descent optimization.",
+    "headings": [
+      {
+        "text": "1. The Big Picture: What is Lasso Regression?",
+        "id": "1-the-big-picture-what-is-lasso-regression"
+      },
+      {
+        "text": "2. The L1 Penalty and Geometric Intuition",
+        "id": "2-the-l1-penalty-and-geometric-intuition"
+      },
+      {
+        "text": "Why Corners Cause Exact Zeros",
+        "id": "why-corners-cause-exact-zeros"
+      },
+      {
+        "text": "3. Optimization: Why Doesn't Lasso Have a Matrix Inverse?",
+        "id": "3-optimization-why-doesnt-lasso-have-a-matrix-inverse"
+      },
+      {
+        "text": "Subgradients",
+        "id": "subgradients"
+      },
+      {
+        "text": "4. Karush-Kuhn-Tucker (KKT) Optimality Conditions",
+        "id": "4-karush-kuhn-tucker-kkt-optimality-conditions"
+      },
+      {
+        "text": "5. The Soft-Thresholding Operator",
+        "id": "5-the-soft-thresholding-operator"
+      },
+      {
+        "text": "6. The Coordinate Descent Algorithm",
+        "id": "6-the-coordinate-descent-algorithm"
+      },
+      {
+        "text": "The Core Idea",
+        "id": "the-core-idea"
+      },
+      {
+        "text": "The Coordinate Update Formula",
+        "id": "the-coordinate-update-formula"
+      },
+      {
+        "text": "Numerical Example",
+        "id": "numerical-example"
+      },
+      {
+        "text": "7. Practical Modeling: Scaling and Choosing",
+        "id": "7-practical-modeling-scaling-and-choosing"
+      },
+      {
+        "text": "Mandatory Feature Standardization",
+        "id": "mandatory-feature-standardization"
+      },
+      {
+        "text": "The All-Zero Threshold ()",
+        "id": "the-all-zero-threshold"
+      },
+      {
+        "text": "Cross-Validation Workflow",
+        "id": "cross-validation-workflow"
+      },
+      {
+        "text": "8. Strengths & Limitations of Lasso",
+        "id": "8-strengths-limitations-of-lasso"
+      },
+      {
+        "text": "Strengths",
+        "id": "strengths"
+      },
+      {
+        "text": "Limitations & Motivation for Elastic Net",
+        "id": "limitations-motivation-for-elastic-net"
+      },
+      {
+        "text": "Summary Reference Table",
+        "id": "summary-reference-table"
+      }
+    ],
+    "keywords": [
+      "automatic feature selection",
+      "exact zeros",
+      "KKT",
+      "Soft-Thresholding Operator",
+      "Coordinate Descent",
+      "Lasso Regression",
+      "Regularization",
+      "Feature Selection",
+      "exactly zero",
+      "No Regularization",
+      "OLS",
+      "Moderate Regularization",
+      "Maximum Threshold",
+      "all coefficients become zero",
+      "constrained optimization",
+      "The OLS Contours (Blue Ellipses)",
+      "The L2 Constraint (Ridge Circle)",
+      "The L1 Constraint (Lasso Diamond)",
+      "rotated square (diamond)",
+      "corner",
+      "strictly zero",
+      "any slope between -1 and +1",
+      "Coordinate-wise KKT Conditions",
+      "The KKT Threshold Intuition",
+      "exact zero",
+      "Deadband [-t, t]",
+      "Outside the Deadband",
+      "one coordinate j at a time",
+      "partial residual",
+      "Regularization Path",
+      "min vs 1se",
+      "1-Standard-Error rule",
+      "Interpretability",
+      "High-Dimensional Regression (p > n)",
+      "Correlated Predictor Selection",
+      "Constraint on Active Set",
+      "Over-Shrinkage of Large Slopes",
+      "Elastic Net",
+      "Move the Slider",
+      "Diamond L1 Geometry View"
+    ]
+  },
+  "linear-regression": {
+    "title": "Linear Regression",
+    "description": "Learn Linear Regression from scratch: formulation, residuals, RSS & MSE cost functions, and Gradient Descent optimization.",
+    "headings": [
+      {
+        "text": "A Motivating Example",
+        "id": "a-motivating-example"
+      },
+      {
+        "text": "1. The Linear Regression Equation",
+        "id": "1-the-linear-regression-equation"
+      },
+      {
+        "text": "Understanding the Intercept (0)",
+        "id": "understanding-the-intercept-0"
+      },
+      {
+        "text": "Understanding the Slope (1)",
+        "id": "understanding-the-slope-1"
+      },
+      {
+        "text": "2. Measuring Prediction Errors: Residuals",
+        "id": "2-measuring-prediction-errors-residuals"
+      },
+      {
+        "text": "Why Not Simply Sum the Residuals?",
+        "id": "why-not-simply-sum-the-residuals"
+      },
+      {
+        "text": "3. Cost Functions: RSS and MSE",
+        "id": "3-cost-functions-rss-and-mse"
+      },
+      {
+        "text": "Residual Sum of Squares (RSS)",
+        "id": "residual-sum-of-squares-rss"
+      },
+      {
+        "text": "Mean Squared Error (MSE)",
+        "id": "mean-squared-error-mse"
+      },
+      {
+        "text": "4. How Does the Model Learn? Gradient Descent",
+        "id": "4-how-does-the-model-learn-gradient-descent"
+      },
+      {
+        "text": "The Update Rule",
+        "id": "the-update-rule"
+      },
+      {
+        "text": "The Gradients for Simple Linear Regression",
+        "id": "the-gradients-for-simple-linear-regression"
+      },
+      {
+        "text": "5. A Complete Worked Numerical Example",
+        "id": "5-a-complete-worked-numerical-example"
+      }
+    ],
+    "keywords": [
+      "Linear Regression",
+      "features",
+      "target",
+      "Education Analytics",
+      "Healthcare",
+      "Economics & Finance",
+      "Direct Interpretability",
+      "Transparent Mechanics",
+      "Foundation of Deep Learning",
+      "y-intercept",
+      "slope",
+      "1 > 0 (Positive slope)",
+      "1 < 0 (Negative slope)",
+      "1 = 0 (Zero slope)",
+      "Statistical Convention: Beta vs. Beta-Hat",
+      "residual",
+      "Positive residual (ei > 0)",
+      "Negative residual (ei < 0)",
+      "Zero residual (ei = 0)",
+      "height",
+      "coordinates",
+      "negative gradient",
+      "learning rate",
+      "too small",
+      "well-chosen",
+      "too large",
+      "Resulting Updated Model",
+      "Move the Slope (1) slider",
+      "Adjust the Intercept (0) slider",
+      "Click \"🎯 Auto-Fit OLS\"",
+      "Click \"Imperfect (10+10x)\"",
+      "Drag any data point",
+      "Simultaneous Updates",
+      "The Cancellation Trap",
+      "Prediction Equation (Simple Linear Regression)",
+      "Residual Definition",
+      "Mean Squared Error (MSE Cost Function)",
+      "Gradient Descent Parameter Updates",
+      "Input feature (independent variable, e.g., study hours)",
+      "Actual ground-truth target observation (dependent variable)"
+    ]
+  },
+  "ordinary-least-squares": {
+    "title": "Ordinary Least Squares (OLS)",
+    "description": "Master Ordinary Least Squares in matrix form: population model, RSS expansion, matrix differentiation, normal equations, and residual orthogonality.",
+    "headings": [
+      {
+        "text": "1. The True Model in Matrix Form",
+        "id": "1-the-true-model-in-matrix-form"
+      },
+      {
+        "text": "Matrix Dimensions Check",
+        "id": "matrix-dimensions-check"
+      },
+      {
+        "text": "2. Estimates, Fitted Values, and Residuals",
+        "id": "2-estimates-fitted-values-and-residuals"
+      },
+      {
+        "text": "Disturbances () vs. Residuals (e)",
+        "id": "disturbances-vs-residuals-e"
+      },
+      {
+        "text": "3. The OLS Criterion: Minimizing the Sum of Squared Residuals (RSS)",
+        "id": "3-the-ols-criterion-minimizing-the-sum-of-squared-residuals-rss"
+      },
+      {
+        "text": "Why Does i=1n ei2 = eTe?",
+        "id": "why-does-i-1n-ei2-ete"
+      },
+      {
+        "text": "Why is yTX a Scalar?",
+        "id": "why-is-ytx-a-scalar"
+      },
+      {
+        "text": "4. Differentiating RSS with Respect to",
+        "id": "4-differentiating-rss-with-respect-to"
+      },
+      {
+        "text": "Useful Matrix Differentiation Rules",
+        "id": "useful-matrix-differentiation-rules"
+      },
+      {
+        "text": "Deriving the Quadratic-Form Rule via Differentials",
+        "id": "deriving-the-quadratic-form-rule-via-differentials"
+      },
+      {
+        "text": "Differentiating the Three RSS Terms",
+        "id": "differentiating-the-three-rss-terms"
+      },
+      {
+        "text": "5. Normal Equations and the OLS Estimator",
+        "id": "5-normal-equations-and-the-ols-estimator"
+      },
+      {
+        "text": "When Does (XTX)-1 Fail to Exist?",
+        "id": "when-does-xtx-1-fail-to-exist"
+      },
+      {
+        "text": "6. Verifying the Stationary Point is a Minimum",
+        "id": "6-verifying-the-stationary-point-is-a-minimum"
+      },
+      {
+        "text": "7. Fundamental Property: Residual Orthogonality (XTe = 0)",
+        "id": "7-fundamental-property-residual-orthogonality-xte-0"
+      },
+      {
+        "text": "Column-by-Column Interpretation",
+        "id": "column-by-column-interpretation"
+      },
+      {
+        "text": "Consequences When the Model Includes an Intercept",
+        "id": "consequences-when-the-model-includes-an-intercept"
+      },
+      {
+        "text": "Summary Reference Table",
+        "id": "summary-reference-table"
+      }
+    ],
+    "keywords": [
+      "matrix notation",
+      "Normal Equations",
+      "residual orthogonality",
+      "X is an n × k Design Matrix",
+      "y is an n × 1 Vector",
+      "systematic component",
+      "stochastic component",
+      "fitted (predicted) values",
+      "residual vector",
+      "Meaning",
+      "Observable",
+      "Yes",
+      "Role",
+      "Crucial Distinction",
+      "Residual Column Vector",
+      "Transposed Row Vector",
+      "Inner Product (Row × Column)",
+      "squared Euclidean norm",
+      "Master Expanded RSS",
+      "Linear Form",
+      "Quadratic Form",
+      "symmetric",
+      "Term 1 (yTy)",
+      "RSS Gradient Vector",
+      "Closed-Form OLS Estimator",
+      "n < k (Underdetermined system)",
+      "Perfect Multicollinearity",
+      "full column rank condition",
+      "positive definite",
+      "only",
+      "Switch to the \"Matrix Inspector\" tab",
+      "Drag an observation vertically",
+      "Inspect the Orthogonality verification",
+      "Click \"Collinear Preset\"",
+      "True Model",
+      "Fitted Values",
+      "Residuals",
+      "RSS Criterion",
+      "Expanded RSS",
+      "RSS Gradient"
+    ]
+  },
+  "polynomial-regression": {
+    "title": "Polynomial Regression",
+    "description": "Master Polynomial Regression: nonlinear feature transformations, Vandermonde design matrices, closed-form OLS derivation, interaction terms, Runge\\",
+    "headings": [
+      {
+        "text": "1. The Big Picture & Motivation",
+        "id": "1-the-big-picture-motivation"
+      },
+      {
+        "text": "2. What Exactly is a Polynomial?",
+        "id": "2-what-exactly-is-a-polynomial"
+      },
+      {
+        "text": "3. The Fundamental Definition of Linearity in Machine Learning",
+        "id": "3-the-fundamental-definition-of-linearity-in-machine-learning"
+      },
+      {
+        "text": "4. Mathematical Formulation & The Vandermonde Matrix",
+        "id": "4-mathematical-formulation-the-vandermonde-matrix"
+      },
+      {
+        "text": "5. First-Principles Derivation of the OLS Normal Equations",
+        "id": "5-first-principles-derivation-of-the-ols-normal-equations"
+      },
+      {
+        "text": "Geometric Projection & Residual Orthogonality",
+        "id": "geometric-projection-residual-orthogonality"
+      },
+      {
+        "text": "6. Model Fitting: Complete Worked Numerical Example",
+        "id": "6-model-fitting-complete-worked-numerical-example"
+      },
+      {
+        "text": "The Problem Dataset",
+        "id": "the-problem-dataset"
+      },
+      {
+        "text": "Step 1: Form the Vandermonde Design Matrix",
+        "id": "step-1-form-the-vandermonde-design-matrix"
+      },
+      {
+        "text": "Step 2: Compute the Gram Matrix XTX",
+        "id": "step-2-compute-the-gram-matrix-xtx"
+      },
+      {
+        "text": "Step 3: Compute the Moment Vector XTy",
+        "id": "step-3-compute-the-moment-vector-xty"
+      },
+      {
+        "text": "Step 4: Invert XTX",
+        "id": "step-4-invert-xtx"
+      },
+      {
+        "text": "Step 5: Solve for Optimal Coefficients",
+        "id": "step-5-solve-for-optimal-coefficients"
+      },
+      {
+        "text": "Step 6: Prediction, Residual Analysis, and RSS Verification",
+        "id": "step-6-prediction-residual-analysis-and-rss-verification"
+      },
+      {
+        "text": "7. Interactive Simulation: Degree & Overfitting Explorer",
+        "id": "7-interactive-simulation-degree-overfitting-explorer"
+      },
+      {
+        "text": "8. Multivariate Polynomials & Interaction Terms",
+        "id": "8-multivariate-polynomials-interaction-terms"
+      },
+      {
+        "text": "9. The Combinatorial Explosion of Feature Space",
+        "id": "9-the-combinatorial-explosion-of-feature-space"
+      },
+      {
+        "text": "10. Bias-Variance Decomposition & Runge's Phenomenon",
+        "id": "10-bias-variance-decomposition-runges-phenomenon"
+      },
+      {
+        "text": "Runge's Phenomenon: The Extrapolation Hazard",
+        "id": "runges-phenomenon-the-extrapolation-hazard"
+      },
+      {
+        "text": "11. Taming Polynomials: Regularization & Mandatory Scaling",
+        "id": "11-taming-polynomials-regularization-mandatory-scaling"
+      },
+      {
+        "text": "Ridge Regression (L2 Penalty)",
+        "id": "ridge-regression-l2-penalty"
+      },
+      {
+        "text": "Lasso Regression (L1 Penalty)",
+        "id": "lasso-regression-l1-penalty"
+      },
+      {
+        "text": "Why Feature Scaling is Mandatory",
+        "id": "why-feature-scaling-is-mandatory"
+      }
+    ],
+    "keywords": [
+      "linear in parameters",
+      "Vandermonde Design Matrix",
+      "Normal Equations",
+      "worked numerical example",
+      "interaction terms",
+      "combinatorial explosion",
+      "Runge's Phenomenon",
+      "feature standardization (z-score scaling)",
+      "Kinetic Physics",
+      "Economics",
+      "Pharmacology",
+      "Education & Cognition",
+      "systematic bias",
+      "Core Motivation",
+      "degree",
+      "Degree 0 (Constant)",
+      "Degree 1 (Linear)",
+      "Degree 2 (Quadratic)",
+      "Degree 3 (Cubic)",
+      "Degree 4 (Quartic)",
+      "The Flexible Ruler Analogy",
+      "d - 1 turning points",
+      "linear model",
+      "The Golden Rule of Linearity",
+      "linear",
+      "parameters (coefficients)",
+      "strictly convex quadratic bowl",
+      "Hypothesis Class",
+      "Linear in Parameters",
+      "Yes",
+      "Optimization Method",
+      "Feature Space Mapping",
+      "Extrapolation Risk",
+      "Catastrophic (Runge oscillations)",
+      "Complexity Dial",
+      "Polynomial Normal Equations",
+      "Sum",
+      "Sum of residuals is exactly zero",
+      "Residuals are orthogonal to design columns",
+      "interaction term"
+    ]
+  },
+  "ridge-regression": {
+    "title": "Ridge Regression",
+    "description": "Master Ridge Regression (L2 regularization): multicollinearity, coefficient shrinkage, mathematical derivation, geometry, bias-variance tradeoff, and feature scaling.",
+    "headings": [
+      {
+        "text": "1. The Problem: Why Do We Need Ridge Regression?",
+        "id": "1-the-problem-why-do-we-need-ridge-regression"
+      },
+      {
+        "text": "What Is Multicollinearity?",
+        "id": "what-is-multicollinearity"
+      },
+      {
+        "text": "2. Ridge Intuition: Shrinkage and Regularization",
+        "id": "2-ridge-intuition-shrinkage-and-regularization"
+      },
+      {
+        "text": "What Is Shrinkage?",
+        "id": "what-is-shrinkage"
+      },
+      {
+        "text": "3. Mathematical Foundation: The Ridge Cost Function",
+        "id": "3-mathematical-foundation-the-ridge-cost-function"
+      },
+      {
+        "text": "Deconstructing the Objective Function",
+        "id": "deconstructing-the-objective-function"
+      },
+      {
+        "text": "Why Is It Called an L2 Penalty?",
+        "id": "why-is-it-called-an-l2-penalty"
+      },
+      {
+        "text": "4. Step-by-Step Derivation of the Ridge Estimator",
+        "id": "4-step-by-step-derivation-of-the-ridge-estimator"
+      },
+      {
+        "text": "Step 1: Write the Matrix Objective",
+        "id": "step-1-write-the-matrix-objective"
+      },
+      {
+        "text": "Step 2: Expand the Residual Product",
+        "id": "step-2-expand-the-residual-product"
+      },
+      {
+        "text": "Step 3: Combine Quadratic Terms",
+        "id": "step-3-combine-quadratic-terms"
+      },
+      {
+        "text": "Step 4: Differentiate with Respect to",
+        "id": "step-4-differentiate-with-respect-to"
+      },
+      {
+        "text": "Step 5: Set Gradient to Zero & Solve",
+        "id": "step-5-set-gradient-to-zero-solve"
+      },
+      {
+        "text": "5. Why Does Adding Ip Guarantee Invertibility?",
+        "id": "5-why-does-adding-ip-guarantee-invertibility"
+      },
+      {
+        "text": "Proof of Strict Positive Definiteness",
+        "id": "proof-of-strict-positive-definiteness"
+      },
+      {
+        "text": "A Tiny Numerical Demonstration",
+        "id": "a-tiny-numerical-demonstration"
+      },
+      {
+        "text": "6. The Regularization Parameter & Coefficient Paths",
+        "id": "6-the-regularization-parameter-coefficient-paths"
+      },
+      {
+        "text": "7. Geometric Intuition: The Circular L2 Constraint",
+        "id": "7-geometric-intuition-the-circular-l2-constraint"
+      },
+      {
+        "text": "8. The Bias-Variance Trade-Off",
+        "id": "8-the-bias-variance-trade-off"
+      },
+      {
+        "text": "9. Feature Standardization: Why Must We Scale Predictors?",
+        "id": "9-feature-standardization-why-must-we-scale-predictors"
+      },
+      {
+        "text": "Standardization Formula (Z-Score)",
+        "id": "standardization-formula-z-score"
+      },
+      {
+        "text": "Never Penalize the Intercept!",
+        "id": "never-penalize-the-intercept"
+      },
+      {
+        "text": "10. Choosing Optimal via Cross-Validation",
+        "id": "10-choosing-optimal-via-cross-validation"
+      },
+      {
+        "text": "Summary Reference Table",
+        "id": "summary-reference-table"
+      }
+    ],
+    "keywords": [
+      "multicollinear",
+      "Bias-Variance Trade-off",
+      "feature standardization",
+      "not",
+      "generalization",
+      "multicollinearity",
+      "ill-conditioned",
+      "regularization",
+      "Ridge Regression",
+      "bias",
+      "variance",
+      "What Ridge Is Not",
+      "never sets coefficients exactly to zero",
+      "Lasso (L1) Regularization",
+      "L2 penalty",
+      "j=1p j2 (Model Complexity)",
+      "0 (Tuning Hyperparameter)",
+      "Zero Penalty",
+      "OLS",
+      "Small Penalty",
+      "Optimal Penalty",
+      "Infinite Penalty",
+      "Closed-Form Ridge Regression Estimator",
+      "Ridge",
+      "always invertible",
+      "coefficient shrinkage paths",
+      "constrained optimization problem",
+      "The OLS Contours (Blue Ellipses)",
+      "The Ridge Constraint (Green Circle)",
+      "smooth circle (disk)",
+      "The Ridge Solution (Red Dot)",
+      "Why Ridge Doesn't Sparsify",
+      "Mean Squared Error (MSE)",
+      "At = 0 (OLS)",
+      "As increases",
+      "As →",
+      "K-Fold Cross-Validation",
+      "Drag the Slider from 0 to 20",
+      "Geometric Contours View",
+      "Coefficient Shrinkage Paths View"
+    ]
+  },
+  "gradient-descent": {
+    "title": "Gradient Descent",
+    "description": "How machines learn by following the slope of a loss curve downhill.",
+    "headings": [],
+    "keywords": [
+      "Gradient descent",
+      "loss",
+      "parameters",
+      "You feel the slope under your feet, and step downhill",
+      "gradient",
+      "learning rate",
+      "Press Play",
+      "Change the learning rate",
+      "Press \"Break it\"",
+      "Press Step",
+      "uphill",
+      "downhill",
+      "Common mistake",
+      "Gradient Descent Update Rule",
+      "The parameter (weight) being updated",
+      "Learning rate — a small positive number, e.g. 0.01 to 0.3",
+      "Gradient of the loss with respect to w — the slope",
+      "Loss function — the number we want to minimize",
+      "Assignment: replace the old value with the new one"
+    ]
+  },
+  "learning-rate": {
+    "title": "Learning Rate & Convergence",
+    "description": "How the learning rate controls the speed and stability of gradient descent — and what happens when it is wrong.",
+    "headings": [],
+    "keywords": [
+      "learning rate",
+      "diverges",
+      "Too small ( 0.001)",
+      "Just right ( 0.1)",
+      "Too large ( 1.0+)",
+      "How do you pick a learning rate in practice",
+      "learning rate schedule",
+      "three runs side by side",
+      "Drag the α slider",
+      "Run all",
+      "Loss vs Steps",
+      "\"Goldilocks\"",
+      "\"Diverge\"",
+      "loss curve",
+      "Learning rate schedules",
+      "Common mistake",
+      "Effect of learning rate on the update step",
+      "Learning rate — a positive scalar, typically 0.0001 to 0.1",
+      "Gradient at the current parameter value w",
+      "The change applied to w in this step"
+    ]
+  },
+  "loss-functions": {
+    "title": "Loss Functions",
+    "description": "What is a loss function, why we need one, and how MSE and MAE behave differently.",
+    "headings": [],
+    "keywords": [
+      "loss function",
+      "Two common loss functions for regression",
+      "Mean Squared Error (MSE)",
+      "punishes large errors heavily",
+      "Mean Absolute Error (MAE)",
+      "Which to use",
+      "MSE",
+      "MAE",
+      "Drag any data point",
+      "Add an outlier",
+      "Switch between MSE and MAE",
+      "orange line",
+      "Common mistake",
+      "Number of data points (examples)",
+      "True value for the i-th example",
+      "Predicted value for the i-th example (ŷ =",
+      "The error (residual) for the i-th example",
+      "Squaring makes the error positive and penalizes large errors heavily",
+      "Absolute value makes the error positive without extra squaring"
+    ]
+  },
+  "sgd-vs-batch": {
+    "title": "SGD vs Batch GD",
+    "description": "Why we do not use the full dataset every step — and how SGD makes training practical at scale.",
+    "headings": [],
+    "keywords": [
+      "Batch gradient descent",
+      "Stochastic gradient descent (SGD)",
+      "Mini-batch gradient descent",
+      "mini-batch",
+      "Stochastic gradient descent (true SGD)",
+      "Mini-batch gradient descent (what everyone calls SGD)",
+      "Why does noise help",
+      "Press Play",
+      "blue path (Batch GD)",
+      "orange path (SGD)",
+      "Batch size",
+      "SGD reaches the region near the minimum faster",
+      "\"Escape local min\"",
+      "Batch size 32–256",
+      "epoch",
+      "Common mistake",
+      "Batch size — number of examples used per step (e.g. 32, 128, 256)",
+      "The mini-batch — a random subset of b training examples",
+      "Gradient of the loss on the i-th example alone",
+      "One full pass through the entire training dataset"
+    ]
+  },
+  "what-is-optimization": {
+    "title": "What is Optimization?",
+    "description": "Understanding what it means to minimize a function — the core idea behind all of machine learning.",
+    "headings": [],
+    "keywords": [
+      "Optimization",
+      "parameters",
+      "loss",
+      "what value of w makes L(w) the smallest",
+      "minimum",
+      "Two kinds of minimum",
+      "Global minimum",
+      "Local minimum",
+      "Drag the orange dot",
+      "Loss value",
+      "green dashed line",
+      "\"Bumpy\"",
+      "\"Convex\"",
+      "input",
+      "output",
+      "Common mistake",
+      "What we want to solve",
+      "The parameter (or parameters) we are searching over",
+      "The loss function — measures how wrong the model is at parameter value w",
+      "The optimal parameter — the one that minimizes L",
+      "Short for"
+    ]
+  },
+  "dot-product-matrix-multiply": {
+    "title": "Dot Product and Matrix Multiplication",
+    "description": "Understand alignment, cosine similarity, orthogonal projections, and how matrix multiplication acts as stacked linear transformations.",
+    "headings": [
+      {
+        "text": "1. The Dot Product: Two Views That Mean the Exact Same Thing",
+        "id": "1-the-dot-product-two-views-that-mean-the-exact-same-thing"
+      },
+      {
+        "text": "View A: Pairwise Multiply & Add (Algebraic)",
+        "id": "view-a-pairwise-multiply-add-algebraic"
+      },
+      {
+        "text": "View B: Alignment & Shadow (Geometric)",
+        "id": "view-b-alignment-shadow-geometric"
+      },
+      {
+        "text": "Orthogonal Projection (Shining a Flashlight)",
+        "id": "orthogonal-projection-shining-a-flashlight"
+      },
+      {
+        "text": "2. Cosine Similarity: Pure Direction Without Length Bias",
+        "id": "2-cosine-similarity-pure-direction-without-length-bias"
+      },
+      {
+        "text": "3. Matrix-Vector Multiplication (Ax): How Matrices Warp Space",
+        "id": "3-matrix-vector-multiplication-ax-how-matrices-warp-space"
+      },
+      {
+        "text": "Four Classic 2 × 2 Matrix Transformations at a Glance",
+        "id": "four-classic-2-2-matrix-transformations-at-a-glance"
+      },
+      {
+        "text": "4. Matrix-Matrix Multiplication & Chaining Transformations",
+        "id": "4-matrix-matrix-multiplication-chaining-transformations"
+      },
+      {
+        "text": "Why Order Matters: AB BA!",
+        "id": "why-order-matters-ab-ba"
+      },
+      {
+        "text": "5. Vector Spaces, Span, Linear Independence & Linear Transformations",
+        "id": "5-vector-spaces-span-linear-independence-linear-transformations"
+      },
+      {
+        "text": "Linear Combinations & Span",
+        "id": "linear-combinations-span"
+      },
+      {
+        "text": "Vector Space, Linear Independence, Basis & Dimension",
+        "id": "vector-space-linear-independence-basis-dimension"
+      },
+      {
+        "text": "What Makes a Function a \"Linear Transformation\"?",
+        "id": "what-makes-a-function-a-linear-transformation"
+      }
+    ],
+    "keywords": [
+      "dot product",
+      "one single number",
+      "Matrix multiplication",
+      "Search & Semantic Similarity",
+      "cosine similarity",
+      "Neural Network Layers",
+      "Attention Mechanisms",
+      "Query",
+      "Key",
+      "Linear Regression Predictions",
+      "\\$14",
+      "Positive ( < 90)",
+      "Zero ( = 90)",
+      "orthogonal",
+      "Negative ( > 90)",
+      "orthogonal projection",
+      "direction (meaning) alone",
+      "Row View (Stacked Dot Products)",
+      "Column View (Moving the Grid Basis)",
+      "Stretch",
+      "Rotate",
+      "Shear",
+      "Flatten",
+      "two geometric moves back-to-back, right to left",
+      "row i on the left",
+      "column j on the right",
+      "Entry (1,1)",
+      "Entry (1,2)",
+      "Entry (2,1)",
+      "Entry (2,2)",
+      "order is NOT interchangeable",
+      "rotating then shearing",
+      "shearing then rotating",
+      "linear combination",
+      "span",
+      "vector space",
+      "Linear Independence",
+      "entire 2D plane",
+      "Linear Dependence",
+      "1D line"
+    ]
+  },
+  "eigenvalues-eigenvectors": {
+    "title": "Eigenvalues and Eigenvectors",
+    "description": "Invariant directions under linear transformations (Av = λv), geometric meaning of λ, symmetric matrices, and Principal Component Analysis (PCA).",
+    "headings": [
+      {
+        "text": "1. Knocked Off Course vs Staying on Track",
+        "id": "1-knocked-off-course-vs-staying-on-track"
+      },
+      {
+        "text": "2. What Every Value of Means Geometrically",
+        "id": "2-what-every-value-of-means-geometrically"
+      },
+      {
+        "text": "3. Finding Eigenvalues & Eigenvectors Step by Step (2×2 Worked Example)",
+        "id": "3-finding-eigenvalues-eigenvectors-step-by-step-2-2-worked-example"
+      },
+      {
+        "text": "Step 1: Solve the Characteristic Equation for",
+        "id": "step-1-solve-the-characteristic-equation-for"
+      },
+      {
+        "text": "Step 2: Plug Each Back In to Find Its Eigenvector",
+        "id": "step-2-plug-each-back-in-to-find-its-eigenvector"
+      },
+      {
+        "text": "4. Eigenvalue Decomposition & Diagonalization",
+        "id": "4-eigenvalue-decomposition-diagonalization"
+      },
+      {
+        "text": "Superpower: Instant Matrix Powers (Ak)",
+        "id": "superpower-instant-matrix-powers-ak"
+      },
+      {
+        "text": "5. Symmetric Matrices & PCA: Machine Learning's Best Friend",
+        "id": "5-symmetric-matrices-pca-machine-learnings-best-friend"
+      }
+    ],
+    "keywords": [
+      "strictly on their own line",
+      "eigenvectors",
+      "eigenvalue",
+      "Principal Component Analysis (PCA)",
+      "Google PageRank",
+      "Matrix Powers & Dynamical Systems",
+      "Hessians & Optimization Curvature",
+      "the North–South axis",
+      "grain of a piece of wood",
+      "stretch seams of a sheet of fabric",
+      "> 1",
+      "0 < < 1",
+      "< 0",
+      "= 0",
+      "singular",
+      "Complex (a bi)",
+      "non-zero",
+      "For 1 = 3",
+      "For 2 = 1",
+      "perpendicular",
+      "diagonalization",
+      "Q-1",
+      "symmetric",
+      "Spectral Theorem",
+      "guaranteed to be real numbers",
+      "orthogonal",
+      "Orthogonal Diagonalization",
+      "Drag the blue unit vector v",
+      "emerald (e1)",
+      "amber (e2)",
+      "\"🎯 Snap e₁\"",
+      "\"🎯 Snap e₂\"",
+      "\"Flip Axis ( < 0)\"",
+      "\"Rotation (Complex)\"",
+      "\"Singular (λ₂=0)\"",
+      "Zero Vector Exception",
+      "never allowed to be an eigenvector",
+      "eigenvalue = 0",
+      "Eigenvalue Equation",
+      "Trace, Determinant & Spectral Form"
+    ]
+  },
+  "norms": {
+    "title": "Norms — L1 and L2",
+    "description": "Measuring vector length and distance in different geometries: Manhattan L1, Euclidean L2, Max L∞, unit balls, and Lasso vs Ridge sparsity.",
+    "headings": [
+      {
+        "text": "1. The City Grid vs The Helicopter: L1 and L2 Intuition",
+        "id": "1-the-city-grid-vs-the-helicopter-l1-and-l2-intuition"
+      },
+      {
+        "text": "2. The General Lp Norm & Distance Between Points",
+        "id": "2-the-general-lp-norm-distance-between-points"
+      },
+      {
+        "text": "Turning a Norm Into a Distance Metric",
+        "id": "turning-a-norm-into-a-distance-metric"
+      },
+      {
+        "text": "3. Unit Balls: Why Shape Matters So Much in ML",
+        "id": "3-unit-balls-why-shape-matters-so-much-in-ml"
+      },
+      {
+        "text": "Why L1 Creates Sparse Models (Lasso) While L2 Keeps Everything Smooth (Ridge)",
+        "id": "why-l1-creates-sparse-models-lasso-while-l2-keeps-everything-smooth-ridge"
+      },
+      {
+        "text": "4. Frobenius Norm (\\|A\\|F): Measuring Whole Matrices",
+        "id": "4-frobenius-norm-a-f-measuring-whole-matrices"
+      },
+      {
+        "text": "5. Unit Vectors & Normalization",
+        "id": "5-unit-vectors-normalization"
+      },
+      {
+        "text": "6. What Makes a Function a Valid Norm? (3 Rules)",
+        "id": "6-what-makes-a-function-a-valid-norm-3-rules"
+      }
+    ],
+    "keywords": [
+      "vector norm",
+      "size (length)",
+      "distance",
+      "L1 (Manhattan)",
+      "L2 (Euclidean)",
+      "Measuring Prediction Error (Loss Functions)",
+      "Regularization & Model Simplicity",
+      "Lasso",
+      "exact zero",
+      "Ridge",
+      "Nearest Neighbors & Search (k-NN, Clustering)",
+      "Gradient Clipping in Deep Learning",
+      "L1 Norm (Manhattan / Taxicab Distance)",
+      "L2 Norm (Euclidean Distance)",
+      "L Norm (Max / Chebyshev Distance)",
+      "L1 distance",
+      "L2 distance",
+      "L distance",
+      "Lp norms",
+      "unit balls",
+      "L1 Unit Ball",
+      "diamond",
+      "L2 Unit Ball",
+      "circle",
+      "L Unit Ball",
+      "square",
+      "pointy corners sitting directly on the axes",
+      "matrix",
+      "Frobenius norm",
+      "unit vector",
+      "Non-negativity",
+      "Homogeneity (Scaling)",
+      "Triangle Inequality",
+      "Drag the blue dot (v)",
+      "orange L1 taxi path",
+      "blue L2 straight arrow",
+      "\"Axis-Aligned (L₁=L₂=L∞)\"",
+      "\"Diagonal (2.5, 2.5)\"",
+      "\"L₁ Diamond\"",
+      "\"L₂ Circle\""
+    ]
+  },
+  "svd": {
+    "title": "Singular Value Decomposition",
+    "description": "Factoring any m×n matrix into Rotate → Stretch → Rotate (A = UΣVᵀ), geometric intuition, singular values vs eigenvalues, and low-rank ML compression.",
+    "headings": [
+      {
+        "text": "1. Orthogonality, Orthonormal Vectors & Orthogonal Matrices",
+        "id": "1-orthogonality-orthonormal-vectors-orthogonal-matrices"
+      },
+      {
+        "text": "2. The 3-Step Geometric Recipe: Rotate → Stretch → Rotate",
+        "id": "2-the-3-step-geometric-recipe-rotate-stretch-rotate"
+      },
+      {
+        "text": "3. Why SVD Works on ANY Rectangular Matrix (UT)",
+        "id": "3-why-svd-works-on-any-rectangular-matrix-ut"
+      },
+      {
+        "text": "Concrete Rectangular Worked Example (2 × 3)",
+        "id": "concrete-rectangular-worked-example-2-3"
+      },
+      {
+        "text": "4. Mathematical Derivation: SVD via Eigenvectors of ATA",
+        "id": "4-mathematical-derivation-svd-via-eigenvectors-of-ata"
+      },
+      {
+        "text": "SVD vs Eigendecomposition Side-by-Side",
+        "id": "svd-vs-eigendecomposition-side-by-side"
+      },
+      {
+        "text": "5. Low-Rank Approximation & Compression",
+        "id": "5-low-rank-approximation-compression"
+      }
+    ],
+    "keywords": [
+      "Singular Value Decomposition (SVD)",
+      "square",
+      "every linear transformation on Earth",
+      "Image Compression & Denoising",
+      "Recommender Systems (Collaborative Filtering)",
+      "Numerically Stable PCA & Pseudoinverse",
+      "LoRA (Low-Rank Adaptation for LLMs)",
+      "orthogonal matrices",
+      "Orthogonal vectors",
+      "Orthonormal vectors",
+      "Orthogonal matrix (Q)",
+      "rigid rotation or mirror flip",
+      "orthogonal pair",
+      "perpendicular major/minor ellipse axes",
+      "right to left",
+      "VT (First Rotation/Reflection)",
+      "(Pure Axis Stretch)",
+      "U (Final Rotation/Reflection)",
+      "U (m × m)",
+      "Orthogonal",
+      "left singular vectors",
+      "(m × n)",
+      "Diagonal",
+      "singular values",
+      "VT (n × n)",
+      "right singular vectors",
+      "left singular vector",
+      "Matrix shape",
+      "Any",
+      "Factorization",
+      "Basis vectors",
+      "Always orthonormal",
+      "Scaling numbers",
+      "Always exists",
+      "Yes, for every real matrix",
+      "every matrix",
+      "Eckart–Young Theorem",
+      "mathematically best possible",
+      "10× compression ratio",
+      "3-Step Geometry (U VT)"
+    ]
+  },
+  "transpose-inverse-determinant": {
+    "title": "Transpose, Inverse and Determinant",
+    "description": "Flipping rows and columns with Transpose, measuring signed area scaling via Determinant, and undoing matrix transformations with the Inverse.",
+    "headings": [
+      {
+        "text": "1. Transpose (AT) & Matrix Trace (tr(A))",
+        "id": "1-transpose-at-matrix-trace-tr-a"
+      },
+      {
+        "text": "Transpose: Swapping Rows and Columns",
+        "id": "transpose-swapping-rows-and-columns"
+      },
+      {
+        "text": "Symmetric Matrices (AT = A)",
+        "id": "symmetric-matrices-at-a"
+      },
+      {
+        "text": "Matrix Trace: Sum Along the Main Diagonal",
+        "id": "matrix-trace-sum-along-the-main-diagonal"
+      },
+      {
+        "text": "Essential Properties of Matrix Operations",
+        "id": "essential-properties-of-matrix-operations"
+      },
+      {
+        "text": "2. Determinant ((A)): How Much Does Area Stretch?",
+        "id": "2-determinant-a-how-much-does-area-stretch"
+      },
+      {
+        "text": "3. Matrix Inverse (A-1): The Exact Undo Button",
+        "id": "3-matrix-inverse-a-1-the-exact-undo-button"
+      },
+      {
+        "text": "Explicit 2 × 2 Inverse Formula",
+        "id": "explicit-2-2-inverse-formula"
+      },
+      {
+        "text": "Why ML Engineers Prefer solve(A, b) Over inv(A) @ b",
+        "id": "why-ml-engineers-prefer-solve-a-b-over-inv-a-b"
+      },
+      {
+        "text": "4. Singular vs Non-Singular, Rank, and Null Space",
+        "id": "4-singular-vs-non-singular-rank-and-null-space"
+      }
+    ],
+    "keywords": [
+      "reorient",
+      "measure",
+      "reverse",
+      "Transpose (AT)",
+      "Determinant ((A))",
+      "area/volume",
+      "Inverse (A-1)",
+      "\"Undo button\"",
+      "if and only if",
+      "Normal Equation & Covariance Matrices",
+      "transpose",
+      "Multicollinearity Detection",
+      "singular",
+      "Numerical Stability",
+      "symmetric",
+      "trace",
+      "Cyclic Shift",
+      "Eigenvalue Link",
+      "Associativity",
+      "Distributivity",
+      "Non-Commutative",
+      "Transpose Product",
+      "Inverse Product",
+      "signed area",
+      "(A) > 0",
+      "(A) < 0",
+      "flipped upside-down",
+      "(A) = 0 (Singular Matrix!)",
+      "inverse",
+      "you cannot divide by zero",
+      "singular matrices have no inverse",
+      "LU decomposition",
+      "Non-Singular (Invertible)",
+      "Singular (Non-Invertible)",
+      "Rank (rank(A))",
+      "Column Space",
+      "Null Space (Kernel)",
+      "nullity",
+      "\"Scale (det=3)\"",
+      "\"Shear (det=1)\""
+    ]
+  },
+  "vectors-and-matrices": {
+    "title": "Vectors and Matrices",
+    "description": "The fundamental building blocks of machine learning: representing data, features, and transformations.",
+    "headings": [
+      {
+        "text": "1. Scalars vs Vectors, Notation & Dimensions",
+        "id": "1-scalars-vs-vectors-notation-dimensions"
+      },
+      {
+        "text": "Magnitude and Direction",
+        "id": "magnitude-and-direction"
+      },
+      {
+        "text": "2. Vector Addition and Subtraction",
+        "id": "2-vector-addition-and-subtraction"
+      },
+      {
+        "text": "3. Scalar Multiplication: Scaling and Flipping",
+        "id": "3-scalar-multiplication-scaling-and-flipping"
+      },
+      {
+        "text": "4. Matrices, Dimensions & Special Types",
+        "id": "4-matrices-dimensions-special-types"
+      },
+      {
+        "text": "Common Matrix Types",
+        "id": "common-matrix-types"
+      },
+      {
+        "text": "5. Matrix Addition, Subtraction & Scalar Scaling",
+        "id": "5-matrix-addition-subtraction-scalar-scaling"
+      }
+    ],
+    "keywords": [
+      "vector",
+      "matrix",
+      "Scalar",
+      "Vector (v or v)",
+      "n-dimensional space",
+      "Computer scientist's view",
+      "column vector",
+      "row vector",
+      "Physicist's view",
+      "magnitude",
+      "direction angle",
+      "add",
+      "subtract",
+      "from the tip of u to the tip of v",
+      "scalar",
+      "Row & Column Matrices",
+      "Square Matrix (n × n)",
+      "Zero Matrix (0)",
+      "Identity Matrix (I)",
+      "Diagonal Matrix",
+      "Triangular Matrix",
+      "Upper Triangular",
+      "Lower Triangular",
+      "exact same shape",
+      "Drag the blue dot",
+      "orange dot",
+      "green arrow (v + u)",
+      "Move the Scalar slider (c)",
+      "live values panel",
+      "\"Orthogonal (90°)\"",
+      "\"Collinear (Parallel)\"",
+      "column vectors",
+      "Common mistake",
+      "Vector Norm (Euclidean / L2 Length)",
+      "Matrix Dimensions",
+      "A vector (often written in bold as v or with an arrow)",
+      "The i-th component of vector v",
+      "Magnitude (length) of the vector",
+      "A scalar (a single real number)",
+      "A matrix (conventionally written in uppercase bold)"
+    ]
+  },
+  "git-version-control": {
+    "title": "Git: Commits, Branches and Pull Requests",
+    "description": "Master version control for machine learning workflows: Git internals, DAG architecture, staging mechanics, branching strategies, conflict resolution, Git LFS, pre-commit quality gates, and collaborative Pull Request pipelines.",
+    "headings": [
+      {
+        "text": "1. Git Internals: The Directed Acyclic Graph (DAG) and Object Store",
+        "id": "1-git-internals-the-directed-acyclic-graph-dag-and-object-store"
+      },
+      {
+        "text": "2. The Four Stages and Daily Development Workflow",
+        "id": "2-the-four-stages-and-daily-development-workflow"
+      },
+      {
+        "text": "3. Inspecting Diffs, History, and the HEAD Pointer",
+        "id": "3-inspecting-diffs-history-and-the-head-pointer"
+      },
+      {
+        "text": "The Detached HEAD State",
+        "id": "the-detached-head-state"
+      },
+      {
+        "text": "4. Branching, Merging, and Conflict Resolution",
+        "id": "4-branching-merging-and-conflict-resolution"
+      },
+      {
+        "text": "Fast-Forward vs. Three-Way Merge",
+        "id": "fast-forward-vs-three-way-merge"
+      },
+      {
+        "text": "Merge Conflicts and Resolution",
+        "id": "merge-conflicts-and-resolution"
+      },
+      {
+        "text": "5. Advanced Git Operations for Machine Learning",
+        "id": "5-advanced-git-operations-for-machine-learning"
+      },
+      {
+        "text": "Git Stash: Shelving Unfinished Work",
+        "id": "git-stash-shelving-unfinished-work"
+      },
+      {
+        "text": "Git Rebase: Maintaining a Pristine Linear History",
+        "id": "git-rebase-maintaining-a-pristine-linear-history"
+      },
+      {
+        "text": "Git Cherry-Pick: Surgical Commit Extraction",
+        "id": "git-cherry-pick-surgical-commit-extraction"
+      },
+      {
+        "text": "6. Git LFS and Quality Gates with Pre-Commit Hooks",
+        "id": "6-git-lfs-and-quality-gates-with-pre-commit-hooks"
+      },
+      {
+        "text": "Git LFS (Large File Storage)",
+        "id": "git-lfs-large-file-storage"
+      },
+      {
+        "text": "Pre-Commit Quality Gates",
+        "id": "pre-commit-quality-gates"
+      }
+    ],
+    "keywords": [
+      "Git",
+      "commits",
+      "Working Directory",
+      "Staging Area (Index)",
+      "Local Repository",
+      "Remote Repository",
+      "The Three-Way Reproducibility Triangle",
+      "Code State",
+      "Data State",
+      "Environment State",
+      "Isolated Scientific Exploration",
+      "Risk Mitigation and Zero-Downtime Rollbacks",
+      "Auditable Peer Review",
+      "Blob (Binary Large Object)",
+      "Tree",
+      "Commit",
+      "Annotated Tag",
+      "Directed Acyclic Graph (DAG)",
+      "Untracked",
+      "Modified",
+      "Staged",
+      "Committed",
+      "Pushed",
+      "Conventional Commits",
+      "Staging Area",
+      "Pushing",
+      "Detached HEAD",
+      "Fast-Forward Merge",
+      "Three-Way Merge",
+      "Lowest Common Ancestor (LCA)",
+      "Merge Commit",
+      "exact same lines of a file",
+      "Conflict Resolution Protocol",
+      "The Golden Rule of Rebasing",
+      "Git LFS"
+    ]
+  },
+  "ml-project-repository-structure": {
+    "title": "Structuring ML Project Repositories",
+    "description": "Design robust, modular, and reproducible machine learning codebases: enterprise project layout standards, Medallion data architecture, .gitignore hygiene, dependency isolation, type-safe configs, and production deployment containers.",
+    "headings": [
+      {
+        "text": "1. Enterprise Directory Hierarchy: The Cookiecutter ML Pattern",
+        "id": "1-enterprise-directory-hierarchy-the-cookiecutter-ml-pattern"
+      },
+      {
+        "text": "2. The Medallion Data Tier Architecture",
+        "id": "2-the-medallion-data-tier-architecture"
+      },
+      {
+        "text": "3. Path Management: Eliminating Hardcoded Absolute Paths",
+        "id": "3-path-management-eliminating-hardcoded-absolute-paths"
+      },
+      {
+        "text": "4. Model Artifact Formats: Choosing the Right Serialization",
+        "id": "4-model-artifact-formats-choosing-the-right-serialization"
+      },
+      {
+        "text": "5. Type-Safe Configuration Management with Pydantic and YAML",
+        "id": "5-type-safe-configuration-management-with-pydantic-and-yaml"
+      },
+      {
+        "text": "6. Production Containerization: Multi-Stage Dockerfile for ML",
+        "id": "6-production-containerization-multi-stage-dockerfile-for-ml"
+      }
+    ],
+    "keywords": [
+      "Machine Learning Project Structuring",
+      "joint dependency",
+      "Codebase Logic",
+      "Data Pipeline Assets",
+      "Model Artifacts & Checkpoints",
+      "Instant Developer Onboarding",
+      "Eliminating \"Works On My Machine\" Failures",
+      "Clean Transition from Prototyping to Production",
+      "Data Governance and Security",
+      "Cookiecutter Data Science",
+      "data/raw/ (Bronze)",
+      "data/processed/ (Gold)",
+      "src/",
+      "configs/",
+      "Medallion Data Architecture",
+      "Bronze",
+      "Silver",
+      "Gold",
+      "The Immutability Law of Raw Data",
+      "PyTorch State Dict",
+      "SafeTensors",
+      "immune to arbitrary code execution attacks",
+      "ONNX",
+      "Joblib / Pickle",
+      "Pydantic schema",
+      "Multi-Stage Dockerfile"
+    ]
+  },
+  "sql-queries-joins-aggregations": {
+    "title": "SQL: SELECT, WHERE, JOIN and GROUP BY",
+    "description": "Master relational data extraction and feature store querying for machine learning: query execution plans, indexing strategies, table joins, point-in-time correctness, rolling window functions, and in-process OLAP with DuckDB.",
+    "headings": [
+      {
+        "text": "1. The True SQL Logical Execution Order",
+        "id": "1-the-true-sql-logical-execution-order"
+      },
+      {
+        "text": "2. Query Optimization: Indexes and EXPLAIN ANALYZE",
+        "id": "2-query-optimization-indexes-and-explain-analyze"
+      },
+      {
+        "text": "Database Indexes",
+        "id": "database-indexes"
+      },
+      {
+        "text": "Inspecting Query Execution Plans",
+        "id": "inspecting-query-execution-plans"
+      },
+      {
+        "text": "3. Multi-Table Joins: Algorithms and Data Leakage Prevention",
+        "id": "3-multi-table-joins-algorithms-and-data-leakage-prevention"
+      },
+      {
+        "text": "Physical Join Algorithms under the Hood",
+        "id": "physical-join-algorithms-under-the-hood"
+      },
+      {
+        "text": "4. Advanced Aggregations and Pivoting",
+        "id": "4-advanced-aggregations-and-pivoting"
+      },
+      {
+        "text": "Conditional Aggregations with FILTER",
+        "id": "conditional-aggregations-with-filter"
+      },
+      {
+        "text": "5. Window Functions: Temporal and Sequential Feature Engineering",
+        "id": "5-window-functions-temporal-and-sequential-feature-engineering"
+      },
+      {
+        "text": "Ranking Functions Comparison",
+        "id": "ranking-functions-comparison"
+      },
+      {
+        "text": "Rolling Windows and Lag Features",
+        "id": "rolling-windows-and-lag-features"
+      },
+      {
+        "text": "6. Embedded In-Process SQL for ML: DuckDB",
+        "id": "6-embedded-in-process-sql-for-ml-duckdb"
+      }
+    ],
+    "keywords": [
+      "Structured Query Language (SQL)",
+      "Feature Extraction Engine",
+      "Push-Down Compute & Eliminating OOM Crashes",
+      "Powering Production Feature Stores",
+      "Why WHERE Cannot Filter Aggregates",
+      "FROM & JOIN",
+      "WHERE",
+      "GROUP BY",
+      "HAVING",
+      "SELECT",
+      "ORDER BY",
+      "Index",
+      "B-Tree",
+      "Sequential Scan",
+      "Seq Scan (Sequential Scan)",
+      "Index Scan",
+      "Bitmap Index Scan / Bitmap Heap Scan",
+      "JOINs",
+      "INNER JOIN",
+      "LEFT JOIN",
+      "all",
+      "Standard for ML",
+      "FULL OUTER JOIN",
+      "Nested Loop Join",
+      "Hash Join",
+      "Merge Join",
+      "Window Functions",
+      "preserving individual row identity",
+      "DuckDB"
+    ]
+  },
+  "numpy-arrays-and-shapes": {
+    "title": "Arrays, Shapes and Data Types",
+    "description": "Understand NumPy ndarrays from the ground up: contiguous memory layout, CPU cache efficiency, shape dimensions, strides, numerical dtypes, and array initialization routines.",
+    "headings": [
+      {
+        "text": "1. Anatomy of an ndarray: Shape, Dimensions, and Size",
+        "id": "1-anatomy-of-an-ndarray-shape-dimensions-and-size"
+      },
+      {
+        "text": "2. Numerical Data Types (dtype) and Memory Footprint",
+        "id": "2-numerical-data-types-dtype-and-memory-footprint"
+      },
+      {
+        "text": "3. Array Creation Routines",
+        "id": "3-array-creation-routines"
+      },
+      {
+        "text": "4. Reshaping Arrays (reshape vs -1 Wildcard)",
+        "id": "4-reshaping-arrays-reshape-vs-1-wildcard"
+      }
+    ],
+    "keywords": [
+      "NumPy Array",
+      "unbroken, contiguous block of physical computer memory",
+      "50 to 100 times faster",
+      "Tabular Datasets (2D Arrays / Matrices)",
+      "Grayscale and Color Images (2D & 3D Arrays)",
+      "Audio Clips (1D & 2D Arrays)",
+      "Batches of Sensor or Video Data (4D & 5D Arrays)",
+      "1D array",
+      "2D array",
+      "3D array",
+      "The Silent Integer Overflow Trap",
+      "not"
+    ]
+  },
+  "numpy-broadcasting": {
+    "title": "Array Broadcasting Rules",
+    "description": "Understand the mechanics of NumPy broadcasting: trailing dimension matching, virtual memory stretching with stride 0, axis expansion with np.newaxis, and feature normalization in ML.",
+    "headings": [
+      {
+        "text": "1. The Two Golden Rules of Broadcasting",
+        "id": "1-the-two-golden-rules-of-broadcasting"
+      },
+      {
+        "text": "2. Broadcasting Compatibility Table",
+        "id": "2-broadcasting-compatibility-table"
+      },
+      {
+        "text": "3. Expanding Dimensions with np.newaxis and None",
+        "id": "3-expanding-dimensions-with-np-newaxis-and-none"
+      },
+      {
+        "text": "4. Real-World ML Pipeline: Z-Score Standardization",
+        "id": "4-real-world-ml-pipeline-z-score-standardization"
+      }
+    ],
+    "keywords": [
+      "Broadcasting",
+      "different shapes and dimensions",
+      "0 bytes",
+      "Feature Normalization (Z-Score Standardization)",
+      "Adding Biases to Neural Network Layers",
+      "Pairwise Distance Computation",
+      "from right to left",
+      "Rule 1: Dimension Matching",
+      "Rule 2: Compatibility Check",
+      "equal",
+      "Yes"
+    ]
+  },
+  "numpy-indexing-and-slicing": {
+    "title": "Indexing, Slicing and Strides",
+    "description": "Master data extraction in NumPy: 1D and multi-axis slicing, view vs copy memory semantics, boolean filtering masks, fancy indexing, and np.where conditional logic.",
+    "headings": [
+      {
+        "text": "1. Basic Multi-Axis Slicing: [start:stop:step]",
+        "id": "1-basic-multi-axis-slicing-start-stop-step"
+      },
+      {
+        "text": "2. The Golden Rule of Views vs. Copies",
+        "id": "2-the-golden-rule-of-views-vs-copies"
+      },
+      {
+        "text": "3. Boolean Masking: Conditional Filtering",
+        "id": "3-boolean-masking-conditional-filtering"
+      },
+      {
+        "text": "4. Vectorized Conditional Assignment: np.where",
+        "id": "4-vectorized-conditional-assignment-np-where"
+      },
+      {
+        "text": "5. Fancy Indexing (Integer Array Indexing)",
+        "id": "5-fancy-indexing-integer-array-indexing"
+      }
+    ],
+    "keywords": [
+      "Indexing and Slicing",
+      "view",
+      "Boolean Masking",
+      "Fancy Indexing",
+      "Separating Features from Target Labels",
+      "Filtering Outliers and Missing Values",
+      "Train-Validation-Test Splitting",
+      "Cropping Image Bounding Boxes",
+      "copy",
+      "Basic Slices are Views",
+      "mutates",
+      "Advanced / Fancy Indexing creates Copies",
+      "View",
+      "Copy",
+      "The and vs & syntax error",
+      "must"
+    ]
+  },
+  "numpy-linear-algebra": {
+    "title": "Linear Algebra Operations in NumPy",
+    "description": "Master linear algebra in NumPy: matrix multiplication with @, transposes, inverses, solving linear systems with np.linalg.solve, eigenvalues, and implementing the Normal Equation from scratch.",
+    "headings": [
+      {
+        "text": "1. Matrix Multiplication: Element-Wise () vs. Matrix Product (@)",
+        "id": "1-matrix-multiplication-element-wise-vs-matrix-product"
+      },
+      {
+        "text": "2. Transposition: Swapping Axes (.T)",
+        "id": "2-transposition-swapping-axes-t"
+      },
+      {
+        "text": "3. Solving Linear Systems: Why np.linalg.solve Beats np.linalg.inv",
+        "id": "3-solving-linear-systems-why-np-linalg-solve-beats-np-linalg-inv"
+      },
+      {
+        "text": "4. Eigenvalues and Eigenvectors (np.linalg.eig)",
+        "id": "4-eigenvalues-and-eigenvectors-np-linalg-eig"
+      },
+      {
+        "text": "5. Building Ordinary Least Squares from Scratch: The Normal Equation",
+        "id": "5-building-ordinary-least-squares-from-scratch-the-normal-equation"
+      }
+    ],
+    "keywords": [
+      "Linear Algebra",
+      "BLAS",
+      "LAPACK",
+      "Neural Network Feedforward Passes",
+      "Closed-Form Solution to Linear Regression",
+      "Normal Equation",
+      "Dimensionality Reduction (PCA)",
+      "Cosine Similarity in Search & Recommendation",
+      "element-by-element",
+      "matrix multiplication",
+      "Inner Dimension Rule",
+      "Never do this in production",
+      "Slow",
+      "Numerically Unstable",
+      "LU decomposition",
+      "eigenvector",
+      "eigenvalue"
+    ]
+  },
+  "numpy-vectorization": {
+    "title": "Vectorized Operations Without Loops",
+    "description": "Unlock high-performance ML computing with NumPy vectorization: universal functions (ufuncs), SIMD CPU instructions, axis-based statistical reductions, and argmax label extraction.",
+    "headings": [
+      {
+        "text": "1. Universal Functions (ufuncs)",
+        "id": "1-universal-functions-ufuncs"
+      },
+      {
+        "text": "2. The Golden Intuition of Reductions & axis",
+        "id": "2-the-golden-intuition-of-reductions-axis"
+      },
+      {
+        "text": "3. Finding Winners: argmax and argmin",
+        "id": "3-finding-winners-argmax-and-argmin"
+      },
+      {
+        "text": "4. Cumulative Aggregations (cumsum and cumprod)",
+        "id": "4-cumulative-aggregations-cumsum-and-cumprod"
+      }
+    ],
+    "keywords": [
+      "Vectorization",
+      "1,000,000 times",
+      "SIMD",
+      "Eliminating the Global Interpreter Lock (GIL)",
+      "Loss Function Computation",
+      "Activation Functions",
+      "Classification Argmax",
+      "ufunc",
+      "Alice",
+      "September 1st",
+      "index of the class with the highest probability"
+    ]
+  },
+  "pandas-data-ingestion": {
+    "title": "Loading CSV, Excel and JSON",
+    "description": "Load CSV, Excel, and JSON data while controlling encodings, missing values, dates, chunking, and export formats.",
+    "headings": [
+      {
+        "text": "CSV files",
+        "id": "csv-files"
+      },
+      {
+        "text": "Excel and JSON",
+        "id": "excel-and-json"
+      },
+      {
+        "text": "Chunking large files",
+        "id": "chunking-large-files"
+      },
+      {
+        "text": "Exporting data",
+        "id": "exporting-data"
+      },
+      {
+        "text": "Why ingestion choices matter",
+        "id": "why-ingestion-choices-matter"
+      },
+      {
+        "text": "Chunk processing safely",
+        "id": "chunk-processing-safely"
+      }
+    ],
+    "keywords": [
+      "Data ingestion"
+    ]
+  },
+  "pandas-filtering-and-sorting": {
+    "title": "Selecting, Filtering and Sorting",
+    "description": "Use loc, iloc, Boolean masks, isin, string accessors, sort_values, and sort_index safely.",
+    "headings": [
+      {
+        "text": ".loc versus .iloc",
+        "id": "loc-versus-iloc"
+      },
+      {
+        "text": "Boolean masks",
+        "id": "boolean-masks"
+      },
+      {
+        "text": "String accessors and sorting",
+        "id": "string-accessors-and-sorting"
+      },
+      {
+        "text": "Reading each selection expression",
+        "id": "reading-each-selection-expression"
+      },
+      {
+        "text": "Avoiding chained assignment surprises",
+        "id": "avoiding-chained-assignment-surprises"
+      }
+    ],
+    "keywords": []
+  },
+  "pandas-groupby-and-aggregations": {
+    "title": "groupby and Aggregations",
+    "description": "Learn split-apply-combine with groupby, named aggregations, transform, and pivot tables.",
+    "headings": [
+      {
+        "text": "Split, apply, combine",
+        "id": "split-apply-combine"
+      },
+      {
+        "text": "Named aggregations",
+        "id": "named-aggregations"
+      },
+      {
+        "text": "Transforming within groups",
+        "id": "transforming-within-groups"
+      },
+      {
+        "text": "Pivot tables",
+        "id": "pivot-tables"
+      },
+      {
+        "text": "Choosing the right operation",
+        "id": "choosing-the-right-operation"
+      },
+      {
+        "text": "Grouping by several columns",
+        "id": "grouping-by-several-columns"
+      },
+      {
+        "text": "A common machine learning feature example",
+        "id": "a-common-machine-learning-feature-example"
+      }
+    ],
+    "keywords": [
+      "groupby"
+    ]
+  },
+  "pandas-joins-and-merges": {
+    "title": "Merging, Joining and Concatenating",
+    "description": "Combine pandas tables with merge types, index joins, concat, key collisions, and join validation.",
+    "headings": [
+      {
+        "text": "Merge join types",
+        "id": "merge-join-types"
+      },
+      {
+        "text": "Index joins and key collisions",
+        "id": "index-joins-and-key-collisions"
+      },
+      {
+        "text": "Concatenation",
+        "id": "concatenation"
+      },
+      {
+        "text": "Join integrity",
+        "id": "join-integrity"
+      },
+      {
+        "text": "A merge checklist",
+        "id": "a-merge-checklist"
+      },
+      {
+        "text": "Prefixes, suffixes, and duplicate key names",
+        "id": "prefixes-suffixes-and-duplicate-key-names"
+      },
+      {
+        "text": "Merge versus concat",
+        "id": "merge-versus-concat"
+      }
+    ],
+    "keywords": [
+      "Merging",
+      "Joining"
+    ]
+  },
+  "pandas-series-and-dataframes": {
+    "title": "Series and DataFrames",
+    "description": "Learn the pandas Series and DataFrame structures, indexes, dtypes, inspection methods, and memory-efficient categorical data.",
+    "headings": [
+      {
+        "text": "Creating and inspecting a Series",
+        "id": "creating-and-inspecting-a-series"
+      },
+      {
+        "text": "Creating and inspecting a DataFrame",
+        "id": "creating-and-inspecting-a-dataframe"
+      },
+      {
+        "text": "Memory-efficient categories",
+        "id": "memory-efficient-categories"
+      },
+      {
+        "text": "Reading a DataFrame without guessing",
+        "id": "reading-a-dataframe-without-guessing"
+      },
+      {
+        "text": "Indexes and copies",
+        "id": "indexes-and-copies"
+      }
+    ],
+    "keywords": [
+      "pandas Series",
+      "pandas DataFrame",
+      "Series",
+      "DataFrames",
+      "Indexes",
+      "Dtypes"
+    ]
+  },
+  "pandas-time-series": {
+    "title": "Handling Dates and Time Series",
+    "description": "Parse dates, use datetime accessors, build DatetimeIndexes, resample, roll, localize time zones, and create lag features.",
+    "headings": [
+      {
+        "text": "Parsing and datetime accessors",
+        "id": "parsing-and-datetime-accessors"
+      },
+      {
+        "text": "DatetimeIndex and resampling",
+        "id": "datetimeindex-and-resampling"
+      },
+      {
+        "text": "Rolling windows and lag features",
+        "id": "rolling-windows-and-lag-features"
+      },
+      {
+        "text": "Time zones",
+        "id": "time-zones"
+      },
+      {
+        "text": "The timestamp checklist",
+        "id": "the-timestamp-checklist"
+      },
+      {
+        "text": "Resample versus rolling",
+        "id": "resample-versus-rolling"
+      },
+      {
+        "text": "Creating safe lag features",
+        "id": "creating-safe-lag-features"
+      },
+      {
+        "text": "Frequency conversion and missing periods",
+        "id": "frequency-conversion-and-missing-periods"
+      }
+    ],
+    "keywords": []
+  },
+  "classes-and-objects": {
+    "title": "Classes and Objects",
+    "description": "Master Object-Oriented Programming (OOP) in Python: class and instance attributes, properties, inheritance, MRO, magic dunder methods, and implementing PyTorch and Scikit-learn estimator architectures from scratch.",
+    "headings": [
+      {
+        "text": "Motivating Architecture: The Scikit-Learn Estimator Pattern",
+        "id": "motivating-architecture-the-scikit-learn-estimator-pattern"
+      },
+      {
+        "text": "1. Anatomy of a Python Class",
+        "id": "1-anatomy-of-a-python-class"
+      },
+      {
+        "text": "2. Method Types: Instance, Class, and Static Methods",
+        "id": "2-method-types-instance-class-and-static-methods"
+      },
+      {
+        "text": "3. Encapsulation & Managed Attributes with @property",
+        "id": "3-encapsulation-managed-attributes-with-property"
+      },
+      {
+        "text": "4. Inheritance, super(), and Method Resolution Order (MRO)",
+        "id": "4-inheritance-super-and-method-resolution-order-mro"
+      },
+      {
+        "text": "Method Resolution Order (MRO)",
+        "id": "method-resolution-order-mro"
+      },
+      {
+        "text": "5. Magic (Dunder) Methods in Machine Learning",
+        "id": "5-magic-dunder-methods-in-machine-learning"
+      },
+      {
+        "text": "Building a PyTorch-Style Dataset and Callable Layer",
+        "id": "building-a-pytorch-style-dataset-and-callable-layer"
+      },
+      {
+        "text": "6. Full Custom Scikit-Learn Transformer from Scratch",
+        "id": "6-full-custom-scikit-learn-transformer-from-scratch"
+      }
+    ],
+    "keywords": [
+      "Object-Oriented Programming (OOP)",
+      "attributes",
+      "methods",
+      "objects",
+      "Class",
+      "Instance",
+      "PyTorch Neural Networks",
+      "Custom PyTorch Datasets",
+      "Callable Layers",
+      "Clean Hyperparameter Encapsulation",
+      "Name Mangling",
+      "C3 Linearization"
+    ]
+  },
+  "comprehensions-generators": {
+    "title": "List Comprehensions and Generators",
+    "description": "Master concise functional transformations, lazy evaluation, memory-efficient data streaming, generator state mechanics, and yield from in machine learning pipelines.",
+    "headings": [
+      {
+        "text": "Motivating Benchmark: Eager List vs Lazy Generator",
+        "id": "motivating-benchmark-eager-list-vs-lazy-generator"
+      },
+      {
+        "text": "1. The Anatomy of Comprehensions",
+        "id": "1-the-anatomy-of-comprehensions"
+      },
+      {
+        "text": "List Comprehensions",
+        "id": "list-comprehensions"
+      },
+      {
+        "text": "Conditional Transformation vs Conditional Filtering",
+        "id": "conditional-transformation-vs-conditional-filtering"
+      },
+      {
+        "text": "Dictionary and Set Comprehensions",
+        "id": "dictionary-and-set-comprehensions"
+      },
+      {
+        "text": "Nested Comprehensions: Flattening Matrices",
+        "id": "nested-comprehensions-flattening-matrices"
+      },
+      {
+        "text": "2. Generator Functions and the yield Keyword",
+        "id": "2-generator-functions-and-the-yield-keyword"
+      },
+      {
+        "text": "The Iterator Protocol Under the Hood",
+        "id": "the-iterator-protocol-under-the-hood"
+      },
+      {
+        "text": "3. Practical ML Pipeline: Streaming Large Datasets",
+        "id": "3-practical-ml-pipeline-streaming-large-datasets"
+      },
+      {
+        "text": "4. Advanced Generator Mechanics: yield from",
+        "id": "4-advanced-generator-mechanics-yield-from"
+      },
+      {
+        "text": "Two-Way Generator Communication (.send())",
+        "id": "two-way-generator-communication-send"
+      }
+    ],
+    "keywords": [
+      "Comprehensions",
+      "lists",
+      "dictionaries",
+      "sets",
+      "Generators",
+      "lazily on-demand",
+      "Out-of-Core Processing",
+      "Fast Feature Engineering",
+      "PyTorch & TensorFlow DataLoaders",
+      "Filtering (trailing if)",
+      "Transformation (ternary if-else before for)",
+      "generator function",
+      "iterator protocol",
+      "coroutines"
+    ]
+  },
+  "error-handling-virtualenv": {
+    "title": "Error Handling and Virtual Environments",
+    "description": "Master defensive programming, the Python exception hierarchy, custom ML exceptions, robust logging, virtual environment internals (venv), and reproducible package management.",
+    "headings": [
+      {
+        "text": "The Python Exception Hierarchy",
+        "id": "the-python-exception-hierarchy"
+      },
+      {
+        "text": "1. The Full Lifecycle of try / except / else / finally",
+        "id": "1-the-full-lifecycle-of-try-except-else-finally"
+      },
+      {
+        "text": "2. Creating Custom Exceptions for ML Pipelines",
+        "id": "2-creating-custom-exceptions-for-ml-pipelines"
+      },
+      {
+        "text": "Exception Chaining (raise ... from)",
+        "id": "exception-chaining-raise-from"
+      },
+      {
+        "text": "3. Assertions vs Runtime Exceptions",
+        "id": "3-assertions-vs-runtime-exceptions"
+      },
+      {
+        "text": "4. Professional Logging vs Raw print()",
+        "id": "4-professional-logging-vs-raw-print"
+      },
+      {
+        "text": "5. Virtual Environments: What Happens Under the Hood",
+        "id": "5-virtual-environments-what-happens-under-the-hood"
+      },
+      {
+        "text": "6. Reproducible Dependency Management with requirements.txt",
+        "id": "6-reproducible-dependency-management-with-requirements-txt"
+      },
+      {
+        "text": "Version Pinning Best Practices",
+        "id": "version-pinning-best-practices"
+      }
+    ],
+    "keywords": [
+      "Defensive Error Handling",
+      "Environment Isolation",
+      "Why You Must Never Write Bare except",
+      "Protecting Multi-Day Training Runs",
+      "Defensive Input Validation",
+      "Dependency Hell Prevention",
+      "Never Use assert for Critical Data Validation",
+      "Always Ignore .venv/ in Git"
+    ]
+  },
+  "file-io-json-csv": {
+    "title": "File I/O, JSON and CSV",
+    "description": "Robust file handling in machine learning: context managers, modern pathlib filesystem navigation, JSON serialization of model hyperparameters, and CSV parsing.",
+    "headings": [
+      {
+        "text": "File Mode Matrix",
+        "id": "file-mode-matrix"
+      },
+      {
+        "text": "1. The Context Manager: How with Prevents Resource Leaks",
+        "id": "1-the-context-manager-how-with-prevents-resource-leaks"
+      },
+      {
+        "text": "2. Building a Custom Context Manager for ML Timing",
+        "id": "2-building-a-custom-context-manager-for-ml-timing"
+      },
+      {
+        "text": "3. Modern Filesystem Operations with pathlib.Path",
+        "id": "3-modern-filesystem-operations-with-pathlib-path"
+      },
+      {
+        "text": "4. JSON Serialization & Custom Encoders for ML",
+        "id": "4-json-serialization-custom-encoders-for-ml"
+      },
+      {
+        "text": "5. CSV Parsing and Tabular Datasets",
+        "id": "5-csv-parsing-and-tabular-datasets"
+      },
+      {
+        "text": "6. Binary Serialization & The Security Warning of pickle",
+        "id": "6-binary-serialization-the-security-warning-of-pickle"
+      }
+    ],
+    "keywords": [
+      "File Input/Output (I/O)",
+      "Text & Binary Modes",
+      "Context Managers (with open(...))",
+      "pathlib.Path",
+      "Serialization Formats",
+      "CSV (csv module)",
+      "JSON (json module)",
+      "Binary Formats (pickle, joblib, Safetensors)",
+      "Yes",
+      "Crash-Resistant Experiment Logging",
+      "Cross-Platform Path Portability",
+      "Hyperparameter Reproducibility",
+      "Model Checkpointing Security",
+      "file descriptor",
+      "Context Manager Protocol",
+      "even if an unhandled exception or crash occurs",
+      "The NumPy Type Serialization Error",
+      "Safetensors"
+    ]
+  },
+  "python-data-structures": {
+    "title": "Lists, Dictionaries, Sets and Tuples",
+    "description": "In-depth architecture of Python collections: memory layouts, Big-O algorithmic complexity, hash table internals, shallow vs deep copying, and collections module tools in machine learning pipelines.",
+    "headings": [
+      {
+        "text": "Algorithmic Complexity Comparison",
+        "id": "algorithmic-complexity-comparison"
+      },
+      {
+        "text": "1. Lists: CPython Memory Layout & Dynamic Resizing",
+        "id": "1-lists-cpython-memory-layout-dynamic-resizing"
+      },
+      {
+        "text": "Amortized O(1) Appending",
+        "id": "amortized-o-1-appending"
+      },
+      {
+        "text": "2. Slicing Mechanics & Shallow Copying",
+        "id": "2-slicing-mechanics-shallow-copying"
+      },
+      {
+        "text": "Shallow Copy vs Deep Copy",
+        "id": "shallow-copy-vs-deep-copy"
+      },
+      {
+        "text": "3. Tuples: Immutability & Structural Records",
+        "id": "3-tuples-immutability-structural-records"
+      },
+      {
+        "text": "Typed NamedTuples (typing.NamedTuple)",
+        "id": "typed-namedtuples-typing-namedtuple"
+      },
+      {
+        "text": "4. Dictionaries: Hash Tables & Modern Compact Layout",
+        "id": "4-dictionaries-hash-tables-modern-compact-layout"
+      },
+      {
+        "text": "The Hash Function & Key Requirements",
+        "id": "the-hash-function-key-requirements"
+      },
+      {
+        "text": "5. Sets & Mathematical Set Algebra",
+        "id": "5-sets-mathematical-set-algebra"
+      },
+      {
+        "text": "6. Specialized ML Containers (collections Module)",
+        "id": "6-specialized-ml-containers-collections-module"
+      }
+    ],
+    "keywords": [
+      "List ([])",
+      "Tuple (())",
+      "Dictionary ({})",
+      "Set (set())",
+      "List",
+      "Tuple",
+      "Dictionary",
+      "Set",
+      "Choosing the wrong collection ruins performance",
+      "Silent data corruption via shared references",
+      "Tensor dimension safety",
+      "Efficient Feature Mapping",
+      "not a linked list",
+      "not a raw C array of values",
+      "contiguous dynamic array of pointers",
+      "O(1) amortized",
+      "Slicing a List Creates a Shallow Copy",
+      "new list of pointers",
+      "Memory-efficient",
+      "Thread-safe",
+      "Hashable",
+      "compact hash table design",
+      "insertion order preservation",
+      "must be hashable",
+      "frozenset"
+    ]
+  },
+  "variables-loops-functions": {
+    "title": "Variables, Loops and Functions",
+    "description": "Deep dive into Python variables, memory references, LEGB scope, control flow, loops, and modular function architecture for machine learning.",
+    "headings": [
+      {
+        "text": "Motivating Example: An Epoch Training Loop",
+        "id": "motivating-example-an-epoch-training-loop"
+      },
+      {
+        "text": "1. Variables and the Python Memory Model",
+        "id": "1-variables-and-the-python-memory-model"
+      },
+      {
+        "text": "Object Identity (is) vs Value Equality (==)",
+        "id": "object-identity-is-vs-value-equality"
+      },
+      {
+        "text": "2. Variable Scope and the LEGB Rule",
+        "id": "2-variable-scope-and-the-legb-rule"
+      },
+      {
+        "text": "3. Modern Type Annotations in Machine Learning",
+        "id": "3-modern-type-annotations-in-machine-learning"
+      },
+      {
+        "text": "4. Advanced Control Flow & Pattern Matching",
+        "id": "4-advanced-control-flow-pattern-matching"
+      },
+      {
+        "text": "Short-Circuit Evaluation",
+        "id": "short-circuit-evaluation"
+      },
+      {
+        "text": "Structural Pattern Matching (match-case)",
+        "id": "structural-pattern-matching-match-case"
+      },
+      {
+        "text": "5. Iteration Masterclass: for, while, and Loop Tools",
+        "id": "5-iteration-masterclass-for-while-and-loop-tools"
+      },
+      {
+        "text": "for...else Construct",
+        "id": "for-else-construct"
+      },
+      {
+        "text": "Essential Loop Built-ins",
+        "id": "essential-loop-built-ins"
+      },
+      {
+        "text": "6. Functions in Depth: Signatures, Default Traps & Decorators",
+        "id": "6-functions-in-depth-signatures-default-traps-decorators"
+      },
+      {
+        "text": "Positional-Only (/) and Keyword-Only () Parameters",
+        "id": "positional-only-and-keyword-only-parameters"
+      },
+      {
+        "text": "The Mutable Default Argument Pitfall",
+        "id": "the-mutable-default-argument-pitfall"
+      },
+      {
+        "text": "Higher-Order Functions and Decorators",
+        "id": "higher-order-functions-and-decorators"
+      }
+    ],
+    "keywords": [
+      "Variables",
+      "Control flow",
+      "Loops",
+      "Functions",
+      "Understanding Object Identity vs Equality",
+      "Dynamic Scope Resolution (LEGB)",
+      "Flexible Function Signatures",
+      "Early Stopping & Branching",
+      "everything is an object allocated on the heap",
+      "values",
+      "exact same memory address",
+      "Local (L)",
+      "Enclosing (E)",
+      "Global (G)",
+      "Built-in (B)",
+      "Modifying Globals Inside Functions",
+      "new local variable",
+      "Type Hints",
+      "enumerate(iterable, start=0)",
+      "reversed(sequence)",
+      "once when the function is defined",
+      "first-class citizens",
+      "decorator"
+    ]
+  },
+  "diagnostic-charts": {
+    "title": "Histograms, Scatter, Box and Heatmaps",
+    "description": "Master Exploratory Data Analysis (EDA) diagnostic visualization: univariate distribution skewness, bivariate joint plots, outlier detection via Tukey IQR box plots, and masked correlation heatmaps.",
+    "headings": [
+      {
+        "text": "1. Univariate Distribution: Histograms and Kernel Density Estimation (KDE)",
+        "id": "1-univariate-distribution-histograms-and-kernel-density-estimation-kde"
+      },
+      {
+        "text": "2. Outlier Detection: Box Plots and Tukey's 1.5 &times; IQR Rule",
+        "id": "2-outlier-detection-box-plots-and-tukeys-1-5-times-iqr-rule"
+      },
+      {
+        "text": "3. Bivariate Relationships: Scatter and Joint Plots",
+        "id": "3-bivariate-relationships-scatter-and-joint-plots"
+      },
+      {
+        "text": "4. Correlation Heatmaps: Auditing Multicollinearity",
+        "id": "4-correlation-heatmaps-auditing-multicollinearity"
+      }
+    ],
+    "keywords": [
+      "Diagnostic Visualization",
+      "Univariate Distribution & Skewness",
+      "Histograms",
+      "KDE plots",
+      "Bivariate Interactions & Non-Linearity",
+      "Scatter plots",
+      "Joint plots",
+      "Outliers & Dispersion",
+      "Box plots",
+      "Violin plots",
+      "Multicollinearity",
+      "Correlation Heatmaps",
+      "Preventing Gradient Instability",
+      "Automating Outlier Treatment",
+      "Taming Multicollinearity",
+      "Histogram",
+      "Kernel Density Estimation (KDE)",
+      "Kernel Density Estimate (KDE)",
+      "Box Plot",
+      "Median (Q2 / 50th percentile)",
+      "First Quartile (Q1 / 25th percentile)",
+      "Third Quartile (Q3 / 75th percentile)",
+      "Interquartile Range (IQR = Q3 - Q1)",
+      "Whiskers",
+      "Outliers",
+      "Why Violin Plots Matter",
+      "Violin Plot",
+      "Pearson Correlation Coefficient",
+      "Pearson vs. Spearman Correlation",
+      "Spearman Rank Correlation"
+    ]
+  },
+  "matplotlib-fundamentals": {
+    "title": "Matplotlib Fundamentals",
+    "description": "Master scientific plotting and figure architecture in Python: Object-Oriented API vs pyplot state machine, figure anatomy, subplot orchestration, styling, and publication-ready exports.",
+    "headings": [
+      {
+        "text": "1. The Object-Oriented API vs. Pyplot State Machine",
+        "id": "1-the-object-oriented-api-vs-pyplot-state-machine"
+      },
+      {
+        "text": "2. Anatomy of a Matplotlib Figure",
+        "id": "2-anatomy-of-a-matplotlib-figure"
+      },
+      {
+        "text": "3. Multi-Panel Subplot Orchestration",
+        "id": "3-multi-panel-subplot-orchestration"
+      },
+      {
+        "text": "Grid Creation with plt.subplots()",
+        "id": "grid-creation-with-plt-subplots"
+      },
+      {
+        "text": "Advanced Layouts with GridSpec",
+        "id": "advanced-layouts-with-gridspec"
+      },
+      {
+        "text": "4. Color Theory, Colormaps, and Publication-Quality Exports",
+        "id": "4-color-theory-colormaps-and-publication-quality-exports"
+      },
+      {
+        "text": "Choosing Appropriate Colormaps",
+        "id": "choosing-appropriate-colormaps"
+      },
+      {
+        "text": "Exporting Publication-Ready Figures",
+        "id": "exporting-publication-ready-figures"
+      }
+    ],
+    "keywords": [
+      "Matplotlib",
+      "The Pyplot State Machine (plt.plot)",
+      "Figures",
+      "Axes",
+      "Publication-Ready Scientific Graphics",
+      "Model Debugging & Monitoring",
+      "Explainability & Model Auditing",
+      "Complete Visual Control",
+      "Explicit Object-Oriented API",
+      "Figure",
+      "Subplots",
+      "Axis",
+      "Ticks",
+      "Spines",
+      "XAxis / YAxis",
+      "Major/Minor Ticks",
+      "Legend",
+      "Sequential Colormaps (viridis, plasma, Blues)",
+      "Diverging Colormaps (coolwarm, RdBu)",
+      "Qualitative Colormaps (tab10, Set2)"
+    ]
+  },
+  "model-evaluation-plots": {
+    "title": "Plotting Model Results & Diagnostics",
+    "description": "Master machine learning evaluation visualization: learning curves, overfitting diagnostics, confusion matrices, ROC and Precision-Recall curves, feature importances, and regression residual analysis.",
+    "headings": [
+      {
+        "text": "1. Training Dynamics: Diagnosing Learning Curves",
+        "id": "1-training-dynamics-diagnosing-learning-curves"
+      },
+      {
+        "text": "Diagnostic Scenarios",
+        "id": "diagnostic-scenarios"
+      },
+      {
+        "text": "2. Classification Diagnostics: Confusion Matrices",
+        "id": "2-classification-diagnostics-confusion-matrices"
+      },
+      {
+        "text": "3. Threshold Diagnostics: ROC vs. Precision-Recall Curves",
+        "id": "3-threshold-diagnostics-roc-vs-precision-recall-curves"
+      },
+      {
+        "text": "ROC (Receiver Operating Characteristic) Curve",
+        "id": "roc-receiver-operating-characteristic-curve"
+      },
+      {
+        "text": "Precision-Recall (PR) Curve",
+        "id": "precision-recall-pr-curve"
+      },
+      {
+        "text": "4. Regression Diagnostics: Residuals vs. Fitted Values",
+        "id": "4-regression-diagnostics-residuals-vs-fitted-values"
+      },
+      {
+        "text": "5. Interpretability: Feature Importance Bar Charts",
+        "id": "5-interpretability-feature-importance-bar-charts"
+      }
+    ],
+    "keywords": [
+      "Model Evaluation Visualization",
+      "heteroscedasticity",
+      "overfitting",
+      "Detecting Overfitting & Determining Early Stopping",
+      "Optimal Decision Threshold Tuning",
+      "Precision-Recall",
+      "ROC curves",
+      "Validating Statistical Assumptions in Regression",
+      "Residuals vs. Fitted Values",
+      "Q-Q plots",
+      "Learning Curve",
+      "Underfitting (High Bias)",
+      "Overfitting (High Variance)",
+      "Optimal Generalization",
+      "Training Loss",
+      "Validation Loss",
+      "Confusion Matrix",
+      "Raw Count Matrix",
+      "Normalized by True Labels (normalize='true')",
+      "Recall",
+      "Normalized by Predictions (normalize='pred')",
+      "Precision",
+      "True Positive Rate (Recall)",
+      "False Positive Rate",
+      "Area Under the Curve (ROC-AUC)",
+      "The ROC Curve Trap in Imbalanced Datasets",
+      "Ideal Residual Plot",
+      "Heteroscedasticity Warning",
+      "Non-Linearity Warning",
+      "Permutation Importance vs. Impurity Importance",
+      "Permutation Importance"
+    ]
+  },
+  "seaborn-statistical-graphics": {
+    "title": "Statistical Plots with Seaborn",
+    "description": "Master high-level statistical visualization in Python: tidy DataFrames, semantic mapping with hue and style, categorical aggregations, regression visualization, and multi-facet grids.",
+    "headings": [
+      {
+        "text": "1. The Tidy Data Philosophy",
+        "id": "1-the-tidy-data-philosophy"
+      },
+      {
+        "text": "2. Semantic Mapping: Expressing High-Dimensional Relationships",
+        "id": "2-semantic-mapping-expressing-high-dimensional-relationships"
+      },
+      {
+        "text": "3. Categorical Statistical Plots",
+        "id": "3-categorical-statistical-plots"
+      },
+      {
+        "text": "4. Relational Plots and Linear Regression Visualizations",
+        "id": "4-relational-plots-and-linear-regression-visualizations"
+      },
+      {
+        "text": "Statistical Regressions with sns.regplot and sns.lmplot",
+        "id": "statistical-regressions-with-sns-regplot-and-sns-lmplot"
+      },
+      {
+        "text": "5. Multi-Facet Grids: FacetGrid, catplot, and pairplot",
+        "id": "5-multi-facet-grids-facetgrid-catplot-and-pairplot"
+      },
+      {
+        "text": "Pairwise Feature Matrices with sns.pairplot()",
+        "id": "pairwise-feature-matrices-with-sns-pairplot"
+      },
+      {
+        "text": "Faceting with FacetGrid and Figure-Level Functions",
+        "id": "faceting-with-facetgrid-and-figure-level-functions"
+      }
+    ],
+    "keywords": [
+      "Seaborn",
+      "semantic mappings",
+      "hue",
+      "style",
+      "size",
+      "Rapid Exploratory Data Analysis (EDA)",
+      "Statistical Aggregation Without Data Mutation",
+      "Seamless Faceting Across Subsets",
+      "Aesthetic Defaults & Colorblind Safety",
+      "Tidy Data",
+      "variable",
+      "observation",
+      "observational unit",
+      "semantic bindings",
+      "sns.barplot()",
+      "sns.countplot()",
+      "sns.pointplot()",
+      "sns.stripplot()",
+      "sns.swarmplot()",
+      "Figure-Level vs. Axes-Level Functions",
+      "Axes-level",
+      "Figure-level"
+    ]
+  }
+}

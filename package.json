@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "NODE_OPTIONS='--max-old-space-size=8192' next dev",
-    "prebuild": "node scripts/sync-resources-manifest.mjs",
+    "prebuild": "node scripts/sync-resources-manifest.mjs && node scripts/build-search-index.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "sync:resources": "node scripts/sync-resources-manifest.mjs",
+    "sync:search": "node scripts/build-search-index.mjs",
     "package:web": "next build && cd out && zip -q -r ../web-build.zip . && cd .."
   },
   "dependencies": {

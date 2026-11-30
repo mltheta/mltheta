@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { toc } from '@/lib/toc';
+import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useCompletedSlugs } from '@/lib/progress';
 import { CURRENT_APP_VERSION } from '@/lib/appUpdater';
@@ -79,7 +80,7 @@ export function Sidebar() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter topics (e.g. matrix, loss)..."
+              placeholder="Search topics & concepts (e.g. rank, PCA)..."
               className="w-full text-xs pl-7 pr-3 py-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb] text-stone-900
                          focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white placeholder:text-stone-500"
             />
@@ -134,13 +135,16 @@ export function Sidebar() {
           </div>
 
           {toc.map((part) => {
-            // Check if matches query
+            // Check if matches query (TOC titles + inner lesson headings/keywords)
             const filteredChapters = part.chapters.map((chap) => {
-              const matchedSubs = chap.subchapters.filter((sub) =>
-                !query || sub.title.toLowerCase().includes(query) || chap.title.toLowerCase().includes(query)
-              );
-              return { ...chap, subchapters: matchedSubs };
-            }).filter((chap) => chap.subchapters.length > 0);
+              const matchedSubs = chap.subchapters
+                .map((sub) => ({
+                  sub,
+                  match: matchesTopicSearch(part.title, chap.title, sub.title, sub.slug, query),
+                }))
+                .filter((item) => item.match.matched);
+              return { ...chap, matchedSubs };
+            }).filter((chap) => chap.matchedSubs.length > 0);
 
             if (query && filteredChapters.length === 0) return null;
 
@@ -170,28 +174,39 @@ export function Sidebar() {
                     </Link>
 
                     <div className="space-y-0.5 mt-0.5">
-                      {chapter.subchapters.map((sub) => {
+                      {chapter.matchedSubs.map(({ sub, match }) => {
                         const isDone = completed.has(sub.slug);
+                        const inner = query ? match.innerMatch : null;
+                        const href = inner?.anchor
+                          ? `/learn/${part.slug}/${chapter.slug}/${sub.slug}#${inner.anchor}`
+                          : `/learn/${part.slug}/${chapter.slug}/${sub.slug}`;
 
                         return (
                           <Link
                             key={sub.slug}
-                            href={`/learn/${part.slug}/${chapter.slug}/${sub.slug}`}
+                            href={href}
                             onClick={close}
-                            className={`flex items-center gap-2 px-6 py-1.5 text-xs rounded-lg transition-colors group ${
+                            className={`flex items-start gap-2 px-6 py-1.5 text-xs rounded-lg transition-colors group ${
                               isDone
                                 ? 'text-stone-900 font-medium hover:bg-emerald-100/70'
                                 : 'text-stone-700 hover:text-brand-700 hover:bg-[#ded1af]'
                             }`}
                           >
                             {isDone ? (
-                              <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                              <span className="w-4 h-4 mt-0.5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                                 ✓
                               </span>
                             ) : (
-                              <span className="w-1.5 h-1.5 rounded-full bg-stone-400 group-hover:bg-brand-500 flex-shrink-0 ml-1.5" />
+                              <span className="w-1.5 h-1.5 mt-1.5 rounded-full bg-stone-400 group-hover:bg-brand-500 flex-shrink-0 ml-1.5" />
                             )}
-                            <span className="truncate">{sub.title}</span>
+                            <div className="min-w-0 flex-1">
+                              <span className="block truncate">{sub.title}</span>
+                              {inner && (
+                                <span className="block text-[10px] text-brand-700 truncate mt-0.5">
+                                  ↳ {inner.type === 'section' ? `Section: ${inner.label}` : inner.type === 'keyword' ? `Covers: ${inner.label}` : inner.label}
+                                </span>
+                              )}
+                            </div>
                           </Link>
                         );
                       })}
