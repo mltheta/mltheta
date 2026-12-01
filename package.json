@@ -26,6 +26,7 @@
     "@next/mdx": "^15.5.29",
     "@tailwindcss/typography": "^0.5.20",
     "@types/prismjs": "^1.26.6",
+    "@types/three": "^0.187.0",
     "clsx": "^2.1.1",
     "d3": "^7.9.0",
     "framer-motion": "^11.11.17",
@@ -38,7 +39,8 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
