@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { MainContent } from '@/components/layout/MainContent';
 import { MobileNavProvider } from '@/components/layout/MobileNavContext';
 
 const inter = Inter({
@@ -53,9 +54,7 @@ export default function RootLayout({
           <SiteHeader />
           <div className="flex flex-1 pt-[var(--header-height)] bg-[#f4eed9]">
             <Sidebar />
-            <main className="flex-1 min-w-0 ml-0 md:ml-[var(--sidebar-width)] overflow-x-hidden bg-[#f4eed9]">
-              {children}
-            </main>
+            <MainContent>{children}</MainContent>
           </div>
         </MobileNavProvider>
       </body>

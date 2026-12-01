@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
@@ -13,6 +14,7 @@ export function Sidebar() {
   const { isOpen, close } = useMobileNav();
   const completed = useCompletedSlugs();
   const [search, setSearch] = useState('');
+  const isHome = usePathname() === '/';
 
   // Total topics in TOC
   const totalTopics = toc.reduce(
@@ -44,7 +46,8 @@ export function Sidebar() {
           bg-[#ede5cb] border-r border-[#d4c6a0] overflow-hidden z-50
           shadow-2xl md:shadow-[1px_0_3px_0_rgba(0,0,0,0.03)]
           transition-transform duration-300 ease-out flex flex-col
-          ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+          ${isHome ? 'md:hidden' : ''}
+          ${isOpen ? 'translate-x-0' : `-translate-x-full ${isHome ? '' : 'md:translate-x-0'}`}`}
       >
         {/* Mobile Drawer Header (Hidden on Desktop) */}
         <div className="flex items-center justify-between px-5 h-[var(--header-height)] border-b border-[#d4c6a0] md:hidden flex-shrink-0 bg-[#eae1c5]">
