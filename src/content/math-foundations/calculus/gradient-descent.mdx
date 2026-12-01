@@ -1,4 +1,5 @@
 import { GradientDescentFigure } from '@/components/figures/GradientDescentFigure';
+import { GradientDescent3DFigure } from '@/components/figures/GradientDescent3DFigure';
 import { Quiz } from '@/components/quiz/Quiz';
 import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
@@ -64,6 +65,10 @@ The size of each step is controlled by $\alpha$, called the **learning rate**. T
 </Section>
 
 <GradientDescentFigure />
+
+In real machine learning models, we optimize many parameters at once — not just one. With two parameters $(w_1, w_2)$, the loss becomes a **3D surface**, and the gradient $\nabla L = (\frac{\partial L}{\partial w_1}, \frac{\partial L}{\partial w_2})$ points in the steepest uphill direction across that landscape.
+
+<GradientDescent3DFigure />
 
 <Section label="What to try">
 
