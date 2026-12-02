@@ -94,6 +94,8 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/classical-ml/supervised-classification/knn.mdx'),
   'classical-ml/supervised-classification/naive-bayes': () =>
     import('@/content/classical-ml/supervised-classification/naive-bayes.mdx'),
+  'classical-ml/supervised-classification/decision-trees': () =>
+    import('@/content/classical-ml/supervised-classification/decision-trees.mdx'),
   'classical-ml/supervised-regression/polynomial-regression': () =>
     import('@/content/classical-ml/supervised-regression/polynomial-regression.mdx'),
   'classical-ml/supervised-regression/ridge-regression': () =>

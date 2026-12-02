@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#ffffff;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="760" height="340" fill="#ffffff" rx="12"/>
+  <text x="380.0" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Decision Tree Structure: Questions Lead to a Prediction</text>
+
+  <!-- Root -->
+  <rect x="295" y="48" width="170" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Study hours &gt; 3.5?</text>
+
+  <!-- Edges from Root -->
+  <line x1="340" y1="92" x2="210" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="260" y="116" font-size="11.5" font-weight="700" fill="#dc2626">No</text>
+  <line x1="420" y1="92" x2="550" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="116" font-size="11.5" font-weight="700" fill="#059669">Yes</text>
+
+  <!-- Internal Left -->
+  <rect x="120" y="152" width="175" height="44" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="207.5" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Attendance &gt; 55%?</text>
+
+  <!-- Internal Right -->
+  <rect x="465" y="152" width="185" height="44" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="557.5" y="179" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Previous score &gt; 60?</text>
+
+  <!-- Edges from Internal Left -->
+  <line x1="175" y1="196" x2="115" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="128" y="226" font-size="11.5" font-weight="700" fill="#dc2626">No</text>
+  <line x1="240" y1="196" x2="295" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="275" y="226" font-size="11.5" font-weight="700" fill="#059669">Yes</text>
+
+  <!-- Edges from Internal Right -->
+  <line x1="525" y1="196" x2="465" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="478" y="226" font-size="11.5" font-weight="700" fill="#dc2626">No</text>
+  <line x1="590" y1="196" x2="645" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="625" y="226" font-size="11.5" font-weight="700" fill="#059669">Yes</text>
+
+  <!-- Leaves -->
+  <rect x="65" y="260" width="95" height="40" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="112.5" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#9f1239">Fail</text>
+
+  <rect x="248" y="260" width="95" height="40" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="295.5" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Pass</text>
+
+  <rect x="418" y="260" width="95" height="40" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="465.5" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#9f1239">Fail</text>
+
+  <rect x="600" y="260" width="95" height="40" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="647.5" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Pass</text>
+</svg>
