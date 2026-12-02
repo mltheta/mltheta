@@ -63,11 +63,6 @@
     "sub": "lasso-regression",
     "files": [
       {
-        "name": "Lasso_Regression.pdf",
-        "size": "537.3 KB",
-        "extension": "pdf"
-      },
-      {
         "name": "Lasso_Regression_Notes.tex",
         "size": "26.4 KB",
         "extension": "tex"
@@ -76,6 +71,11 @@
         "name": "Lasso_Regression_Summary.md",
         "size": "2.0 KB",
         "extension": "md"
+      },
+      {
+        "name": "Lasso_Regression.pdf",
+        "size": "537.3 KB",
+        "extension": "pdf"
       }
     ]
   },
@@ -85,14 +85,14 @@
     "sub": "linear-regression",
     "files": [
       {
-        "name": "Linear_Regression.pdf",
-        "size": "17.0 KB",
-        "extension": "pdf"
-      },
-      {
         "name": "Linear_Regression_Summary.md",
         "size": "1.2 KB",
         "extension": "md"
+      },
+      {
+        "name": "Linear_Regression.pdf",
+        "size": "17.0 KB",
+        "extension": "pdf"
       }
     ]
   },
@@ -102,14 +102,14 @@
     "sub": "ordinary-least-squares",
     "files": [
       {
-        "name": "OLS.pdf",
-        "size": "279.3 KB",
-        "extension": "pdf"
-      },
-      {
         "name": "OLS_matrix_notes.tex",
         "size": "16.2 KB",
         "extension": "tex"
+      },
+      {
+        "name": "OLS.pdf",
+        "size": "279.3 KB",
+        "extension": "pdf"
       },
       {
         "name": "Ordinary_Least_Squares_Summary.md",
@@ -521,13 +521,13 @@
     "sub": "seaborn-statistical-graphics",
     "files": [
       {
-        "name": "Seaborn_Statistical_Plots_Case_Study.ipynb",
-        "size": "1.2 MB",
+        "name": "Seaborn_Statistical_Plots_Case_Study_Solutions.ipynb",
+        "size": "1.0 MB",
         "extension": "ipynb"
       },
       {
-        "name": "Seaborn_Statistical_Plots_Case_Study_Solutions.ipynb",
-        "size": "1.0 MB",
+        "name": "Seaborn_Statistical_Plots_Case_Study.ipynb",
+        "size": "1.2 MB",
         "extension": "ipynb"
       }
     ]
