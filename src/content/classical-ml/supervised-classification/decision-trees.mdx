@@ -1,0 +1,573 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { DecisionTreesFigure } from '@/components/figures/DecisionTreesFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Decision Trees',
+  description: 'Master Decision Trees: recursive splitting, Gini impurity, Entropy & Information Gain, CART, pre/post-pruning, and bias-variance tradeoff.',
+  keywords: ['cart', 'gini impurity', 'information gain', 'entropy', 'recursive partitioning', 'cost complexity pruning', 'pre-pruning', 'post-pruning', 'feature importance'],
+};
+
+<Section label="What is it?">
+
+A **Decision Tree** is a supervised machine learning algorithm that predicts an output by asking a sequence of simple **if–then questions** about input features. Each question partitions the data into smaller, purer groups until an observation reaches a terminal **leaf node** that produces the final prediction.
+
+Unlike linear or logistic regression, a decision tree does **not** assume a straight-line relationship. It partitions the feature space recursively into **axis-aligned rectangular regions** and supports two main tasks:
+- **Classification**: Predict a category (e.g., Pass/Fail, Spam/Not Spam).
+- **Regression**: Predict a continuous number (e.g., house price, delivery time).
+
+### Tree Vocabulary at a Glance
+
+![Illustrative decision tree structure](/images/decision-trees/01_tree_structure.svg)
+
+| Term | Meaning |
+| :--- | :--- |
+| **Root Node** | Topmost node containing the entire training set (depth $0$) |
+| **Internal / Decision Node** | Node that tests a feature condition (e.g., $\text{Study hours} > 3.5$) |
+| **Branch** | Outcome of a test (*Yes* / *No*, or *True* / *False*) |
+| **Leaf / Terminal Node** | Node with no children that stores the final prediction |
+| **Depth** | Number of edges from the root to a node |
+| **Threshold** | Numerical boundary used to split a continuous feature ($X_j \le t$) |
+
+</Section>
+
+<Section label="Why we need it">
+
+Real-world datasets often have nonlinear patterns, mixed feature scales, and conditional interactions (*"if study hours are low, attendance matters most"*). Decision trees handle these naturally:
+
+- **Human-Readable Rules**: Predictions can be traced step-by-step from root to leaf.
+- **No Feature Scaling Required**: Monotonic feature transformations do not change threshold orderings.
+- **Nonlinear & Interaction Modeling**: Axis-aligned splits capture complex boundaries without manual polynomial features.
+- **Foundation of Tree Ensembles**: Single trees are the building blocks of **Random Forest**, **Gradient Boosting**, and **XGBoost**.
+
+| Algorithm | Main Idea | Relationship to Decision Trees |
+| :--- | :--- | :--- |
+| **Random Forest** | Train many trees on bootstrapped samples & random feature subsets; aggregate predictions | Reduces variance compared with a single deep tree |
+| **Gradient Boosting** | Add trees sequentially so each new tree corrects errors of the current ensemble | Builds a strong predictor from a sequence of shallow trees |
+| **XGBoost** | Optimized, regularized gradient-boosted tree system | High-performance tree ensemble rather than one simple tree |
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+### 1. Interactive Explorer: Axis-Aligned Splitting
+
+Explore how a **CART Decision Tree** partitions a 2D feature space (`Study Hours` vs. `Attendance %`) by dragging points, changing `Max Depth`, or switching between **Gini Impurity** and **Entropy**.
+
+<DecisionTreesFigure />
+
+---
+
+### 2. How a Decision Tree Learns (Greedy Recursive Splitting)
+
+Training builds the tree top-down:
+1. Place all training examples in the **root node**.
+2. Generate candidate feature tests (for numerical features, midpoints between sorted values).
+3. Measure how well each candidate split separates the target values.
+4. Choose the split with the largest **impurity reduction** (classification) or **error reduction** (regression).
+5. Create child nodes and repeat **recursively** until a stopping condition is met.
+
+<Analogy title="20 Questions Game">
+  Think of a Decision Tree like playing *20 Questions*: at each turn, you try to ask the single yes/no question that splits the remaining possibilities as cleanly as possible, narrowing down the answer in just a few steps.
+</Analogy>
+
+<Callout kind="info">
+  **Greedy Splitting**: Choosing the best immediate split at each node without searching every possible future tree keeps training fast, though it does not guarantee a globally optimal tree.
+</Callout>
+
+#### Classification vs. Regression Leaves
+- **Classification**: Each leaf predicts the **majority class** (and estimates class probabilities from class proportions in that leaf).
+- **Regression**: Splits minimize weighted within-node squared error, and each leaf predicts the **mean target value** $\bar{y}$ of its training examples:
+
+$$
+\text{MSE} = \frac{1}{N}\sum_{i=1}^{N}(y_i - \bar{y})^2
+$$
+
+For example, given house sizes `{500, 600, 700, 1500, 1600, 1700}` sq. ft. with prices `{100, 120, 140, 250, 270, 290}` ($1000s), splitting between $700$ and $1500$ creates two pure-trend leaves predicting $(100+120+140)/3 = 120$ and $(250+270+290)/3 = 270$.
+
+---
+
+### 3. Measuring Impurity: Entropy & Information Gain
+
+For a node $S$ with class proportions $p_1, \dots, p_K$, **Entropy** measures class mixing (with $0\log_2 0 = 0$):
+
+$$
+H(S) = -\sum_{k=1}^{K} p_k \log_2(p_k)
+$$
+
+- **Pure node** (all one class): $H(S) = 0$.
+- **50/50 binary split**: $H(S) = 1.0$ bit (maximum disorder).
+
+**Information Gain** is the reduction in entropy after splitting $S$ into children $S_1, \dots, S_m$:
+
+$$
+\begin{aligned}
+IG(S, \text{split}) &= H(S) \\
+&\quad - \sum_{j=1}^{m} \frac{|S_j|}{|S|} H(S_j)
+\end{aligned}
+$$
+
+Each child's entropy is weighted by $|S_j| / |S|$ so larger child nodes count proportionally more than tiny ones.
+
+#### Worked Calculation
+Suppose a parent node has $6$ Pass and $4$ Fail examples ($H(S) \approx 0.971$). A split creates Child A ($4$ Pass, $1$ Fail; $H \approx 0.722$) and Child B ($2$ Pass, $3$ Fail; $H \approx 0.971$):
+
+$$
+\begin{aligned}
+H_{\text{after}} &= \frac{5}{10}(0.722) + \frac{5}{10}(0.971) \\
+&\approx 0.847 \\
+IG &= 0.971 - 0.847 = 0.124
+\end{aligned}
+$$
+
+---
+
+### 4. Gini Impurity & Complete Split Example
+
+**Gini Impurity** is the default criterion in **CART** (*Classification and Regression Trees*) because it avoids logarithms and is fast to compute:
+
+$$
+\text{Gini}(S) = 1 - \sum_{k=1}^{K} p_k^2
+$$
+
+For two classes, Gini is $0$ for a pure node and $0.5$ for a $50/50$ split. The impurity reduction of a split is:
+
+$$
+\begin{aligned}
+\Delta\text{Gini} &= \text{Gini}(\text{parent}) \\
+&\quad - \sum_{j} \frac{|S_j|}{|S|} \text{Gini}(S_j)
+\end{aligned}
+$$
+
+#### Finding the Best Split by Hand
+Consider $6$ students with study hours $x \in \{1, 2, 3, 4, 5, 6\}$ where $\{1, 2, 3\}$ are **Fail** and $\{4, 5, 6\}$ are **Pass**. Root Gini is $1 - (3/6)^2 - (3/6)^2 = 0.500$.
+
+We test the midpoint thresholds $\{1.5, 2.5, 3.5, 4.5, 5.5\}$:
+
+| Threshold $t$ | Left (Fail, Pass) | Right (Fail, Pass) | Weighted Child Gini |
+| :---: | :---: | :---: | :---: |
+| $1.5$ | $(1, 0)$ | $(2, 3)$ | $\frac{1}{6}(0) + \frac{5}{6}(0.48) = 0.400$ |
+| $2.5$ | $(2, 0)$ | $(1, 3)$ | $0.250$ |
+| **$3.5$** | **$(3, 0)$** | **$(0, 3)$** | **$0.000$** |
+| $4.5$ | $(3, 1)$ | $(0, 2)$ | $0.250$ |
+| $5.5$ | $(3, 2)$ | $(0, 1)$ | $0.400$ |
+
+Threshold $t = 3.5$ gives the largest impurity reduction ($\Delta\text{Gini} = 0.5 - 0 = 0.5$), cleanly separating both classes:
+
+![Optimal split threshold t = 3.5 separating Fail and Pass](/images/decision-trees/02_best_threshold_split.svg)
+
+---
+
+### 5. Stopping Conditions, Overfitting & Pruning
+
+Without constraints, a tree can keep splitting until every leaf has 1 sample—achieving $0\%$ training error while memorizing noise and failing on new test data (**overfitting**).
+
+![Increasing tree depth can eventually overfit](/images/decision-trees/03_depth_overfitting_curve.svg)
+
+#### Pre-Pruning vs. Post-Pruning
+- **Pre-pruning**: Stop tree growth early using hyperparameters:
+  - `max_depth`: Maximum allowed tree depth.
+  - `min_samples_split`: Minimum samples required in a node to consider splitting it.
+  - `min_samples_leaf`: Minimum samples required in every resulting leaf.
+  - `max_leaf_nodes`: Maximum number of terminal leaves.
+- **Post-pruning (Cost-Complexity Pruning)**: Grow a full tree first, then prune branches that do not justify their complexity using `ccp_alpha` ($\alpha \ge 0$):
+
+$$
+R_\alpha(T) = R(T) + \alpha\,|T|
+$$
+
+where $R(T)$ is empirical risk and $|T|$ is the number of leaves. Larger $\alpha$ produces smaller trees.
+
+From the **bias–variance perspective**, shallow trees have **high bias** (underfitting), whereas unrestricted deep trees have **high variance** (overfitting):
+
+$$
+\begin{aligned}
+\text{Expected Error} &\approx \text{Bias}^2 + \text{Variance} \\
+&\quad + \text{Irreducible Noise}
+\end{aligned}
+$$
+
+---
+
+### 6. Feature Importance, Limitations & Practical Workflow
+
+- **Impurity-based feature importance** sums normalized impurity reductions across all splits of a feature.
+- **Permutation importance** shuffles one feature in validation data and measures the drop in performance.
+
+<Callout kind="warning">
+  **Practical Cautions**:
+  - Impurity-based importance does **not** prove causation and can bias toward high-cardinality or continuous features with many split points.
+  - Single trees are **unstable**: small changes in training data can produce a very different tree.
+  - Standard splits are **axis-aligned**, so diagonal boundaries require many staircase splits.
+</Callout>
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+Use the **Interactive Decision Tree Classifier (CART)** above to run these 5 experiments:
+
+1. **Observe Underfitting vs. Sweet Spot**: Select **Textbook (Clean)** and drag `Max Depth` down to `1`. Notice `Train Acc` drops because one split cannot isolate the region; set `Max Depth` to `2` to reach $100\%$.
+2. **Watch Overfitting on Noise**: Select **Overlapping + Noise** and slide `Max Depth` from `1` up to `5`. Watch the tree carve tiny isolated rectangles around the two noisy outlier points!
+3. **Prevent Overfitting with Pre-Pruning**: Keep **Overlapping + Noise** at `Max Depth = 5`, then increase `min_samples_leaf` from `1` to `3`. Notice how the tiny outlier boxes disappear.
+4. **See Axis-Aligned Staircases**: Select **Diagonal Boundary** and toggle `Split Lines` ON. Notice how CART approximates a diagonal boundary using horizontal and vertical steps.
+5. **Solve XOR Quadrants**: Select **XOR Quadrants**. At `Max Depth = 1`, accuracy stays at $50\%$ because no single split helps; at `Max Depth = 2`, the tree cleanly separates all four quadrants!
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="Entropy">
+
+$$
+\begin{aligned}
+H(S) = -\sum_{k=1}^{K} p_k \log_2(p_k)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Information Gain">
+
+$$
+\begin{aligned}
+IG(S, \text{split}) &= H(S) \\
+&\quad - \sum_{j=1}^{m} \frac{|S_j|}{|S|} H(S_j)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Gini Impurity & Reduction">
+
+$$
+\begin{aligned}
+\text{Gini}(S) &= 1 - \sum_{k=1}^{K} p_k^2 \\
+\Delta\text{Gini} &= \text{Gini}(\text{parent}) \\
+&\quad - \sum_{j} \frac{|S_j|}{|S|}\text{Gini}(S_j)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Regression Node MSE & Cost-Complexity Pruning">
+
+$$
+\begin{aligned}
+\text{MSE} &= \frac{1}{N}\sum_{i=1}^{N}(y_i - \bar{y})^2 \\
+R_\alpha(T) &= R(T) + \alpha\,|T|
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'p_k', meaning: 'Proportion of class k examples in node S' },
+    { symbol: 'H(S)', meaning: 'Entropy of node S (0 for pure, 1 bit for 50/50 binary)' },
+    { symbol: '|S_j| / |S|', meaning: 'Fraction of parent examples routed into child node S_j' },
+    { symbol: '\\text{Gini}(S)', meaning: 'Gini impurity of node S (0 for pure, 0.5 for 50/50 binary)' },
+    { symbol: 'R(T), |T|', meaning: 'Empirical risk and number of terminal leaves of tree T' },
+    { symbol: '\\alpha', meaning: 'Cost-complexity pruning penalty (ccp_alpha ≥ 0)' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'decision-trees-q1',
+      kind: 'mcq',
+      text: 'What is the difference between a decision (internal) node and a leaf node?',
+      options: [
+        'A decision node stores the final prediction; a leaf node tests a feature.',
+        'A decision node tests a feature condition and has children; a leaf node is terminal and outputs a prediction.',
+        'A decision node is only used in regression; a leaf node is only used in classification.',
+        'There is no difference; both have child branches.',
+      ],
+      correctIndex: 1,
+      explanation: 'Internal decision nodes test a condition on a feature and branch to children, while terminal leaves have no children and store the predicted class or value.',
+    },
+    {
+      id: 'decision-trees-q2',
+      kind: 'mcq',
+      text: 'Why do Information Gain and Gini reduction weight each child node\'s impurity by |S_j| / |S|?',
+      options: [
+        'To normalize feature scales to [0, 1].',
+        'To account for different child-node sizes so a tiny pure node does not dominate a large mixed node.',
+        'To force every split to have equal numbers of samples.',
+        'To convert Entropy into Gini impurity.',
+      ],
+      correctIndex: 1,
+      explanation: 'Weighting by |S_j|/|S| ensures each child contributes proportionally to the fraction of parent samples it receives.',
+    },
+    {
+      id: 'decision-trees-q3',
+      kind: 'mcq',
+      text: 'A binary node contains 8 positive and 2 negative examples. What is its Gini impurity?',
+      options: [
+        '0.16',
+        '0.32',
+        '0.50',
+        '0.68',
+      ],
+      correctIndex: 1,
+      explanation: 'Gini = 1 - (8/10)² - (2/10)² = 1 - 0.64 - 0.04 = 0.32.',
+    },
+    {
+      id: 'decision-trees-q4',
+      kind: 'mcq',
+      text: 'If a parent node has Gini = 0.48 and the weighted child Gini after a split is 0.20, what is the Gini reduction (Δ Gini)?',
+      options: [
+        '0.68',
+        '0.28',
+        '0.20',
+        '0.48',
+      ],
+      correctIndex: 1,
+      explanation: 'Δ Gini = Gini(parent) - weighted child Gini = 0.48 - 0.20 = 0.28.',
+    },
+    {
+      id: 'decision-trees-q5',
+      kind: 'mcq',
+      text: 'Why are midpoints between sorted observed feature values used as candidate thresholds?',
+      options: [
+        'Because midpoints guarantee a globally optimal tree.',
+        'Because they represent every distinct partition between adjacent observed values.',
+        'Because decision trees can only split at integers.',
+        'Because midpoints minimize the number of leaves to 2.',
+      ],
+      correctIndex: 1,
+      explanation: 'Any threshold between two consecutive sorted values produces the exact same left/right partition, so testing midpoints covers all distinct splits.',
+    },
+    {
+      id: 'decision-trees-q6',
+      kind: 'mcq',
+      text: 'Why can an unrestricted decision tree achieve 0% training error yet perform poorly on test data?',
+      options: [
+        'It underfits the training data due to high bias.',
+        'It keeps splitting until it memorizes noise and individual training examples (high variance / overfitting).',
+        'It ignores the target labels during training.',
+        'It uses feature scaling incorrectly.',
+      ],
+      correctIndex: 1,
+      explanation: 'An unconstrained deep tree can isolate individual noisy samples in tiny leaves, memorizing training quirks rather than general patterns.',
+      figureHint: 'Try Overlapping + Noise with Max Depth = 5 in the interactive figure.',
+    },
+    {
+      id: 'decision-trees-q7',
+      kind: 'mcq',
+      text: 'How does min_samples_split differ from min_samples_leaf in scikit-learn?',
+      options: [
+        'min_samples_split controls whether a node may attempt a split; min_samples_leaf constrains the minimum size of every resulting leaf.',
+        'min_samples_split applies only to regression; min_samples_leaf applies only to classification.',
+        'min_samples_leaf sets the maximum tree depth.',
+        'They are identical aliases for the same parameter.',
+      ],
+      correctIndex: 0,
+      explanation: 'A node must have at least min_samples_split examples to split, and any split is rejected if either child would end up with fewer than min_samples_leaf examples.',
+    },
+    {
+      id: 'decision-trees-q8',
+      kind: 'mcq',
+      text: 'Why is impurity-based feature importance NOT a causal explanation?',
+      options: [
+        'Because it only measures how much a feature reduced impurity in this model/dataset, and can favor high-cardinality features or split credit among correlated features.',
+        'Because decision trees cannot model nonlinear relationships.',
+        'Because impurity-based importance is always zero for numerical features.',
+        'Because permutation importance is only for linear models.',
+      ],
+      correctIndex: 0,
+      explanation: 'Feature importance reflects predictive split reliance in a specific fitted tree, not causal effect—and correlated or high-cardinality features can distort it.',
+    },
+    {
+      id: 'decision-trees-q9',
+      kind: 'mcq',
+      text: 'How does a Random Forest differ from a single decision tree?',
+      options: [
+        'Random Forest trains a single tree with infinite depth.',
+        'Random Forest combines many trees trained on bootstrapped samples and random feature subsets to reduce variance.',
+        'Random Forest requires feature scaling before training.',
+        'Random Forest only supports binary classification.',
+      ],
+      correctIndex: 1,
+      explanation: 'Averaging or voting across many decorrelated randomized trees significantly reduces the high variance of a single decision tree.',
+    },
+    {
+      id: 'decision-trees-q10',
+      kind: 'mcq',
+      text: 'What is the maximum possible Entropy and Gini impurity for a binary classification node?',
+      options: [
+        'Entropy = 0.5, Gini = 1.0',
+        'Entropy = 1.0, Gini = 0.5',
+        'Entropy = 1.0, Gini = 1.0',
+        'Entropy = 0.0, Gini = 0.5',
+      ],
+      correctIndex: 1,
+      explanation: 'For a 50/50 binary split, H(S) = -0.5 log₂(0.5) - 0.5 log₂(0.5) = 1.0 bit, while Gini(S) = 1 - (0.5² + 0.5²) = 0.5.',
+    },
+    {
+      id: 'decision-trees-q11',
+      kind: 'mcq',
+      text: 'What does a regression decision tree predict at each terminal leaf node?',
+      options: [
+        'The majority class label.',
+        'A linear regression equation.',
+        'The mean target value ȳ of the training examples in that leaf (piecewise constant).',
+        'The median feature value.',
+      ],
+      correctIndex: 2,
+      explanation: 'Standard CART regression trees minimize within-node MSE and predict the constant mean target value of the leaf\'s training samples.',
+    },
+    {
+      id: 'decision-trees-q12',
+      kind: 'mcq',
+      text: 'In cost-complexity pruning R_α(T) = R(T) + α|T|, what happens as you increase α?',
+      options: [
+        'The tree grows deeper and creates more leaves.',
+        'Larger |T| is penalized more heavily, favoring smaller, simpler pruned trees.',
+        'Empirical risk R(T) becomes zero.',
+        'The tree switches from Gini to Entropy.',
+      ],
+      correctIndex: 1,
+      explanation: 'Increasing α increases the penalty per leaf |T|, pruning away branches whose risk reduction does not outweigh α.',
+    },
+    {
+      id: 'decision-trees-q13',
+      kind: 'mcq',
+      text: 'Why do standard CART decision trees need many splits to approximate a diagonal decision boundary?',
+      options: [
+        'Because CART only allows splits parallel to one feature axis at a time (axis-aligned splits).',
+        'Because CART cannot split continuous features.',
+        'Because Gini impurity fails on diagonal data.',
+        'Because trees require feature standardization.',
+      ],
+      correctIndex: 0,
+      explanation: 'Each internal node tests a single feature X_j ≤ t, producing horizontal or vertical cuts that form a staircase along diagonal boundaries.',
+      figureHint: 'Try the "Diagonal Boundary" preset in the interactive figure.',
+    },
+    {
+      id: 'decision-trees-q14',
+      kind: 'mcq',
+      text: 'Which preprocessing step is generally UNNECESSARY for standard decision trees?',
+      options: [
+        'Splitting into training, validation, and test sets.',
+        'Feature scaling (standardization or min-max normalization).',
+        'Checking for data leakage.',
+        'Evaluating with task-appropriate metrics.',
+      ],
+      correctIndex: 1,
+      explanation: 'Because splits only depend on the ordering of feature values (X_j ≤ t), monotonic scaling leaves tree splits unchanged.',
+    },
+    {
+      id: 'decision-trees-q15',
+      kind: 'mcq',
+      text: 'Why is CART\'s tree-building algorithm called "greedy"?',
+      options: [
+        'It uses all available RAM.',
+        'It selects the locally best split at the current node without searching every possible complete tree.',
+        'It always maximizes tree depth.',
+        'It trains on the test set.',
+      ],
+      correctIndex: 1,
+      explanation: 'Finding the globally optimal decision tree is NP-hard, so CART greedily picks the best immediate split at each node.',
+    },
+    {
+      id: 'decision-trees-q16',
+      kind: 'mcq',
+      text: 'How should hyperparameters like max_depth and ccp_alpha be tuned?',
+      options: [
+        'By repeatedly checking test-set accuracy and picking the highest.',
+        'Using a validation set or cross-validation, keeping the test set held out until final evaluation.',
+        'Always setting max_depth = None.',
+        'Always setting ccp_alpha = 10.',
+      ],
+      correctIndex: 1,
+      explanation: 'Tuning on the test set leaks test information; use validation or cross-validation for model selection and evaluate on the test set once.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Decision Trees"
+  oneLiner="A Decision Tree recursively splits data into axis-aligned regions using greedy impurity-reducing thresholds, trading off depth and pruning to avoid overfitting."
+  takeaways={[
+    'Internal nodes test feature thresholds; terminal leaves output majority classes (classification) or leaf means (regression).',
+    'Classification splits maximize Information Gain (Entropy reduction) or Gini reduction, weighted by child sample fractions.',
+    'Unrestricted trees memorize noise (high variance); control complexity with pre-pruning (max_depth, min_samples_leaf) or post-pruning (ccp_alpha).',
+    'Single trees are interpretable and scale-invariant, and form the building blocks of Random Forest and Gradient Boosting.',
+  ]}
+  commonTrap="Assuming a 100% training-accurate deep tree will generalize well, or treating impurity-based feature importance as causal proof!"
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="decision-trees"
+  topicTitle="Decision Trees"
+  referenceChecklist={[
+    'Defined root nodes, internal decision nodes, branches, and terminal leaves.',
+    'Explained greedy recursive splitting and why child impurities are weighted by sample fraction.',
+    'Distinguished Entropy / Information Gain from Gini Impurity.',
+    'Explained why unrestricted trees overfit and how pre-pruning or cost-complexity pruning prevents it.',
+    'Noted key limitations such as axis-aligned splits and instability to small data changes.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/supervised-classification/decision-trees"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Notes',
+      type: 'github',
+      description: 'Direct link to the Decision Trees study materials in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/supervised-classification/decision-trees',
+    },
+    {
+      title: 'Decision Trees Study Notes (PDF)',
+      type: 'pdf',
+      description: 'Complete compiled LaTeX notes covering tree structure, Entropy, Gini impurity, CART, pruning, and self-test questions.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/supervised-classification/decision-trees/Decision_Tree.pdf',
+    },
+    {
+      title: 'StatQuest: Decision Trees, Clearly Explained',
+      type: 'video',
+      description: 'Step-by-step visual intuition for Gini impurity, threshold selection, and tree building.',
+      url: 'https://www.youtube.com/watch?v=_L39rN6gz7Y',
+    },
+    {
+      title: 'scikit-learn Decision Trees Documentation',
+      type: 'cheatsheet',
+      description: 'Official reference for DecisionTreeClassifier, DecisionTreeRegressor, and cost-complexity pruning.',
+      url: 'https://scikit-learn.org/stable/modules/tree.html',
+    },
+  ]}
+/>
+
+</Section>

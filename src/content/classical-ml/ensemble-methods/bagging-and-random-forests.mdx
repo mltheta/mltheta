@@ -1,0 +1,518 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { BaggingRandomForestsFigure } from '@/components/figures/BaggingRandomForestsFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Bagging and Random Forests',
+  description: 'Master ensemble learning, bootstrap sampling (63.2% rule), variance reduction, Random Forest feature randomness, OOB evaluation, and feature importance.',
+  keywords: ['ensemble learning', 'bootstrap aggregating', 'out-of-bag', 'oob error', 'mdi', 'permutation importance', 'extra trees', 'decorrelation', 'max_features'],
+};
+
+<Section label="What is it?">
+
+**Ensemble learning** combines predictions from multiple learned models—called **base learners**—to produce one stronger, more reliable final prediction. Rather than trusting a single unstable model, an ensemble aggregates a committee of models:
+
+- **Classification (Majority Voting)**: $\hat{y} = \operatorname{mode}\{T_1(x), T_2(x), \dots, T_M(x)\}$ (or average predicted class probabilities).
+- **Regression (Averaging)**: $\hat{y} = \frac{1}{M}\sum_{m=1}^{M} T_m(x)$.
+
+**Bagging** (**Bootstrap Aggregating**) trains $M$ base learners independently in parallel on different **bootstrap samples** (random samples drawn *with replacement* from the training set) and aggregates their predictions.
+
+A **Random Forest** extends bagging for Decision Trees by adding a second source of randomness: at **every split**, each tree only considers a randomly selected subset of $m$ candidate features instead of all $p$ features.
+
+### Three Major Ensemble Strategies
+
+| Strategy | How Models Are Trained | Prominent Examples |
+| :--- | :--- | :--- |
+| **Bagging** | Independently in parallel on bootstrap samples; predictions aggregated | Bagged Trees, **Random Forest** |
+| **Boosting** | Sequentially; each new learner corrects errors or residuals of the current ensemble | AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost |
+| **Stacking** | Diverse base models feed their predictions into a second-level **meta-learner** | Stacked Generalization |
+
+<Callout kind="info">
+  **Diversity Makes Aggregation Useful**: Combining models is not automatically beneficial. The base learners must be reasonably accurate and, crucially, **must not all make the exact same errors**.
+</Callout>
+
+</Section>
+
+<Section label="Why we need it">
+
+A single deep Decision Tree is an **unstable, high-variance learner**: small changes in the training set can cause different root splits and produce very different predictions.
+
+- **Stabilizes Unstable Trees**: Averaging many bootstrap-trained trees smooths out sample-specific noise without needing heavy manual pruning.
+- **Decorrelates Dominant Features**: If one predictor is overwhelmingly strong, standard bagged trees will repeatedly split on it near the root and make correlated mistakes. Random Forest's random feature subsampling forces trees to explore alternative patterns.
+- **Strong Tabular Baseline**: Works out-of-the-box with minimal tuning across **agriculture** (crop-yield and disease prediction), **healthcare research** (patient risk stratification), **finance** (credit risk and fraud scoring), and **industrial IoT** (predictive maintenance).
+
+### Decision Tree vs. Bagging vs. Random Forest vs. Extra Trees
+
+| Property | Decision Tree | Bagging | Random Forest | Extra Trees |
+| :--- | :--- | :--- | :--- | :--- |
+| **Learners** | One tree | Multiple base learners | Multiple trees | Multiple trees |
+| **Bootstrap samples** | Not inherent | Core mechanism | Usually enabled | Often disabled by default |
+| **Feature subset at split** | Not inherent | Not required ($m = p$) | Core mechanism ($m < p$) | Core mechanism ($m < p$) |
+| **Split threshold** | Optimal | Optimal | Optimal among $m$ features | Drawn randomly, best picked |
+| **Main benefit** | Simple rules | Variance reduction | Variance reduction + decorrelation | Further variance reduction |
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+### 1. Interactive Explorer: Bagging vs. Random Forest
+
+Explore how averaging $M$ bootstrap trees smooths the decision boundary, toggle **Feature Randomness** to compare **Bagging ($m=2$)** with **Random Forest ($m=1$)**, and highlight **Out-of-Bag (OOB)** points for Tree 1.
+
+<BaggingRandomForestsFigure />
+
+---
+
+### 2. Bootstrap Mathematics: The $63.2\%$ Inclusion Rule
+
+![Bagging workflow diagram](/images/bagging-and-random-forests/01_bagging_workflow.svg)
+
+Sampling **with replacement** means that after an observation is drawn from $D$ (size $N$), it is returned to the pool and can be selected again. For example, from $D = \{A, B, C, D, E\}$, one valid size-$5$ bootstrap sample is $D^* = \{A, A, C, D, E\}$—$A$ appears twice and $B$ is absent.
+
+What fraction of the original observations appear at least once in a size-$N$ bootstrap sample?
+- On any single draw, the probability of **not** picking a specific observation is $1 - \frac{1}{N}$.
+- Across $N$ independent draws, the probability it is **never** selected is:
+
+$$
+\begin{aligned}
+P(\text{not selected}) &= \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} e^{-1} \approx 0.3679
+\end{aligned}
+$$
+
+Therefore, the probability an observation appears at least once approaches:
+
+$$
+1 - e^{-1} \approx 0.6321
+$$
+
+On average, a standard size-$N$ bootstrap sample contains **$N$ draws** with approximately **$63.2\%$ distinct original observations** and leaves approximately **$36.8\%$ out-of-bag (OOB)**.
+
+---
+
+### 3. Why Bagging Reduces Variance (and Why Correlation Matters)
+
+<Analogy title="The Wisdom of Independent Witnesses">
+  If you ask one noisy witness for an estimate, your error can be large. If you average 20 independent witnesses, random errors cancel out. But if all 20 witnesses copied from the same person (high correlation), averaging them barely helps!
+</Analogy>
+
+#### Independent Models
+If $M$ model predictions $X_1, \dots, X_M$ are **independent** with common variance $\sigma^2$, the variance of their average $\bar{X} = \frac{1}{M}\sum_{m=1}^M X_m$ shrinks by a factor of $M$:
+
+$$
+\begin{aligned}
+\operatorname{Var}(\bar{X}) &= \frac{1}{M^2}\sum_{m=1}^{M}\operatorname{Var}(X_m) \\
+&= \frac{\sigma^2}{M}
+\end{aligned}
+$$
+
+#### Correlated Models
+In practice, trees trained on overlapping bootstrap samples are positively correlated. If every pair has correlation $\rho$:
+
+$$
+\operatorname{Var}(\bar{X}) = \sigma^2\left(\rho + \frac{1 - \rho}{M}\right)
+$$
+
+- **Worked Comparison ($\sigma^2 = 100, M = 10$)**:
+  - If $\rho = 0$ (independent): $\operatorname{Var}(\bar{X}) = \frac{100}{10} = 10$.
+  - If $\rho = 0.8$ (strongly correlated): $\operatorname{Var}(\bar{X}) = 100\left(0.8 + \frac{0.2}{10}\right) = 82$.
+
+![Ensemble variance floor across correlation levels](/images/bagging-and-random-forests/03_variance_floor_curve.svg)
+
+As $M \to \infty$, the second term $\frac{1-\rho}{M} \to 0$, leaving a **variance floor of $\rho\sigma^2$**. Adding more trees cannot break past $\rho\sigma^2$ unless you reduce $\rho$.
+
+---
+
+### 4. Random Forest: Two Sources of Randomness
+
+![Random Forest two sources of randomness](/images/bagging-and-random-forests/02_random_forest_randomness.svg)
+
+To lower pairwise tree correlation $\rho$, Random Forest introduces **two** sources of randomness:
+1. **Bootstrap Randomness**: Each tree is trained on a bootstrap sample of $N$ observations.
+2. **Feature Randomness**: At each split, the tree samples $m$ candidate features out of $p$ total features and selects the **best split among those $m$ candidates** using Gini impurity, Entropy / Information Gain, or regression MSE.
+
+#### Candidate Feature Heuristics
+- **Classification**: $m \approx \sqrt{p}$ (e.g., for $p = 16$ features, $m = \sqrt{16} = 4$ candidates are sampled at each split).
+- **Regression**: $m \approx p / 3$.
+
+<Callout kind="warning">
+  **Common Misconception**: Random Forest does **not** pick a random feature as the final split without testing. It randomly samples $m$ candidate features and then chooses the **optimal split** among those $m$ candidates.
+</Callout>
+
+#### Quick Split Criteria Review
+- **Gini Impurity**: $\operatorname{Gini}(D) = 1 - \sum_{k=1}^C p_k^2$. For $8$ Pass and $2$ Fail: $1 - (0.8^2 + 0.2^2) = 0.32$; for $5/5$: $0.50$.
+- **Entropy & Information Gain**: $H(D) = -\sum_{k=1}^C p_k \log_2 p_k$, and $\operatorname{IG}(D, A) = H(D) - \sum_{j=1}^K \frac{|D_j|}{|D|}H(D_j)$. For a parent with $6$ Pass / $4$ Fail ($H \approx 0.971$) split into $(4,1)$ ($H \approx 0.722$) and $(2,3)$ ($H \approx 0.971$), $\operatorname{IG} = 0.971 - (0.5\cdot 0.722 + 0.5\cdot 0.971) \approx 0.1245$ bits. (Note: weighted Gini decrease $\Delta\operatorname{Gini}$ is analogous in purpose, not the same formula as Information Gain.)
+
+#### Worked Mini Case Study: University Pass Prediction
+Suppose we have $N = 1{,}000$ students and $p = 6$ features (`Study Hours`, `Attendance`, `Previous GPA`, `Sleep Hours`, `Assignment Score`, `Class Participation`) with $M = 200$ trees:
+1. **Bootstrap**: Each tree draws $1{,}000$ rows with replacement ($\approx 632$ unique rows in-bag, $\approx 368$ rows OOB).
+2. **Feature Subsampling**: At each node, $m \approx \sqrt{6} \approx 2.45$ (say $2$ or $3$) candidate features are evaluated.
+3. **Predict**: For a new student, if $143$ of $200$ trees vote **Pass** and $57$ vote **Fail**, the forest predicts **Pass** by majority vote.
+4. **Evaluate**: Track OOB accuracy during tuning, then evaluate once on an untouched final test set.
+
+---
+
+### 5. Out-of-Bag (OOB) Evaluation & Feature Importance
+
+#### Out-of-Bag (OOB) Evaluation
+For each training observation $i$, we can form an **OOB prediction** $\hat{y}_{i,\text{OOB}}$ by aggregating **only** the trees whose bootstrap samples excluded observation $i$:
+
+$$
+\begin{aligned}
+\text{OOB error} &= \frac{\text{incorrect OOB preds}}{\text{obs. with OOB preds}} \\
+\operatorname{MSE}_{\text{OOB}} &= \frac{1}{N}\sum_{i=1}^{N}(y_i - \hat{y}_{i,\text{OOB}})^2
+\end{aligned}
+$$
+
+<Callout kind="tip">
+  **OOB Is an Internal Estimate**: OOB validation is a convenient internal estimate during development, **not** a substitute for an untouched final test set. Repeatedly tuning hyperparameters on OOB results can make the OOB estimate optimistic.
+</Callout>
+
+#### Feature Importance: MDI vs. Permutation Importance
+- **Mean Decrease in Impurity (MDI)**: Sums the weighted impurity reductions across all splits on a feature, normalized to sum to $1$. *Caveat*: MDI can favor high-cardinality / continuous features with many split points and split credit across correlated predictors.
+- **Permutation Importance**: Randomly shuffles one feature column on an evaluation set and measures the drop in score. For example, if accuracy is $90\%$ and drops to $65\%$ after shuffling `Study Hours` ($25$ percentage-point drop) vs. $88\%$ after shuffling `Sleep Hours` ($2$-point drop), the model relies much more on `Study Hours`. *Caveat*: correlated features can mask one another, and **feature importance does not prove causation**.
+
+---
+
+### 6. Key Hyperparameters, Limitations & Misconceptions
+
+| Hyperparameter | Role | Typical Effect |
+| :--- | :--- | :--- |
+| `n_estimators` ($M$) | Number of trees in the forest | Stabilizes predictions; gains diminish while memory/time grow |
+| `max_depth` | Maximum depth per tree | Controls individual tree complexity and variance |
+| `max_features` ($m$) | Candidate features per split | Smaller $m$ increases diversity; larger $m$ makes trees more similar |
+| `min_samples_split` | Min samples to split a node | Larger values make trees more conservative |
+| `min_samples_leaf` | Min samples in a terminal leaf | Larger values smooth predictions and prevent tiny leaves |
+| `bootstrap` / `max_samples` | Whether & how many rows to sample | Controls row randomness and OOB availability |
+
+#### Practical Limitations
+1. **Interpretability**: A forest of $200$ trees is far harder to inspect than a single tree.
+2. **Memory & Latency**: Storing and querying many deep trees requires more RAM and prediction time.
+3. **Extrapolation**: Random Forest regression averages training target values in leaves, so it **cannot extrapolate** trends beyond the training target range.
+4. **Imbalanced Classes**: Majority voting can favor the dominant class; use class weights, threshold tuning, and metrics like F1 or PR-AUC.
+5. **Data Leakage**: Preprocessing and feature selection must still be fit strictly inside training folds.
+
+</Section>
+
+<Section label="What to try">
+
+Use the interactive explorer above to run these 5 experiments:
+
+1. **Single Deep Tree vs. Forest**: Click the **Single Deep Tree** preset ($M = 1$, `max_depth = 5`), then drag one noisy point near the boundary. Notice how sharply the rectangular regions jump. Now switch to **RF Decorrelated** ($M = 15$) and drag the same point—watch how stable the ensemble boundary remains.
+2. **Bagging vs. Random Forest**: Compare **Bagging ($m=p$)** against **RF Decorrelated** ($m=1$). With `Tree Splits` toggled ON, notice how Bagging's trees share many identical split lines, whereas Random Forest's trees explore more varied horizontal and vertical splits.
+3. **Approximating a Diagonal Boundary**: Select the **Diagonal Boundary** preset ($M = 20$) and toggle **Tree Splits** ON/OFF. Even though every individual tree only makes axis-aligned cuts, averaging $20$ randomized trees produces a smooth staircase approximation of the diagonal!
+4. **Inspect the $36.8\%$ OOB Rule**: Toggle **Tree 1 OOB** ON. Points outlined in amber were excluded from Tree 1's bootstrap sample and are used to compute **OOB Acc** in the dark telemetry bar. Notice how **Tree 1 OOB** hovers around $30\%$–$40\%$ (the finite-sample realization of $e^{-1} \approx 36.8\%$).
+5. **Diminishing Returns of $M$**: Slowly drag **Trees ($M$)** from $1 \to 10 \to 25$. Observe that the biggest jump in boundary smoothness and OOB stability happens early, while gains taper off at higher $M$.
+
+</Section>
+
+<Section label="Notes & Formula">
+
+<Formula label="Bootstrap Inclusion Probability">
+
+$$
+\begin{aligned}
+P(\text{not selected}) &= \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} e^{-1} \approx 0.3679 \\
+P(\text{in-bag}) &= 1 - \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} 1 - e^{-1} \approx 0.6321
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Ensemble Variance (Independent vs. Correlated)">
+
+$$
+\begin{aligned}
+\operatorname{Var}(\bar{X}) &= \frac{\sigma^2}{M} \quad (\text{indep.}) \\
+\operatorname{Var}(\bar{X}) &= \sigma^2\left(\rho + \frac{1 - \rho}{M}\right) \quad (\text{corr.})
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Split Impurity Criteria (Gini, Entropy, Information Gain)">
+
+$$
+\begin{aligned}
+\operatorname{Gini}(D) &= 1 - \sum_{k=1}^{C} p_k^2 \\
+H(D) &= -\sum_{k=1}^{C} p_k \log_2 p_k \\
+\operatorname{IG}(D, A) &= H(D) - \sum_{j=1}^{K} \frac{|D_j|}{|D|} H(D_j)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Out-of-Bag (OOB) Evaluation">
+
+$$
+\begin{aligned}
+\text{OOB error} &= \frac{\text{incorrect OOB preds}}{\text{obs. with OOB preds}} \\
+\operatorname{MSE}_{\text{OOB}} &= \frac{1}{N}\sum_{i=1}^{N}\left(y_i - \hat{y}_{i,\text{OOB}}\right)^2
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable rows={[
+  { symbol: 'N', meaning: 'Number of observations in the original training dataset' },
+  { symbol: 'M', meaning: 'Number of base learners (trees) in the ensemble (n_estimators)' },
+  { symbol: 'T_m(x)', meaning: 'Prediction of the m-th tree for input x' },
+  { symbol: '\\sigma^2', meaning: 'Variance of an individual base learner prediction' },
+  { symbol: '\\rho', meaning: 'Pairwise correlation between two trees in the ensemble' },
+  { symbol: 'p, m', meaning: 'Total input features (p) and candidate features sampled per split (m)' },
+  { symbol: 'p_k', meaning: 'Proportion of observations in node D belonging to class k' },
+  { symbol: '\\hat{y}_{i,\\text{OOB}}', meaning: 'Aggregated prediction for observation i using only trees that excluded i' },
+]} />
+
+</Section>
+
+<Section label="Quiz">
+
+<Quiz questions={[
+  {
+    id: 'rf-q1',
+    kind: 'mcq',
+    text: 'A dataset has $N = 500$ observations. Approximately how many distinct observations are expected in one standard bootstrap sample of size $500$?',
+    options: ['250', '316', '368', '500'],
+    correctIndex: 1,
+    explanation: 'A standard size-N bootstrap sample includes approximately 1 - 1/e ≈ 63.2% distinct observations on average: 500 × 0.632 = 316 distinct observations (with 500 total draws).',
+    figureHint: 'Toggle "Tree 1 OOB" in the figure to see ~36.8% left out and ~63.2% included.'
+  },
+  {
+    id: 'rf-q2',
+    kind: 'mcq',
+    text: 'A single model has variance $\\sigma^2 = 64$. What is the variance of the average of $M = 8$ independent models with the same variance?',
+    options: ['64', '32', '8', '4'],
+    correctIndex: 2,
+    explanation: 'For independent models with common variance σ², the variance of their average is σ² / M = 64 / 8 = 8.'
+  },
+  {
+    id: 'rf-q3',
+    kind: 'mcq',
+    text: 'Using the correlated-model formula $\\operatorname{Var}(\\bar{X}) = \\sigma^2(\\rho + \\frac{1-\\rho}{M})$, what is the ensemble variance when $\\sigma^2 = 64$, $M = 8$, and $\\rho = 0.5$?',
+    options: ['8', '32', '36', '48'],
+    correctIndex: 2,
+    explanation: 'Var(X̄) = 64 × [0.5 + (1 - 0.5)/8] = 64 × (0.5 + 0.0625) = 64 × 0.5625 = 36.'
+  },
+  {
+    id: 'rf-q4',
+    kind: 'mcq',
+    text: 'Calculate the Gini impurity for a node containing $7$ positive and $3$ negative observations.',
+    options: ['0.21', '0.42', '0.50', '0.58'],
+    correctIndex: 1,
+    explanation: 'With p₁ = 0.7 and p₀ = 0.3, Gini(D) = 1 - (0.7² + 0.3²) = 1 - (0.49 + 0.09) = 1 - 0.58 = 0.42.'
+  },
+  {
+    id: 'rf-q5',
+    kind: 'mcq',
+    text: 'A parent node has entropy $0.90$ bits, and a candidate split yields a weighted child entropy of $0.55$ bits. What is the Information Gain?',
+    options: ['0.35 bits', '0.45 bits', '0.55 bits', '1.45 bits'],
+    correctIndex: 0,
+    explanation: 'Information Gain is the reduction in entropy: IG(D, A) = H(D) - H(D | A) = 0.90 - 0.55 = 0.35 bits.'
+  },
+  {
+    id: 'rf-q6',
+    kind: 'mcq',
+    text: 'If a classification dataset has $p = 36$ features, what is the traditional square-root heuristic for the number of candidate features $m$ at each split?',
+    options: ['4', '6', '12', '18'],
+    correctIndex: 1,
+    explanation: 'For classification, the traditional heuristic is m ≈ √p = √36 = 6 candidate features sampled at each split (whereas regression often uses p/3).'
+  },
+  {
+    id: 'rf-q7',
+    kind: 'mcq',
+    text: 'Why does Random Forest add random feature selection at each split even though Bagging already uses bootstrap samples?',
+    options: [
+      'To force every tree to have zero training error',
+      'To reduce similarity and correlation among trees so averaging is more effective',
+      'To eliminate the need for a held-out test set',
+      'To make regression trees extrapolate linearly beyond the training range'
+    ],
+    correctIndex: 1,
+    explanation: 'Without feature randomness, one dominant predictor can cause most bagged trees to make the same top splits, keeping pairwise correlation ρ high. Random feature subsets decorrelate the trees and lower the variance floor ρσ².',
+    figureHint: 'Compare "Bagging (m=2)" vs. "RF Decorrelated" with Tree Splits toggled ON.'
+  },
+  {
+    id: 'rf-q8',
+    kind: 'mcq',
+    text: 'What is a key limitation of permutation feature importance when two predictors are strongly correlated?',
+    options: [
+      'Both features automatically receive negative importance',
+      'Permutation importance always equals MDI',
+      'Shuffling one feature may cause little score drop because the other correlated feature still supplies similar information',
+      'Correlated features cause OOB error to drop to zero'
+    ],
+    correctIndex: 2,
+    explanation: 'Correlated features can mask one another: when one is shuffled, the model can still rely on the unshuffled correlated partner, making the apparent importance drop smaller.'
+  },
+  {
+    id: 'rf-q9',
+    kind: 'mcq',
+    text: 'In the variance formula $\\operatorname{Var}(\\bar{X}) = \\sigma^2(\\rho + \\frac{1-\\rho}{M})$, what happens as the number of trees $M \\to \\infty$?',
+    options: [
+      'Variance always drops to 0 regardless of ρ',
+      'Variance approaches the floor ρσ²',
+      'Variance grows linearly with M',
+      'Bias increases to infinity'
+    ],
+    correctIndex: 1,
+    explanation: 'As M → ∞, (1 - ρ)/M → 0, so Var(X̄) → ρσ². Correlation ρ sets a hard floor on how much averaging alone can reduce variance.'
+  },
+  {
+    id: 'rf-q10',
+    kind: 'mcq',
+    text: 'Which statement accurately describes how Random Forest chooses a split at an internal node?',
+    options: [
+      'It picks one random feature and splits at its median without checking impurity',
+      'It samples m candidate features and chooses the best split among those m candidates',
+      'It evaluates all p features and randomly discards half the trees afterward',
+      'It trains trees sequentially on the residuals of previous trees'
+    ],
+    correctIndex: 1,
+    explanation: 'Random Forest samples m < p candidate features at each split, then evaluates candidate thresholds across those m features and selects the optimal split.'
+  },
+  {
+    id: 'rf-q11',
+    kind: 'mcq',
+    text: 'How is an Out-of-Bag (OOB) prediction computed for training observation $i$?',
+    options: [
+      'By averaging all M trees in the forest',
+      'By aggregating only the trees whose bootstrap samples excluded observation i',
+      'By training an extra tree on the 36.8% OOB observations',
+      'By shuffling observation i across all features'
+    ],
+    correctIndex: 1,
+    explanation: 'Each tree excludes roughly 36.8% of training rows from its bootstrap sample. Observation i is evaluated only by the subset of trees that did not train on i.'
+  },
+  {
+    id: 'rf-q12',
+    kind: 'mcq',
+    text: 'Which ensemble strategy trains base learners sequentially so each new learner addresses errors or residuals left by the current ensemble?',
+    options: ['Bagging', 'Random Forest', 'Boosting', 'Bootstrap sampling'],
+    correctIndex: 2,
+    explanation: 'Boosting builds learners sequentially (e.g., AdaBoost, Gradient Boosting, XGBoost), whereas Bagging and Random Forest train trees independently in parallel.'
+  },
+  {
+    id: 'rf-q13',
+    kind: 'mcq',
+    text: 'How do Extremely Randomized Trees (Extra Trees) differ from standard Random Forests?',
+    options: [
+      'Extra Trees use sequential boosting instead of parallel trees',
+      'Extra Trees draw split thresholds randomly among candidate features rather than searching for the optimal threshold, and often disable bootstrap by default',
+      'Extra Trees cannot be used for classification',
+      'Extra Trees always use max_features = p'
+    ],
+    correctIndex: 1,
+    explanation: 'Extra Trees add extra randomness by drawing candidate split thresholds randomly and picking the best among those random thresholds, often with bootstrap sampling disabled by default.'
+  },
+  {
+    id: 'rf-q14',
+    kind: 'mcq',
+    text: 'Which bias is a well-known limitation of Mean Decrease in Impurity (MDI) feature importance?',
+    options: [
+      'It requires a separate held-out validation set',
+      'It can favor features with high cardinality or many possible split points',
+      'It proves causal relationships between features and the target',
+      'It only works for regression trees'
+    ],
+    correctIndex: 1,
+    explanation: 'MDI accumulates impurity reductions on training splits, which tends to inflate the apparent importance of continuous or high-cardinality features that offer many candidate split points.'
+  },
+  {
+    id: 'rf-q15',
+    kind: 'mcq',
+    text: 'Suppose a Random Forest regression model is trained on houses priced between $100k and $500k (sizes 800–2,500 sq. ft.). What happens if you ask it to predict the price of a 6,000 sq. ft. mansion?',
+    options: [
+      'It linearly extrapolates upward past $1M',
+      'It predicts an average of training targets inside a terminal leaf, so it cannot extrapolate beyond the training target range',
+      'It throws a mathematical domain error',
+      'It automatically switches to Ridge Regression'
+    ],
+    correctIndex: 1,
+    explanation: 'Because tree leaves predict averages of training targets that fell into them, Random Forest regression is bounded by the training target range and is poor at extrapolation.'
+  },
+  {
+    id: 'rf-q16',
+    kind: 'mcq',
+    text: 'Which statement about OOB evaluation and `n_estimators` is TRUE?',
+    options: [
+      'Adding more trees always prevents overfitting even under data leakage or distribution shift',
+      'OOB error is an internal estimate and should not replace an untouched final test set',
+      'A larger forest decreases memory usage and prediction latency',
+      'Increasing max_features toward p always reduces correlation between trees'
+    ],
+    correctIndex: 1,
+    explanation: 'OOB is a great internal validation estimate, but repeatedly tuning on OOB results can make it optimistic—an untouched test set is still needed for final evaluation.'
+  }
+]} />
+
+</Section>
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  oneLiner="Bagging reduces the variance of unstable trees by averaging across bootstrap samples (~63.2% unique rows each), while Random Forest also samples random candidate features at each split to decorrelate the trees."
+  takeaways={[
+    'A size-N bootstrap sample includes ~63.2% distinct rows and leaves ~36.8% Out-of-Bag (OOB).',
+    'Correlated ensemble variance is σ²(ρ + (1 − ρ)/M): correlation ρ sets a variance floor.',
+    'Random Forest samples m ≈ √p (classification) or p/3 (regression) candidate features per split and picks the best split among them.',
+    'OOB is an internal estimate (not a replacement for an untouched test set), and feature importance does not imply causation.'
+  ]}
+  commonTrap="Thinking Random Forest picks a completely random split feature without evaluation, or assuming more trees will fix data leakage and extrapolation limits."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="bagging-and-random-forests"
+  topicTitle="Bagging and Random Forests"
+  referenceChecklist={[
+    'Explain bootstrap sampling with replacement and why ~36.8% of rows are left Out-of-Bag (OOB).',
+    'Explain why averaging reduces variance and how correlation ρ creates a variance floor ρσ².',
+    'Describe Random Forest’s two sources of randomness (bootstrap rows + random candidate features at each split).',
+    'Contrast OOB evaluation, MDI, and permutation importance, noting at least one limitation of Random Forests.'
+  ]}
+/>
+
+</Section>
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/ensemble-methods/bagging-and-random-forests"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Solutions',
+      type: 'github',
+      description: 'Direct link to compiled PDF study notes and resources in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/ensemble-methods/bagging-and-random-forests',
+    },
+    {
+      title: 'Bagging and Random Forest Lecture Notes (PDF)',
+      type: 'pdf',
+      description: 'Compiled LaTeX reference notes covering bootstrap math, variance derivation, split criteria, OOB, feature importance, and self-test.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/ensemble-methods/bagging-and-random-forests/random_forest.pdf',
+    },
+    {
+      title: 'StatQuest: Random Forests Part 1 - Building, Using and Evaluating',
+      type: 'video',
+      description: 'Clear visual walkthrough of bootstrapping, OOB evaluation, and random feature selection.',
+      url: 'https://www.youtube.com/watch?v=J4Wdy0Wc_xQ',
+    },
+    {
+      title: 'scikit-learn RandomForestClassifier Documentation',
+      type: 'cheatsheet',
+      description: 'Official API reference for n_estimators, max_features, max_depth, oob_score, and feature_importances_.',
+      url: 'https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html',
+    },
+  ]}
+/>
+
+</Section>

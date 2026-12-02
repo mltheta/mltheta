@@ -1,4 +1,208 @@
 {
+  "bagging-and-random-forests": {
+    "title": "Bagging and Random Forests",
+    "description": "Master ensemble learning, bootstrap sampling (63.2% rule), variance reduction, Random Forest feature randomness, OOB evaluation, and feature importance.",
+    "headings": [
+      {
+        "text": "Three Major Ensemble Strategies",
+        "id": "three-major-ensemble-strategies"
+      },
+      {
+        "text": "Decision Tree vs. Bagging vs. Random Forest vs. Extra Trees",
+        "id": "decision-tree-vs-bagging-vs-random-forest-vs-extra-trees"
+      },
+      {
+        "text": "1. Interactive Explorer: Bagging vs. Random Forest",
+        "id": "1-interactive-explorer-bagging-vs-random-forest"
+      },
+      {
+        "text": "2. Bootstrap Mathematics: The 63.2\\% Inclusion Rule",
+        "id": "2-bootstrap-mathematics-the-63-2-inclusion-rule"
+      },
+      {
+        "text": "3. Why Bagging Reduces Variance (and Why Correlation Matters)",
+        "id": "3-why-bagging-reduces-variance-and-why-correlation-matters"
+      },
+      {
+        "text": "Independent Models",
+        "id": "independent-models"
+      },
+      {
+        "text": "Correlated Models",
+        "id": "correlated-models"
+      },
+      {
+        "text": "4. Random Forest: Two Sources of Randomness",
+        "id": "4-random-forest-two-sources-of-randomness"
+      },
+      {
+        "text": "Candidate Feature Heuristics",
+        "id": "candidate-feature-heuristics"
+      },
+      {
+        "text": "Quick Split Criteria Review",
+        "id": "quick-split-criteria-review"
+      },
+      {
+        "text": "Worked Mini Case Study: University Pass Prediction",
+        "id": "worked-mini-case-study-university-pass-prediction"
+      },
+      {
+        "text": "5. Out-of-Bag (OOB) Evaluation & Feature Importance",
+        "id": "5-out-of-bag-oob-evaluation-feature-importance"
+      },
+      {
+        "text": "Out-of-Bag (OOB) Evaluation",
+        "id": "out-of-bag-oob-evaluation"
+      },
+      {
+        "text": "Feature Importance: MDI vs. Permutation Importance",
+        "id": "feature-importance-mdi-vs-permutation-importance"
+      },
+      {
+        "text": "6. Key Hyperparameters, Limitations & Misconceptions",
+        "id": "6-key-hyperparameters-limitations-misconceptions"
+      },
+      {
+        "text": "Practical Limitations",
+        "id": "practical-limitations"
+      }
+    ],
+    "keywords": [
+      "ensemble learning",
+      "bootstrap aggregating",
+      "out-of-bag",
+      "oob error",
+      "mdi",
+      "permutation importance",
+      "extra trees",
+      "decorrelation",
+      "max_features",
+      "Ensemble learning",
+      "base learners",
+      "Classification (Majority Voting)",
+      "Regression (Averaging)",
+      "Bagging",
+      "Bootstrap Aggregating",
+      "bootstrap samples",
+      "Random Forest",
+      "every split",
+      "Boosting",
+      "Stacking",
+      "meta-learner",
+      "Diversity Makes Aggregation Useful",
+      "must not all make the exact same errors",
+      "unstable, high-variance learner",
+      "Stabilizes Unstable Trees",
+      "Decorrelates Dominant Features",
+      "Strong Tabular Baseline",
+      "agriculture",
+      "healthcare research",
+      "finance",
+      "industrial IoT",
+      "Learners",
+      "Bootstrap samples",
+      "Feature subset at split",
+      "Split threshold",
+      "Main benefit",
+      "Feature Randomness",
+      "Bagging (m=2)",
+      "Random Forest (m=1)",
+      "Out-of-Bag (OOB)"
+    ]
+  },
+  "decision-trees": {
+    "title": "Decision Trees",
+    "description": "Master Decision Trees: recursive splitting, Gini impurity, Entropy & Information Gain, CART, pre/post-pruning, and bias-variance tradeoff.",
+    "headings": [
+      {
+        "text": "Tree Vocabulary at a Glance",
+        "id": "tree-vocabulary-at-a-glance"
+      },
+      {
+        "text": "1. Interactive Explorer: Axis-Aligned Splitting",
+        "id": "1-interactive-explorer-axis-aligned-splitting"
+      },
+      {
+        "text": "2. How a Decision Tree Learns (Greedy Recursive Splitting)",
+        "id": "2-how-a-decision-tree-learns-greedy-recursive-splitting"
+      },
+      {
+        "text": "Classification vs. Regression Leaves",
+        "id": "classification-vs-regression-leaves"
+      },
+      {
+        "text": "3. Measuring Impurity: Entropy & Information Gain",
+        "id": "3-measuring-impurity-entropy-information-gain"
+      },
+      {
+        "text": "Worked Calculation",
+        "id": "worked-calculation"
+      },
+      {
+        "text": "4. Gini Impurity & Complete Split Example",
+        "id": "4-gini-impurity-complete-split-example"
+      },
+      {
+        "text": "Finding the Best Split by Hand",
+        "id": "finding-the-best-split-by-hand"
+      },
+      {
+        "text": "5. Stopping Conditions, Overfitting & Pruning",
+        "id": "5-stopping-conditions-overfitting-pruning"
+      },
+      {
+        "text": "Pre-Pruning vs. Post-Pruning",
+        "id": "pre-pruning-vs-post-pruning"
+      },
+      {
+        "text": "6. Feature Importance, Limitations & Practical Workflow",
+        "id": "6-feature-importance-limitations-practical-workflow"
+      }
+    ],
+    "keywords": [
+      "cart",
+      "gini impurity",
+      "information gain",
+      "entropy",
+      "recursive partitioning",
+      "cost complexity pruning",
+      "pre-pruning",
+      "post-pruning",
+      "feature importance",
+      "Decision Tree",
+      "if–then questions",
+      "leaf node",
+      "not",
+      "axis-aligned rectangular regions",
+      "Classification",
+      "Regression",
+      "Root Node",
+      "Internal / Decision Node",
+      "Branch",
+      "Leaf / Terminal Node",
+      "Depth",
+      "Threshold",
+      "Human-Readable Rules",
+      "No Feature Scaling Required",
+      "Nonlinear & Interaction Modeling",
+      "Foundation of Tree Ensembles",
+      "Random Forest",
+      "Gradient Boosting",
+      "XGBoost",
+      "CART Decision Tree",
+      "Gini Impurity",
+      "Entropy",
+      "root node",
+      "impurity reduction",
+      "error reduction",
+      "recursively",
+      "Greedy Splitting",
+      "majority class",
+      "mean target value",
+      "Pure node"
+    ]
+  },
   "knn": {
     "title": "k-Nearest Neighbors (KNN)",
     "description": "Master non-parametric classification from scratch: lazy learning, distance metrics (L2, L1, Minkowski, Hamming), distance-weighted voting, feature scaling, bias-variance trade-off, KD-trees, and the curse of dimensionality.",
@@ -177,6 +381,126 @@
       "exact same algebraic structure",
       "Vectorized Form",
       "linearly separable"
+    ]
+  },
+  "naive-bayes": {
+    "title": "Naive Bayes",
+    "description": "Master Naive Bayes classification: Bayes theorem, conditional independence, Gaussian/Multinomial/Bernoulli variants, Laplace smoothing, and log probabilities.",
+    "headings": [
+      {
+        "text": "A Motivating Example: Spam Filtering",
+        "id": "a-motivating-example-spam-filtering"
+      },
+      {
+        "text": "Why Naive Bayes Succeeds Where Joint Estimation Fails",
+        "id": "why-naive-bayes-succeeds-where-joint-estimation-fails"
+      },
+      {
+        "text": "1. Interactive Explorer: Prior × Likelihood",
+        "id": "1-interactive-explorer-prior-likelihood"
+      },
+      {
+        "text": "2. Probability Foundations & Bayes' Theorem",
+        "id": "2-probability-foundations-bayes-theorem"
+      },
+      {
+        "text": "The Four Building Blocks",
+        "id": "the-four-building-blocks"
+      },
+      {
+        "text": "3. The \"Naive\" Conditional-Independence Assumption",
+        "id": "3-the-naive-conditional-independence-assumption"
+      },
+      {
+        "text": "4. The Naive Bayes Classification Rule",
+        "id": "4-the-naive-bayes-classification-rule"
+      },
+      {
+        "text": "Worked Example: Classifying \"free money\"",
+        "id": "worked-example-classifying-free-money"
+      },
+      {
+        "text": "5. The Three Common Variants",
+        "id": "5-the-three-common-variants"
+      },
+      {
+        "text": "A. Gaussian Naive Bayes (Continuous Features)",
+        "id": "a-gaussian-naive-bayes-continuous-features"
+      },
+      {
+        "text": "B. Multinomial Naive Bayes (Count Features)",
+        "id": "b-multinomial-naive-bayes-count-features"
+      },
+      {
+        "text": "C. Bernoulli Naive Bayes (Binary Features)",
+        "id": "c-bernoulli-naive-bayes-binary-features"
+      },
+      {
+        "text": "Choosing the Right Variant",
+        "id": "choosing-the-right-variant"
+      },
+      {
+        "text": "6. Training via Maximum Likelihood Estimation (MLE)",
+        "id": "6-training-via-maximum-likelihood-estimation-mle"
+      },
+      {
+        "text": "7. The Zero-Frequency Problem & Laplace Smoothing",
+        "id": "7-the-zero-frequency-problem-laplace-smoothing"
+      },
+      {
+        "text": "8. Log Probabilities & Numerical Stability",
+        "id": "8-log-probabilities-numerical-stability"
+      },
+      {
+        "text": "End-to-End Worked Example (\"free money free\")",
+        "id": "end-to-end-worked-example-free-money-free"
+      },
+      {
+        "text": "9. Strengths, Limitations & Practical Cautions",
+        "id": "9-strengths-limitations-practical-cautions"
+      }
+    ],
+    "keywords": [
+      "bayes theorem",
+      "laplace smoothing",
+      "additive smoothing",
+      "log probabilities",
+      "conditional independence",
+      "generative classifier",
+      "bag of words",
+      "zero frequency",
+      "Naive Bayes",
+      "Bayes' theorem",
+      "Prior",
+      "Likelihood",
+      "Evidence",
+      "posterior",
+      "high-dimensional inputs",
+      "small training datasets",
+      "Spam & Phishing Detection",
+      "Sentiment Analysis",
+      "Document Categorization",
+      "Medical & Risk Screening",
+      "class priors",
+      "feature likelihoods",
+      "conditional probability",
+      "not",
+      "Prior P(A)",
+      "Likelihood P(B A)",
+      "Evidence P(B)",
+      "Posterior P(A B)",
+      "Posterior",
+      "\"naive\"",
+      "ranking",
+      "identical for every candidate class",
+      "Spam",
+      "Gaussian NB",
+      "Density vs. Probability",
+      "probability density",
+      "Multinomial NB",
+      "Bag-of-Words",
+      "Bernoulli NB",
+      "binary"
     ]
   },
   "lasso-regression": {

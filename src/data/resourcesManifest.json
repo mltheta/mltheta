@@ -1,4 +1,16 @@
 {
+  "decision-trees": {
+    "part": "classical-ml",
+    "chapter": "supervised-classification",
+    "sub": "decision-trees",
+    "files": [
+      {
+        "name": "Decision_Tree.pdf",
+        "size": "463.4 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
   "knn": {
     "part": "classical-ml",
     "chapter": "supervised-classification",
@@ -30,6 +42,18 @@
         "name": "logistic_regression.tex",
         "size": "34.8 KB",
         "extension": "tex"
+      }
+    ]
+  },
+  "naive-bayes": {
+    "part": "classical-ml",
+    "chapter": "supervised-classification",
+    "sub": "naive-bayes",
+    "files": [
+      {
+        "name": "Naive_Biayes.pdf",
+        "size": "393.1 KB",
+        "extension": "pdf"
       }
     ]
   },

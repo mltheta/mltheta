@@ -92,12 +92,18 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/classical-ml/supervised-classification/logistic-regression.mdx'),
   'classical-ml/supervised-classification/knn': () =>
     import('@/content/classical-ml/supervised-classification/knn.mdx'),
+  'classical-ml/supervised-classification/naive-bayes': () =>
+    import('@/content/classical-ml/supervised-classification/naive-bayes.mdx'),
+  'classical-ml/supervised-classification/decision-trees': () =>
+    import('@/content/classical-ml/supervised-classification/decision-trees.mdx'),
   'classical-ml/supervised-regression/polynomial-regression': () =>
     import('@/content/classical-ml/supervised-regression/polynomial-regression.mdx'),
   'classical-ml/supervised-regression/ridge-regression': () =>
     import('@/content/classical-ml/supervised-regression/ridge-regression.mdx'),
   'classical-ml/supervised-regression/lasso-regression': () =>
     import('@/content/classical-ml/supervised-regression/lasso-regression.mdx'),
+  'classical-ml/ensemble-methods/bagging-and-random-forests': () =>
+    import('@/content/classical-ml/ensemble-methods/bagging-and-random-forests.mdx'),
 };
 
 export async function getSubchapterContent(part: string, chapter: string, sub: string): Promise<ComponentType | null> {
