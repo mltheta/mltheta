@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="100%" height="auto" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="820" height="340" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="410" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Bagging (Bootstrap Aggregating): Parallel Training &amp; Aggregation</text>
+
+  <!-- Original Dataset -->
+  <rect x="28" y="122" width="142" height="96" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text x="99" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Original Dataset</text>
+  <text x="99" y="172" text-anchor="middle" font-size="11.5" fill="#475569">N observations</text>
+  <text x="99" y="191" text-anchor="middle" font-size="11" font-family="monospace" fill="#334155">{A, B, C, D, E}</text>
+  <text x="99" y="208" text-anchor="middle" font-size="10.5" fill="#64748b">Sample w/ replacement</text>
+
+  <!-- Arrows from Original to Bootstrap samples -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <path d="M 170 150 L 228 78" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 170 170 L 228 170" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 170 190 L 228 262" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Bootstrap Samples -->
+  <rect x="234" y="48" width="148" height="60" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="308" y="71" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">Bootstrap Sample 1</text>
+  <text x="308" y="91" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4ed8">{A, A, C, D, E}</text>
+
+  <rect x="234" y="140" width="148" height="60" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="308" y="163" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">Bootstrap Sample 2</text>
+  <text x="308" y="183" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4ed8">{B, C, C, E, E}</text>
+
+  <rect x="234" y="232" width="148" height="60" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="308" y="255" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">Bootstrap Sample M</text>
+  <text x="308" y="275" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4ed8">{E, C, A, D, E}</text>
+
+  <!-- Arrows Bootstrap to Trees -->
+  <path d="M 382 78 L 432 78" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 382 170 L 432 170" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 382 262 L 432 262" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Base Learners -->
+  <rect x="438" y="48" width="128" height="60" rx="9" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="502" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Tree 1: T₁(x)</text>
+  <text x="502" y="92" text-anchor="middle" font-size="11" fill="#115e59">Trained independently</text>
+
+  <rect x="438" y="140" width="128" height="60" rx="9" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="502" y="165" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Tree 2: T₂(x)</text>
+  <text x="502" y="184" text-anchor="middle" font-size="11" fill="#115e59">Trained independently</text>
+
+  <rect x="438" y="232" width="128" height="60" rx="9" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="502" y="257" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Tree M: Tₘ(x)</text>
+  <text x="502" y="276" text-anchor="middle" font-size="11" fill="#115e59">Trained independently</text>
+
+  <!-- Arrows Trees to Aggregation -->
+  <path d="M 566 78 L 622 150" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 566 170 L 622 170" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 566 262 L 622 190" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Aggregation -->
+  <rect x="628" y="118" width="164" height="104" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="710" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Aggregate Predictions</text>
+  <text x="710" y="166" text-anchor="middle" font-size="11.5" fill="#78350f">Classification: Majority vote</text>
+  <text x="710" y="185" text-anchor="middle" font-size="11.5" fill="#78350f">Regression: Mean (1/M) Σ Tₘ(x)</text>
+  <text x="710" y="207" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">~63.2% in-bag · ~36.8% OOB</text>
+
+  <text x="410" y="322" text-anchor="middle" font-size="11.5" fill="#64748b">Each size-N bootstrap sample omits ~36.8% of observations on average, enabling Out-of-Bag (OOB) validation.</text>
+</svg>

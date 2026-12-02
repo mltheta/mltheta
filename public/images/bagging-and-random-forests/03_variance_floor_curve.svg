@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" width="100%" height="auto" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="820" height="380" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="410" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Correlation Sets the Variance Floor: Var(X̄) / σ² = ρ + (1 − ρ) / M</text>
+
+  <!-- Plot area: x from 80 to 620 (M=1..50), y from 60 to 310 (ratio 0.0 to 1.0) -->
+  <!-- Gridlines -->
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="80" y1="60" x2="620" y2="60"/>
+    <line x1="80" y1="110" x2="620" y2="110"/>
+    <line x1="80" y1="160" x2="620" y2="160"/>
+    <line x1="80" y1="210" x2="620" y2="210"/>
+    <line x1="80" y1="260" x2="620" y2="260"/>
+    <line x1="80" y1="310" x2="620" y2="310"/>
+    <line x1="80" y1="60" x2="80" y2="310"/>
+    <line x1="190" y1="60" x2="190" y2="310"/>
+    <line x1="300" y1="60" x2="300" y2="310"/>
+    <line x1="410" y1="60" x2="410" y2="310"/>
+    <line x1="520" y1="60" x2="520" y2="310"/>
+    <line x1="620" y1="60" x2="620" y2="310"/>
+  </g>
+
+  <!-- Axes -->
+  <line x1="80" y1="310" x2="620" y2="310" stroke="#334155" stroke-width="1.8"/>
+  <line x1="80" y1="60" x2="80" y2="310" stroke="#334155" stroke-width="1.8"/>
+
+  <!-- Y labels -->
+  <text x="70" y="64" text-anchor="end" font-size="11" fill="#475569">1.0</text>
+  <text x="70" y="114" text-anchor="end" font-size="11" fill="#475569">0.8</text>
+  <text x="70" y="164" text-anchor="end" font-size="11" fill="#475569">0.6</text>
+  <text x="70" y="214" text-anchor="end" font-size="11" fill="#475569">0.4</text>
+  <text x="70" y="264" text-anchor="end" font-size="11" fill="#475569">0.2</text>
+  <text x="70" y="314" text-anchor="end" font-size="11" fill="#475569">0.0</text>
+  <text x="24" y="185" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b" transform="rotate(-90 24 185)">Ensemble Variance / σ²</text>
+
+  <!-- X labels (M = 1, 10, 20, 30, 40, 50) -->
+  <!-- x(M) = 80 + (M-1)/49 * 540 -->
+  <text x="80" y="330" text-anchor="middle" font-size="11" fill="#475569">1</text>
+  <text x="179" y="330" text-anchor="middle" font-size="11" fill="#475569">10</text>
+  <text x="289" y="330" text-anchor="middle" font-size="11" fill="#475569">20</text>
+  <text x="400" y="330" text-anchor="middle" font-size="11" fill="#475569">30</text>
+  <text x="510" y="330" text-anchor="middle" font-size="11" fill="#475569">40</text>
+  <text x="620" y="330" text-anchor="middle" font-size="11" fill="#475569">50</text>
+  <text x="350" y="354" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Number of Trees (M)</text>
+
+  <!-- Curves: y(r) = 310 - 250 * r, where r = rho + (1-rho)/M -->
+  <!-- rho = 1.0 (purple) -->
+  <line x1="80" y1="60" x2="620" y2="60" stroke="#7c3aed" stroke-width="2.6"/>
+
+  <!-- rho = 0.8 (red/amber): M=1:1.0(60), M=2:0.9(85), M=5:0.84(100), M=10:0.82(105), M=20:0.81(107.5), M=50:0.804(109) -->
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.6"
+    points="80,60 91,85 113,97.5 135,102.5 179,105 289,107.5 400,108.3 510,108.8 620,109"/>
+
+  <!-- rho = 0.5 (amber): M=1:1.0(60), M=2:0.75(122.5), M=4:0.625(153.8), M=10:0.55(172.5), M=20:0.525(178.8), M=50:0.51(182.5) -->
+  <polyline fill="none" stroke="#d97706" stroke-width="2.6"
+    points="80,60 91,122.5 113,153.8 135,166.3 179,172.5 289,178.8 400,180.8 510,181.9 620,182.5"/>
+
+  <!-- rho = 0.25 (teal): M=1:1.0(60), M=2:0.625(153.8), M=4:0.4375(200.6), M=10:0.325(228.8), M=20:0.2875(238.1), M=50:0.265(243.8) -->
+  <polyline fill="none" stroke="#0d9488" stroke-width="2.6"
+    points="80,60 91,153.8 113,200.6 135,216.3 179,228.8 289,238.1 400,241.3 510,242.8 620,243.8"/>
+
+  <!-- rho = 0.0 (blue): M=1:1.0(60), M=2:0.5(185), M=4:0.25(247.5), M=6:0.167(268.3), M=10:0.1(285), M=20:0.05(297.5), M=50:0.02(305) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.6"
+    points="80,60 91,185 102,226.7 113,247.5 135,268.3 179,285 289,297.5 400,301.7 510,303.8 620,305"/>
+
+  <!-- Legend box -->
+  <rect x="642" y="72" width="158" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="721" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Pairwise Correlation ρ</text>
+
+  <line x1="656" y1="118" x2="682" y2="118" stroke="#7c3aed" stroke-width="2.8"/>
+  <text x="690" y="122" font-size="11.5" fill="#1e293b">ρ = 1.00 (identical)</text>
+
+  <line x1="656" y1="148" x2="682" y2="148" stroke="#dc2626" stroke-width="2.8"/>
+  <text x="690" y="152" font-size="11.5" fill="#1e293b">ρ = 0.80 (high corr.)</text>
+
+  <line x1="656" y1="178" x2="682" y2="178" stroke="#d97706" stroke-width="2.8"/>
+  <text x="690" y="182" font-size="11.5" fill="#1e293b">ρ = 0.50 (moderate)</text>
+
+  <line x1="656" y1="208" x2="682" y2="208" stroke="#0d9488" stroke-width="2.8"/>
+  <text x="690" y="212" font-size="11.5" fill="#1e293b">ρ = 0.25 (RF decorr.)</text>
+
+  <line x1="656" y1="238" x2="682" y2="238" stroke="#2563eb" stroke-width="2.8"/>
+  <text x="690" y="242" font-size="11.5" fill="#1e293b">ρ = 0.00 (indep.)</text>
+
+  <text x="721" y="286" text-anchor="middle" font-size="10.5" fill="#475569">As M → ∞, variance</text>
+  <text x="721" y="300" text-anchor="middle" font-size="10.5" fill="#475569">approaches floor ρσ².</text>
+</svg>
