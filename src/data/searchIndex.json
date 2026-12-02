@@ -179,6 +179,126 @@
       "linearly separable"
     ]
   },
+  "naive-bayes": {
+    "title": "Naive Bayes",
+    "description": "Master Naive Bayes classification: Bayes theorem, conditional independence, Gaussian/Multinomial/Bernoulli variants, Laplace smoothing, and log probabilities.",
+    "headings": [
+      {
+        "text": "A Motivating Example: Spam Filtering",
+        "id": "a-motivating-example-spam-filtering"
+      },
+      {
+        "text": "Why Naive Bayes Succeeds Where Joint Estimation Fails",
+        "id": "why-naive-bayes-succeeds-where-joint-estimation-fails"
+      },
+      {
+        "text": "1. Interactive Explorer: Prior × Likelihood",
+        "id": "1-interactive-explorer-prior-likelihood"
+      },
+      {
+        "text": "2. Probability Foundations & Bayes' Theorem",
+        "id": "2-probability-foundations-bayes-theorem"
+      },
+      {
+        "text": "The Four Building Blocks",
+        "id": "the-four-building-blocks"
+      },
+      {
+        "text": "3. The \"Naive\" Conditional-Independence Assumption",
+        "id": "3-the-naive-conditional-independence-assumption"
+      },
+      {
+        "text": "4. The Naive Bayes Classification Rule",
+        "id": "4-the-naive-bayes-classification-rule"
+      },
+      {
+        "text": "Worked Example: Classifying \"free money\"",
+        "id": "worked-example-classifying-free-money"
+      },
+      {
+        "text": "5. The Three Common Variants",
+        "id": "5-the-three-common-variants"
+      },
+      {
+        "text": "A. Gaussian Naive Bayes (Continuous Features)",
+        "id": "a-gaussian-naive-bayes-continuous-features"
+      },
+      {
+        "text": "B. Multinomial Naive Bayes (Count Features)",
+        "id": "b-multinomial-naive-bayes-count-features"
+      },
+      {
+        "text": "C. Bernoulli Naive Bayes (Binary Features)",
+        "id": "c-bernoulli-naive-bayes-binary-features"
+      },
+      {
+        "text": "Choosing the Right Variant",
+        "id": "choosing-the-right-variant"
+      },
+      {
+        "text": "6. Training via Maximum Likelihood Estimation (MLE)",
+        "id": "6-training-via-maximum-likelihood-estimation-mle"
+      },
+      {
+        "text": "7. The Zero-Frequency Problem & Laplace Smoothing",
+        "id": "7-the-zero-frequency-problem-laplace-smoothing"
+      },
+      {
+        "text": "8. Log Probabilities & Numerical Stability",
+        "id": "8-log-probabilities-numerical-stability"
+      },
+      {
+        "text": "End-to-End Worked Example (\"free money free\")",
+        "id": "end-to-end-worked-example-free-money-free"
+      },
+      {
+        "text": "9. Strengths, Limitations & Practical Cautions",
+        "id": "9-strengths-limitations-practical-cautions"
+      }
+    ],
+    "keywords": [
+      "bayes theorem",
+      "laplace smoothing",
+      "additive smoothing",
+      "log probabilities",
+      "conditional independence",
+      "generative classifier",
+      "bag of words",
+      "zero frequency",
+      "Naive Bayes",
+      "Bayes' theorem",
+      "Prior",
+      "Likelihood",
+      "Evidence",
+      "posterior",
+      "high-dimensional inputs",
+      "small training datasets",
+      "Spam & Phishing Detection",
+      "Sentiment Analysis",
+      "Document Categorization",
+      "Medical & Risk Screening",
+      "class priors",
+      "feature likelihoods",
+      "conditional probability",
+      "not",
+      "Prior P(A)",
+      "Likelihood P(B A)",
+      "Evidence P(B)",
+      "Posterior P(A B)",
+      "Posterior",
+      "\"naive\"",
+      "ranking",
+      "identical for every candidate class",
+      "Spam",
+      "Gaussian NB",
+      "Density vs. Probability",
+      "probability density",
+      "Multinomial NB",
+      "Bag-of-Words",
+      "Bernoulli NB",
+      "binary"
+    ]
+  },
   "lasso-regression": {
     "title": "Lasso Regression",
     "description": "Master Lasso Regression (L1 regularization): sparsity, diamond geometry, subgradients, KKT conditions, soft-thresholding, and coordinate descent optimization.",
