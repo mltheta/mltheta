@@ -81,7 +81,10 @@ What fraction of the original observations appear at least once in a size-$N$ bo
 - Across $N$ independent draws, the probability it is **never** selected is:
 
 $$
-P(\text{not selected}) = \left(1 - \frac{1}{N}\right)^N \xrightarrow{N \to \infty} e^{-1} \approx 0.3679
+\begin{aligned}
+P(\text{not selected}) &= \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} e^{-1} \approx 0.3679
+\end{aligned}
 $$
 
 Therefore, the probability an observation appears at least once approaches:
@@ -104,7 +107,10 @@ On average, a standard size-$N$ bootstrap sample contains **$N$ draws** with app
 If $M$ model predictions $X_1, \dots, X_M$ are **independent** with common variance $\sigma^2$, the variance of their average $\bar{X} = \frac{1}{M}\sum_{m=1}^M X_m$ shrinks by a factor of $M$:
 
 $$
-\operatorname{Var}(\bar{X}) = \frac{1}{M^2}\sum_{m=1}^{M}\operatorname{Var}(X_m) = \frac{\sigma^2}{M}
+\begin{aligned}
+\operatorname{Var}(\bar{X}) &= \frac{1}{M^2}\sum_{m=1}^{M}\operatorname{Var}(X_m) \\
+&= \frac{\sigma^2}{M}
+\end{aligned}
 $$
 
 #### Correlated Models
@@ -159,7 +165,10 @@ Suppose we have $N = 1{,}000$ students and $p = 6$ features (`Study Hours`, `Att
 For each training observation $i$, we can form an **OOB prediction** $\hat{y}_{i,\text{OOB}}$ by aggregating **only** the trees whose bootstrap samples excluded observation $i$:
 
 $$
-\text{OOB error} = \frac{\text{incorrect OOB predictions}}{\text{observations with OOB predictions}}, \qquad \operatorname{MSE}_{\text{OOB}} = \frac{1}{N}\sum_{i=1}^{N}(y_i - \hat{y}_{i,\text{OOB}})^2
+\begin{aligned}
+\text{OOB error} &= \frac{\text{incorrect OOB preds}}{\text{obs. with OOB preds}} \\
+\operatorname{MSE}_{\text{OOB}} &= \frac{1}{N}\sum_{i=1}^{N}(y_i - \hat{y}_{i,\text{OOB}})^2
+\end{aligned}
 $$
 
 <Callout kind="tip">
@@ -210,8 +219,10 @@ Use the interactive explorer above to run these 5 experiments:
 
 $$
 \begin{aligned}
-P(\text{not selected}) &= \left(1 - \frac{1}{N}\right)^N \xrightarrow{N \to \infty} e^{-1} \approx 0.3679 \\
-P(\text{in-bag}) &= 1 - \left(1 - \frac{1}{N}\right)^N \xrightarrow{N \to \infty} 1 - e^{-1} \approx 0.6321
+P(\text{not selected}) &= \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} e^{-1} \approx 0.3679 \\
+P(\text{in-bag}) &= 1 - \left(1 - \frac{1}{N}\right)^N \\
+&\xrightarrow{N \to \infty} 1 - e^{-1} \approx 0.6321
 \end{aligned}
 $$
 
@@ -221,8 +232,8 @@ $$
 
 $$
 \begin{aligned}
-\operatorname{Var}\!\left(\frac{1}{M}\sum_{m=1}^{M} X_m\right) &= \frac{\sigma^2}{M} \quad (\text{independent}) \\
-\operatorname{Var}(\bar{X}) &= \sigma^2\left(\rho + \frac{1 - \rho}{M}\right) \quad (\text{correlated})
+\operatorname{Var}(\bar{X}) &= \frac{\sigma^2}{M} \quad (\text{indep.}) \\
+\operatorname{Var}(\bar{X}) &= \sigma^2\left(\rho + \frac{1 - \rho}{M}\right) \quad (\text{corr.})
 \end{aligned}
 $$
 
@@ -244,7 +255,7 @@ $$
 
 $$
 \begin{aligned}
-\text{OOB error} &= \frac{\text{incorrect OOB predictions}}{\text{observations with OOB predictions}} \\
+\text{OOB error} &= \frac{\text{incorrect OOB preds}}{\text{obs. with OOB preds}} \\
 \operatorname{MSE}_{\text{OOB}} &= \frac{1}{N}\sum_{i=1}^{N}\left(y_i - \hat{y}_{i,\text{OOB}}\right)^2
 \end{aligned}
 $$
