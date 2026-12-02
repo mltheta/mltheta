@@ -1,0 +1,689 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { NaiveBayesFigure } from '@/components/figures/NaiveBayesFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Naive Bayes',
+  description: 'Master Naive Bayes classification: Bayes theorem, conditional independence, Gaussian/Multinomial/Bernoulli variants, Laplace smoothing, and log probabilities.',
+  keywords: ['bayes theorem', 'laplace smoothing', 'additive smoothing', 'log probabilities', 'conditional independence', 'generative classifier', 'bag of words', 'zero frequency'],
+};
+
+<Section label="What is it?">
+
+**Naive Bayes** is a family of supervised probabilistic classification algorithms based on **Bayes' theorem**. Given an observation's features, it estimates the probability of each candidate class and predicts the class with the highest posterior probability.
+
+Instead of learning a complex decision boundary with gradient descent, Naive Bayes asks a simple question for every class: *"How common is this class overall, and how compatible are these observed features with it?"*
+
+### A Motivating Example: Spam Filtering
+Suppose an email arrives containing the word `"free"`. From historical data, we know:
+
+| Quantity | Meaning | Value |
+| :---: | :--- | :---: |
+| $P(S)$ | Overall proportion of emails that are spam (**Prior**) | $0.40$ |
+| $P(F \mid S)$ | Proportion of spam emails containing `"free"` (**Likelihood**) | $0.75$ |
+| $P(F)$ | Overall proportion of all emails containing `"free"` (**Evidence**) | $0.28$ |
+
+Using Bayes' theorem, we update our belief from the prior $40\%$ to the **posterior** probability:
+
+$$
+\begin{aligned}
+P(S \mid F) &= \frac{P(F \mid S)\,P(S)}{P(F)} \\
+&= \frac{0.75 \times 0.40}{0.28} \\
+&\approx 0.7143 \text{ (71.43\%)}
+\end{aligned}
+$$
+
+Seeing `"free"` raises the probability that the email is spam from $40\%$ to over $71\%$. Naive Bayes scales this exact logic to dozens or thousands of features at once.
+
+</Section>
+
+<Section label="Why we need it">
+
+Real-world classification problems often involve **high-dimensional inputs** (such as thousands of vocabulary words in text) or **small training datasets** where complex models easily overfit.
+
+- **Spam & Phishing Detection**: Filter incoming emails in real time using word counts or presence/absence indicators.
+- **Sentiment Analysis**: Classify product reviews or social media posts as positive, negative, or neutral.
+- **Document Categorization**: Route news articles, support tickets, or academic papers into topic folders.
+- **Medical & Risk Screening**: Combine prior disease prevalence with diagnostic test results to estimate patient risk.
+
+### Why Naive Bayes Succeeds Where Joint Estimation Fails
+If an observation has $d$ binary features, estimating the exact joint distribution $P(x_1, x_2, \dots, x_d \mid C_k)$ directly requires $O(2^d)$ combinations—completely intractable even for $d = 50$ words. Naive Bayes avoids this combinatorial explosion by factorizing the joint likelihood into a product of $d$ individual feature probabilities.
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+### 1. Interactive Explorer: Prior × Likelihood
+
+Before diving into all the equations, explore how Naive Bayes combines **class priors** and **feature likelihoods** in the interactive Gaussian Naive Bayes classifier below.
+
+<NaiveBayesFigure />
+
+---
+
+### 2. Probability Foundations & Bayes' Theorem
+
+The probability of event $A$ given that event $B$ has occurred is **conditional probability**:
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0
+$$
+
+The vertical bar $\mid$ means *"given"*, and order matters: $P(A \mid B)$ is generally **not** equal to $P(B \mid A)$. For example, the probability that an email is spam given it contains `"free"` is very different from the probability that a spam email contains `"free"`.
+
+Since $P(A \cap B) = P(A \mid B)P(B)$ and also $P(A \cap B) = P(B \mid A)P(A)$, equating the two and dividing by $P(B)$ yields **Bayes' theorem**:
+
+$$
+P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}
+$$
+
+#### The Four Building Blocks
+1. **Prior $P(A)$**: Probability of the hypothesis before observing any evidence.
+2. **Likelihood $P(B \mid A)$**: Probability of observing the evidence assuming the hypothesis is true.
+3. **Evidence $P(B)$**: Overall probability of the observed evidence across all classes.
+4. **Posterior $P(A \mid B)$**: Updated probability of the hypothesis after observing the evidence.
+
+<Analogy title="Doctor Diagnosing a Rare Condition">
+  Before running any lab test, a doctor knows how common a condition is in the population (**Prior**). Next, the doctor checks how likely a positive test result is if a patient actually has the condition (**Likelihood**). Combining both gives the updated probability that the patient has the condition given the positive test (**Posterior**).
+</Analogy>
+
+---
+
+### 3. The "Naive" Conditional-Independence Assumption
+
+Let an observation have feature vector $X = (x_1, x_2, \dots, x_d)$ and candidate class $C_k$. Naive Bayes assumes that **all features are conditionally independent given the class**:
+
+$$
+\begin{aligned}
+P(x_1, \dots, x_d \mid C_k)
+&= \prod_{j=1}^{d} P(x_j \mid C_k)
+\end{aligned}
+$$
+
+Why is this called **"naive"**? Because in the real world, features are rarely truly independent—even within the same class. For instance, in spam emails, the words `"free"` and `"prize"` frequently appear together.
+
+Suppose in spam emails, $P(\text{free} \mid S) = 0.6$ and $P(\text{prize} \mid S) = 0.5$, while their true joint probability is $P(\text{free}, \text{prize} \mid S) = 0.45$. Naive Bayes approximates the joint likelihood as:
+
+$$
+\begin{aligned}
+P(\text{free}, \text{prize} \mid S) &\approx 0.6 \times 0.5 \\
+&= 0.30
+\end{aligned}
+$$
+
+Even though the probability estimate may be imperfect, the **ranking** between classes is often still accurate enough for strong classification performance!
+
+---
+
+### 4. The Naive Bayes Classification Rule
+
+Applying conditional independence to Bayes' theorem gives:
+
+$$
+P(C_k \mid X) = \frac{P(C_k)\prod_{j=1}^{d} P(x_j \mid C_k)}{P(X)}
+$$
+
+Notice that for a fixed input $X$, the denominator $P(X)$ is **identical for every candidate class** $C_k$. When all we need is the winning class, we can omit $P(X)$ and pick the class with the largest unnormalized score:
+
+$$
+\hat{C} = \arg\max_{C_k} \; P(C_k) \prod_{j=1}^{d} P(x_j \mid C_k)
+$$
+
+#### Worked Example: Classifying `"free money"`
+Suppose an email contains `"free"` ($F$) and `"money"` ($M$), with estimates:
+- $P(S) = 0.4$, $P(N) = 0.6$
+- $P(F \mid S) = 0.8$, $P(M \mid S) = 0.7$
+- $P(F \mid N) = 0.1$, $P(M \mid N) = 0.2$
+
+Computing the unnormalized class scores:
+$$
+\begin{aligned}
+\text{Score}(S) &= 0.4(0.8)(0.7) = 0.224 \\
+\text{Score}(N) &= 0.6(0.1)(0.2) = 0.012
+\end{aligned}
+$$
+
+Since $0.224 > 0.012$, we predict **Spam**. Normalizing gives $P(S \mid X) = \frac{0.224}{0.224 + 0.012} \approx 94.92\%$.
+
+---
+
+### 5. The Three Common Variants
+
+Naive Bayes is a family of models that differ in the probability distribution assumed for $P(x_j \mid C_k)$.
+
+#### A. Gaussian Naive Bayes (Continuous Features)
+Use **Gaussian NB** for continuous measurements (heights, exam scores, sensor readings) when a normal distribution is a reasonable within-class approximation. Each feature and class has an estimated mean $\mu_k$ and variance $\sigma_k^2$:
+
+$$
+\begin{aligned}
+p(x \mid C_k) &= \frac{1}{\sqrt{2\pi\sigma_k^2}} \\
+&\quad \times \exp\!\left(-\frac{(x - \mu_k)^2}{2\sigma_k^2}\right)
+\end{aligned}
+$$
+
+![Class-conditional Gaussian likelihood densities](/images/naive-bayes/01_gaussian_likelihoods.svg)
+
+<Callout kind="warning">
+  **Density vs. Probability**: For continuous features, $p(x \mid C_k)$ is a **probability density**, not the probability of an exact point—so density values can even exceed $1.0$ when $\sigma_k$ is small!
+</Callout>
+
+For example, if $\text{Hours} \mid \text{Fail} \sim \mathcal{N}(3, 1^2)$ and $\text{Hours} \mid \text{Pass} \sim \mathcal{N}(7, 1^2)$, then for $x = 6$ hours:
+- $p(6 \mid \text{Pass}) = \frac{1}{\sqrt{2\pi}}e^{-0.5} \approx 0.2420$
+- $p(6 \mid \text{Fail}) = \frac{1}{\sqrt{2\pi}}e^{-4.5} \approx 0.00443$
+
+#### B. Multinomial Naive Bayes (Count Features)
+Use **Multinomial NB** for nonnegative count features, especially **Bag-of-Words** word counts in document classification. A document is represented as a count vector $X = (x_1, \dots, x_V)$ over a vocabulary of size $V$:
+
+![Bag-of-Words document-term count matrix](/images/naive-bayes/02_bow_document_term_matrix.svg)
+
+The class score is proportional to:
+
+$$
+P(C_k)\prod_{j=1}^{V} P(w_j \mid C_k)^{x_j}
+$$
+
+The exponent $x_j$ means that a word appearing $x_j$ times contributes $x_j$ times to the score. For example, on `"free money free"` ($X = (2, 1, 0)$ for vocabulary $\{\text{free}, \text{money}, \text{meeting}\}$), `"free"` is squared: $P(\text{free} \mid C_k)^2$.
+
+#### C. Bernoulli Naive Bayes (Binary Features)
+Use **Bernoulli NB** when features are **binary** ($x_j \in \{0, 1\}$), recording word presence or absence rather than count. Let $p_{jk} = P(x_j = 1 \mid C_k)$:
+
+$$
+P(x_j \mid C_k) = p_{jk}^{x_j}(1 - p_{jk})^{1 - x_j}
+$$
+
+Crucially, **both presence and absence contribute** to the score! When a word is absent ($x_j = 0$), the factor $(1 - p_{jk})$ is still multiplied into the score—so missing a strong spam indicator actively lowers the spam score.
+
+#### Choosing the Right Variant
+
+| Variant | Input Type | Typical Use Cases | What It Models |
+| :--- | :--- | :--- | :--- |
+| **Gaussian** | Continuous values | Sensor data, exam scores, measurements | Class-specific normal density |
+| **Multinomial** | Nonnegative counts | Word counts, token frequencies | Count-based feature probabilities |
+| **Bernoulli** | Binary values ($0/1$) | Word presence/absence, binary flags | Both presence and absence probabilities |
+
+---
+
+### 6. Training via Maximum Likelihood Estimation (MLE)
+
+Unlike neural networks or logistic regression, Naive Bayes does **not** normally use gradient descent. It is a fast, frequency-based estimator:
+
+![Naive Bayes training and prediction workflow](/images/naive-bayes/03_training_prediction_workflow.svg)
+
+Using **Maximum Likelihood Estimation (MLE)**:
+- **Class Priors**: $\hat{P}(C_k) = \frac{N_k}{N}$, where $N_k$ is the number of class-$k$ examples out of $N$ total.
+- **Multinomial Word Probabilities (unsmoothed)**: $\hat{P}(w_j \mid C_k) = \frac{\text{Count}(w_j, C_k)}{\sum_{i=1}^V \text{Count}(w_i, C_k)}$.
+- **Gaussian Parameters**: $\hat{\mu}_k = \frac{1}{N_k}\sum_{i: y_i = k} x_i$ and $\hat{\sigma}_k^2 = \frac{1}{N_k}\sum_{i: y_i = k} (x_i - \hat{\mu}_k)^2$.
+
+---
+
+### 7. The Zero-Frequency Problem & Laplace Smoothing
+
+What happens if a test email contains a word $w$ that **never appeared** in spam training emails? Its unsmoothed MLE probability is $\hat{P}(w \mid S) = 0$. Because Naive Bayes multiplies likelihoods together, **one zero factor wipes out the entire class score to $0$**, regardless of how strongly all other words point to spam!
+
+**Additive (Laplace) smoothing** fixes this by adding a small pseudocount $\alpha > 0$ (where $\alpha = 1$ is standard **Laplace smoothing**):
+
+- **Multinomial NB**:
+  $$
+  \hat{P}(w_j \mid C_k) = \frac{\text{Count}(w_j, C_k) + \alpha}{N_k + \alpha V}
+  $$
+  where $N_k$ is the total token count in class $k$ and $V$ is the vocabulary size.
+- **Bernoulli NB**:
+  $$
+  \hat{p}_{jk} = \frac{N_{jk} + \alpha}{N_k + 2\alpha}
+  $$
+  The denominator uses $2\alpha$ because each binary feature has two possible outcomes (present or absent).
+
+---
+
+### 8. Log Probabilities & Numerical Stability
+
+Multiplying hundreds of small probabilities (e.g., $0.001 \times 0.002 \times 0.0005 = 10^{-9}$) quickly causes **floating-point underflow**, rounding the product to $0.0$ in computer memory.
+
+Because $\log(ab) = \log a + \log b$ and $\log(\cdot)$ is strictly increasing, taking logarithms converts unstable products into **numerically stable sums** without changing which class wins:
+
+$$
+\begin{aligned}
+\hat{C} = \arg\max_{C_k} \Big[ &\log P(C_k) \\
+&+ \sum_{j=1}^{d} \log P(x_j \mid C_k) \Big]
+\end{aligned}
+$$
+
+For instance, $\ln(0.001) + \ln(0.002) + \ln(0.0005) \approx -6.91 - 6.21 - 7.60 = -20.72$, a well-scaled number that preserves exact class rankings.
+
+#### End-to-End Worked Example (`"free money free"`)
+With $P(S)=0.4, P(N)=0.6$ and smoothed probabilities $P(\text{free}\mid S)=0.5, P(\text{money}\mid S)=0.3, P(\text{free}\mid N)=0.1, P(\text{money}\mid N)=0.1$:
+
+$$
+\begin{aligned}
+L_S &= \ln(0.4) + 2\ln(0.5) + \ln(0.3) \\
+    &\approx -3.506 \\
+L_N &= \ln(0.6) + 2\ln(0.1) + \ln(0.1) \\
+    &\approx -7.420
+\end{aligned}
+$$
+
+Since $-3.506 > -7.420$, the classifier predicts **Spam**.
+
+---
+
+### 9. Strengths, Limitations & Practical Cautions
+
+<Callout kind="info">
+  **Strengths**: Very fast to train and predict, scales effortlessly to high-dimensional text, works well even with small training sets, and outputs interpretable probabilistic scores.
+</Callout>
+
+<Callout kind="warning">
+  **Limitations & Practical Cautions**:
+  - **Correlated Features**: Strongly correlated features double-count evidence, pushing predicted probabilities toward extreme $0$ or $1$ (**poor calibration**) even when accuracy is high.
+  - **Data Leakage**: Always fit your vocabulary, smoothing, and scaling statistics on **training data only**—never on the test set.
+  - **Imbalanced Classes**: Accuracy alone can be misleading when one class dominates; evaluate with precision, recall, or F1-score on held-out data.
+</Callout>
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+Use the **Interactive Gaussian Naive Bayes Classifier** above to run these 5 experiments:
+
+1. **Reproduce the Textbook Example**: Click **Textbook (Pass vs Fail)** and drag the blue $x^*$ handle to `6.0`. Notice how `ln Score(Pass)` beats `ln Score(Fail)` and `P(Pass | x*)` jumps above $98\%$.
+2. **Watch Priors Shift the Boundary**: Click **Imbalanced Prior (15%)** or slide **Prior P(Pass)** down toward `0.10`. Observe how the vertical decision boundary shifts to the right—requiring more study hours before predicting Pass.
+3. **Compare Likelihood vs. Posterior Curves**: Toggle **Weight by Prior** OFF and ON while `P(Pass) = 0.15`. Notice that raw likelihood densities ignore class prevalence, whereas prior-weighted curves reflect the true Bayes numerator.
+4. **Discover Quadratic Boundaries**: Click **Different Variances** (both classes have mean $5.0$, but Fail is narrow and Pass is wide). Notice that **two** decision boundaries appear—extreme values on *either* side favor Pass!
+5. **Increase Class Overlap**: Click **Overlapping Classes** and slide **Pass Std $\sigma_1$** upward. Watch `P(Pass | x*)` near the boundary move closer to $50\%$, showing higher classification uncertainty.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="Bayes' Theorem">
+
+$$
+\begin{aligned}
+P(A \mid B) &= \frac{P(B \mid A)\,P(A)}{P(B)}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Naive Bayes Classification Rule (Log-Space)">
+
+$$
+\begin{aligned}
+\hat{C} = \arg\max_{C_k} \Big[ &\log P(C_k) \\
+&+ \sum_{j=1}^{d} \log P(x_j \mid C_k) \Big]
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Gaussian Likelihood Density">
+
+$$
+\begin{aligned}
+p(x \mid C_k) &= \frac{1}{\sqrt{2\pi\sigma_k^2}} \\
+&\quad \times \exp\!\left(-\frac{(x - \mu_k)^2}{2\sigma_k^2}\right)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Multinomial Additive (Laplace) Smoothing">
+
+$$
+\begin{aligned}
+&\hat{P}(w_j \mid C_k) \\
+&\quad = \frac{\text{Count}(w_j, C_k) + \alpha}{N_k + \alpha V}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Bernoulli Additive (Laplace) Smoothing">
+
+$$
+\begin{aligned}
+&\hat{p}_{jk} = \hat{P}(x_j{=}1 \mid C_k) \\
+&\quad = \frac{N_{jk} + \alpha}{N_k + 2\alpha}
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'P(C_k)', meaning: 'Class prior probability estimated before seeing features' },
+    { symbol: 'P(x_j \\mid C_k)', meaning: 'Feature likelihood given class C_k' },
+    { symbol: 'P(C_k \\mid X)', meaning: 'Posterior probability of class C_k given observation X' },
+    { symbol: 'P(X)', meaning: 'Evidence (marginal probability of X), constant across classes' },
+    { symbol: '\\mu_k, \\sigma_k^2', meaning: 'Mean and variance of a continuous feature in class C_k' },
+    { symbol: '\\alpha', meaning: 'Smoothing parameter (α = 1 gives Laplace smoothing)' },
+    { symbol: 'V', meaning: 'Vocabulary size (number of distinct tokens)' },
+    { symbol: 'N_k', meaning: 'Total token count (Multinomial) or document count (Bernoulli) in class C_k' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'naive-bayes-q1',
+      kind: 'mcq',
+      text: 'What is the key difference between P(Spam | Free) and P(Free | Spam)?',
+      options: [
+        'They are always mathematically equal by symmetry.',
+        'P(Spam | Free) is the posterior probability an email is spam given it has "Free"; P(Free | Spam) is the likelihood "Free" appears in known spam.',
+        'P(Spam | Free) is the evidence term, while P(Free | Spam) is the class prior.',
+        'P(Free | Spam) can only be computed using gradient descent.',
+      ],
+      correctIndex: 1,
+      explanation: 'Conditional probability is not symmetric: P(A | B) conditions on B having occurred, whereas P(B | A) conditions on A.',
+    },
+    {
+      id: 'naive-bayes-q2',
+      kind: 'mcq',
+      text: 'In Bayes\' theorem P(A | B) = P(B | A)P(A) / P(B), which term represents our belief before seeing any evidence?',
+      options: [
+        'Posterior P(A | B)',
+        'Likelihood P(B | A)',
+        'Evidence P(B)',
+        'Prior P(A)',
+      ],
+      correctIndex: 3,
+      explanation: 'The prior P(A) captures the baseline probability of the hypothesis before observing the evidence B.',
+    },
+    {
+      id: 'naive-bayes-q3',
+      kind: 'mcq',
+      text: 'Why is the Naive Bayes conditional-independence assumption called "naive"?',
+      options: [
+        'It assumes all classes have equal prior probabilities.',
+        'It assumes features are independent given the class, even though real-world features (like "free" and "prize") often co-occur.',
+        'It ignores the training labels during parameter estimation.',
+        'It requires an infinite amount of training data.',
+      ],
+      correctIndex: 1,
+      explanation: 'The assumption simplifies joint likelihood estimation into a product of single-feature likelihoods, even when features are correlated in reality.',
+    },
+    {
+      id: 'naive-bayes-q4',
+      kind: 'mcq',
+      text: 'Why can we omit the evidence term P(X) when using Naive Bayes to pick the winning class?',
+      options: [
+        'P(X) is always equal to 1.',
+        'P(X) is identical for every candidate class for a fixed observation X, so it does not affect the arg max ranking.',
+        'P(X) equals zero whenever features are independent.',
+        'P(X) is only defined for Gaussian distributions.',
+      ],
+      correctIndex: 1,
+      explanation: 'Because P(X) does not depend on class C_k, dividing every class score by the same positive constant P(X) preserves the ordering of classes.',
+    },
+    {
+      id: 'naive-bayes-q5',
+      kind: 'mcq',
+      text: 'Which Naive Bayes variant is most appropriate for continuous measurements like height, temperature, or study hours?',
+      options: [
+        'Multinomial Naive Bayes',
+        'Bernoulli Naive Bayes',
+        'Gaussian Naive Bayes',
+        'Poisson Naive Bayes',
+      ],
+      correctIndex: 2,
+      explanation: 'Gaussian Naive Bayes models each continuous feature within each class using a normal (Gaussian) probability density.',
+      figureHint: 'Try the Textbook (Pass vs Fail) preset in the interactive figure.',
+    },
+    {
+      id: 'naive-bayes-q6',
+      kind: 'mcq',
+      text: 'Why does Multinomial Naive Bayes use word counts as exponents in P(w_j | C_k)^(x_j)?',
+      options: [
+        'To penalize documents that are too short.',
+        'So that a word appearing x_j times contributes repeatedly to the document\'s class score.',
+        'To convert probabilities into Gaussian densities.',
+        'To ensure all class scores sum to 1 without normalization.',
+      ],
+      correctIndex: 1,
+      explanation: 'In a Bag-of-Words count vector, each occurrence of word w_j multiplies another factor of P(w_j | C_k) into the likelihood.',
+    },
+    {
+      id: 'naive-bayes-q7',
+      kind: 'mcq',
+      text: 'How does Bernoulli Naive Bayes handle a vocabulary word that is ABSENT (x_j = 0) from a document?',
+      options: [
+        'It completely ignores absent words.',
+        'It multiplies the score by (1 - p_jk), where p_jk = P(x_j = 1 | C_k).',
+        'It sets the entire document score to zero.',
+        'It replaces 0 with the class mean.',
+      ],
+      correctIndex: 1,
+      explanation: 'Bernoulli NB models binary presence/absence via p_jk^(x_j) (1 - p_jk)^(1 - x_j), so x_j = 0 explicitly contributes the absence factor (1 - p_jk).',
+    },
+    {
+      id: 'naive-bayes-q8',
+      kind: 'mcq',
+      text: 'What is the "zero-frequency problem" in Naive Bayes?',
+      options: [
+        'A feature with zero variance causes division by zero.',
+        'An unseen word with P(w | C_k) = 0 multiplies the entire class likelihood product to zero.',
+        'The training dataset has zero classes.',
+        'The learning rate drops to zero during gradient descent.',
+      ],
+      correctIndex: 1,
+      explanation: 'Because Naive Bayes multiplies feature likelihoods together, a single zero probability wipes out all other evidence for that class.',
+    },
+    {
+      id: 'naive-bayes-q9',
+      kind: 'mcq',
+      text: 'Why does Laplace smoothing add α = 1 to each word count (and αV to the denominator) in Multinomial NB?',
+      options: [
+        'To speed up gradient descent convergence.',
+        'To ensure every vocabulary word has a strictly positive probability while keeping probabilities properly normalized.',
+        'To remove stop words from the vocabulary.',
+        'To force all class priors to be equal.',
+      ],
+      correctIndex: 1,
+      explanation: 'Adding α to each of the V word counts adds αV total pseudocounts, preventing zero probabilities while ensuring ∑ P(w_j | C_k) = 1.',
+    },
+    {
+      id: 'naive-bayes-q10',
+      kind: 'mcq',
+      text: 'In Bernoulli Naive Bayes smoothing, why is the denominator N_k + 2α instead of N_k + αV?',
+      options: [
+        'Because Bernoulli NB only supports 2 classes.',
+        'Because each binary feature has exactly 2 outcomes: present (1) or absent (0).',
+        'Because α is always set to 2.',
+        'Because documents are counted twice.',
+      ],
+      correctIndex: 1,
+      explanation: 'Each feature j is an independent binary variable with two outcomes (present vs. absent), so additive smoothing adds α to both outcomes (2α total).',
+    },
+    {
+      id: 'naive-bayes-q11',
+      kind: 'mcq',
+      text: 'Why do practical Naive Bayes implementations compute log probabilities instead of multiplying raw probabilities?',
+      options: [
+        'Logarithms make the independence assumption exact.',
+        'Multiplying many small probabilities causes floating-point underflow; logs convert products into numerically stable sums.',
+        'Log probabilities automatically calibrate poorly calibrated posteriors.',
+        'Logs eliminate the need for Laplace smoothing.',
+      ],
+      correctIndex: 1,
+      explanation: 'Converting products into sums prevents numerical underflow to 0.0, and because log is strictly increasing, the arg max class ranking is preserved.',
+    },
+    {
+      id: 'naive-bayes-q12',
+      kind: 'mcq',
+      text: 'Suppose 40% of emails are spam, 75% of spam contains "free", and 28% of all emails contain "free". What is P(Spam | "free")?',
+      options: [
+        '30.0%',
+        '53.3%',
+        '71.4%',
+        '75.0%',
+      ],
+      correctIndex: 2,
+      explanation: 'By Bayes\' theorem: P(S | F) = (0.75 × 0.40) / 0.28 = 0.30 / 0.28 ≈ 0.7143 (71.4%).',
+    },
+    {
+      id: 'naive-bayes-q13',
+      kind: 'mcq',
+      text: 'A Multinomial NB class has 10 total tokens, vocabulary size V = 5, and a word appears 0 times. With Laplace smoothing (α = 1), what is its smoothed probability?',
+      options: [
+        '0',
+        '1/10',
+        '1/15',
+        '1/5',
+      ],
+      correctIndex: 2,
+      explanation: 'Using (Count + α) / (N_k + αV) = (0 + 1) / (10 + 1×5) = 1/15.',
+    },
+    {
+      id: 'naive-bayes-q14',
+      kind: 'mcq',
+      text: 'How are parameters typically learned in standard Naive Bayes?',
+      options: [
+        'Iterative backpropagation through multiple layers.',
+        'Closed-form frequency/statistics estimation via Maximum Likelihood Estimation (MLE).',
+        'Mini-batch stochastic gradient descent.',
+        'K-means clustering on the test set.',
+      ],
+      correctIndex: 1,
+      explanation: 'Naive Bayes estimates class priors and feature likelihood parameters directly from training frequencies/statistics in a single pass.',
+    },
+    {
+      id: 'naive-bayes-q15',
+      kind: 'mcq',
+      text: 'In Gaussian Naive Bayes, if two classes have the SAME mean μ but DIFFERENT variances σ², what happens to the 1D decision boundary?',
+      options: [
+        'There is no decision boundary.',
+        'There are two decision boundaries (a quadratic boundary), where extreme values on both tails favor the wider-variance class.',
+        'The boundary always lies exactly at x = μ.',
+        'Both classes predict 50% everywhere.',
+      ],
+      correctIndex: 1,
+      explanation: 'The narrower Gaussian peaks higher near μ, while the wider Gaussian has heavier tails on both sides, creating two intersection points.',
+      figureHint: 'Click the "Different Variances" preset in the interactive figure to see both boundaries.',
+    },
+    {
+      id: 'naive-bayes-q16',
+      kind: 'mcq',
+      text: 'Why can Naive Bayes achieve high classification accuracy even when its independence assumption is violated?',
+      options: [
+        'Because accuracy only depends on whether the true class gets the highest score (ranking), not whether the probability values are perfectly calibrated.',
+        'Because Naive Bayes automatically removes correlated features.',
+        'Because log probabilities cancel out feature correlations.',
+        'Because P(X) corrects any independence errors.',
+      ],
+      correctIndex: 0,
+      explanation: 'Correlated features can push posterior estimates toward 0 or 1, hurting probability calibration, yet the winning class rank often remains unchanged.',
+    },
+    {
+      id: 'naive-bayes-q17',
+      kind: 'mcq',
+      text: 'Which statement about Gaussian Naive Bayes density p(x | C_k) is TRUE?',
+      options: [
+        'p(x | C_k) is always between 0 and 1.',
+        'p(x | C_k) is a probability density (not an exact-point probability) and can exceed 1 when variance is small.',
+        'p(x | C_k) requires binary inputs.',
+        'p(x | C_k) ignores the class prior P(C_k).',
+      ],
+      correctIndex: 1,
+      explanation: 'A continuous probability density function integrates to 1 over all x, so its height at a point can exceed 1 when σ is small.',
+    },
+    {
+      id: 'naive-bayes-q18',
+      kind: 'mcq',
+      text: 'Which practice prevents data leakage when building a text classifier with Multinomial Naive Bayes?',
+      options: [
+        'Build the vocabulary V using both training and test documents.',
+        'Fit the vocabulary and all preprocessing steps on the training split only.',
+        'Apply Laplace smoothing only to the test set.',
+        'Compute test-set priors before splitting the data.',
+      ],
+      correctIndex: 1,
+      explanation: 'Fitting vocabulary or statistics on test data leaks test information into training; all fitting must happen strictly on the training set.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Naive Bayes"
+  oneLiner="Naive Bayes classifies an observation by combining each class's prior probability with the product of individual feature likelihoods—using conditional independence, smoothing, and log-sums to stay fast and stable."
+  takeaways={[
+    'Bayes\' theorem updates the prior P(C_k) using the likelihood P(X | C_k) to form the posterior P(C_k | X).',
+    'Conditional independence factorizes P(x₁, ..., x_d | C_k) into a tractable product of 1D likelihoods.',
+    'Choose Gaussian NB for continuous values, Multinomial NB for counts, and Bernoulli NB for binary presence/absence.',
+    'Laplace smoothing prevents zero-frequency collapse, and log probabilities prevent numerical underflow.',
+  ]}
+  commonTrap="Forgetting that Bernoulli Naive Bayes multiplies (1 - p_jk) for absent features, or confusing a continuous Gaussian density value p(x | C_k) with a discrete probability!"
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="naive-bayes"
+  topicTitle="Naive Bayes"
+  referenceChecklist={[
+    'Explained the difference between Prior, Likelihood, Evidence, and Posterior.',
+    'Described why the conditional-independence assumption is called "naive" and why it is useful.',
+    'Distinguished Gaussian, Multinomial, and Bernoulli Naive Bayes by input type.',
+    'Explained how Laplace smoothing solves the zero-frequency problem.',
+    'Explained why log probabilities prevent numerical underflow without changing the predicted class.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/supervised-classification/naive-bayes"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Notes',
+      type: 'github',
+      description: 'Direct link to the Naive Bayes study materials in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/supervised-classification/naive-bayes',
+    },
+    {
+      title: 'Naive Bayes Beginner-to-Foundation Notes (PDF)',
+      type: 'pdf',
+      description: 'Complete compiled LaTeX revision notes covering Bayes theorem, variants, MLE, Laplace smoothing, log probabilities, and worked examples.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/supervised-classification/naive-bayes/Naive_Biayes.pdf',
+    },
+    {
+      title: 'StatQuest: Naive Bayes, Clearly Explained',
+      type: 'video',
+      description: 'Visual walkthrough of Multinomial and Gaussian Naive Bayes with step-by-step intuition.',
+      url: 'https://www.youtube.com/watch?v=O2L2Uv9pdDA',
+    },
+    {
+      title: 'scikit-learn Naive Bayes Documentation',
+      type: 'cheatsheet',
+      description: 'Official reference for GaussianNB, MultinomialNB, and BernoulliNB.',
+      url: 'https://scikit-learn.org/stable/modules/naive_bayes.html',
+    },
+  ]}
+/>
+
+</Section>
