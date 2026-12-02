@@ -1,4 +1,96 @@
 {
+  "decision-trees": {
+    "title": "Decision Trees",
+    "description": "Master Decision Trees: recursive splitting, Gini impurity, Entropy & Information Gain, CART, pre/post-pruning, and bias-variance tradeoff.",
+    "headings": [
+      {
+        "text": "Tree Vocabulary at a Glance",
+        "id": "tree-vocabulary-at-a-glance"
+      },
+      {
+        "text": "1. Interactive Explorer: Axis-Aligned Splitting",
+        "id": "1-interactive-explorer-axis-aligned-splitting"
+      },
+      {
+        "text": "2. How a Decision Tree Learns (Greedy Recursive Splitting)",
+        "id": "2-how-a-decision-tree-learns-greedy-recursive-splitting"
+      },
+      {
+        "text": "Classification vs. Regression Leaves",
+        "id": "classification-vs-regression-leaves"
+      },
+      {
+        "text": "3. Measuring Impurity: Entropy & Information Gain",
+        "id": "3-measuring-impurity-entropy-information-gain"
+      },
+      {
+        "text": "Worked Calculation",
+        "id": "worked-calculation"
+      },
+      {
+        "text": "4. Gini Impurity & Complete Split Example",
+        "id": "4-gini-impurity-complete-split-example"
+      },
+      {
+        "text": "Finding the Best Split by Hand",
+        "id": "finding-the-best-split-by-hand"
+      },
+      {
+        "text": "5. Stopping Conditions, Overfitting & Pruning",
+        "id": "5-stopping-conditions-overfitting-pruning"
+      },
+      {
+        "text": "Pre-Pruning vs. Post-Pruning",
+        "id": "pre-pruning-vs-post-pruning"
+      },
+      {
+        "text": "6. Feature Importance, Limitations & Practical Workflow",
+        "id": "6-feature-importance-limitations-practical-workflow"
+      }
+    ],
+    "keywords": [
+      "cart",
+      "gini impurity",
+      "information gain",
+      "entropy",
+      "recursive partitioning",
+      "cost complexity pruning",
+      "pre-pruning",
+      "post-pruning",
+      "feature importance",
+      "Decision Tree",
+      "if–then questions",
+      "leaf node",
+      "not",
+      "axis-aligned rectangular regions",
+      "Classification",
+      "Regression",
+      "Root Node",
+      "Internal / Decision Node",
+      "Branch",
+      "Leaf / Terminal Node",
+      "Depth",
+      "Threshold",
+      "Human-Readable Rules",
+      "No Feature Scaling Required",
+      "Nonlinear & Interaction Modeling",
+      "Foundation of Tree Ensembles",
+      "Random Forest",
+      "Gradient Boosting",
+      "XGBoost",
+      "CART Decision Tree",
+      "Gini Impurity",
+      "Entropy",
+      "root node",
+      "impurity reduction",
+      "error reduction",
+      "recursively",
+      "Greedy Splitting",
+      "majority class",
+      "mean target value",
+      "Pure node"
+    ]
+  },
   "knn": {
     "title": "k-Nearest Neighbors (KNN)",
     "description": "Master non-parametric classification from scratch: lazy learning, distance metrics (L2, L1, Minkowski, Hamming), distance-weighted voting, feature scaling, bias-variance trade-off, KD-trees, and the curse of dimensionality.",
