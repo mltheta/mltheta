@@ -102,6 +102,8 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/classical-ml/supervised-regression/ridge-regression.mdx'),
   'classical-ml/supervised-regression/lasso-regression': () =>
     import('@/content/classical-ml/supervised-regression/lasso-regression.mdx'),
+  'classical-ml/ensemble-methods/bagging-and-random-forests': () =>
+    import('@/content/classical-ml/ensemble-methods/bagging-and-random-forests.mdx'),
 };
 
 export async function getSubchapterContent(part: string, chapter: string, sub: string): Promise<ComponentType | null> {

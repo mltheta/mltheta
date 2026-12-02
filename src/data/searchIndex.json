@@ -1,4 +1,116 @@
 {
+  "bagging-and-random-forests": {
+    "title": "Bagging and Random Forests",
+    "description": "Master ensemble learning, bootstrap sampling (63.2% rule), variance reduction, Random Forest feature randomness, OOB evaluation, and feature importance.",
+    "headings": [
+      {
+        "text": "Three Major Ensemble Strategies",
+        "id": "three-major-ensemble-strategies"
+      },
+      {
+        "text": "Decision Tree vs. Bagging vs. Random Forest vs. Extra Trees",
+        "id": "decision-tree-vs-bagging-vs-random-forest-vs-extra-trees"
+      },
+      {
+        "text": "1. Interactive Explorer: Bagging vs. Random Forest",
+        "id": "1-interactive-explorer-bagging-vs-random-forest"
+      },
+      {
+        "text": "2. Bootstrap Mathematics: The 63.2\\% Inclusion Rule",
+        "id": "2-bootstrap-mathematics-the-63-2-inclusion-rule"
+      },
+      {
+        "text": "3. Why Bagging Reduces Variance (and Why Correlation Matters)",
+        "id": "3-why-bagging-reduces-variance-and-why-correlation-matters"
+      },
+      {
+        "text": "Independent Models",
+        "id": "independent-models"
+      },
+      {
+        "text": "Correlated Models",
+        "id": "correlated-models"
+      },
+      {
+        "text": "4. Random Forest: Two Sources of Randomness",
+        "id": "4-random-forest-two-sources-of-randomness"
+      },
+      {
+        "text": "Candidate Feature Heuristics",
+        "id": "candidate-feature-heuristics"
+      },
+      {
+        "text": "Quick Split Criteria Review",
+        "id": "quick-split-criteria-review"
+      },
+      {
+        "text": "Worked Mini Case Study: University Pass Prediction",
+        "id": "worked-mini-case-study-university-pass-prediction"
+      },
+      {
+        "text": "5. Out-of-Bag (OOB) Evaluation & Feature Importance",
+        "id": "5-out-of-bag-oob-evaluation-feature-importance"
+      },
+      {
+        "text": "Out-of-Bag (OOB) Evaluation",
+        "id": "out-of-bag-oob-evaluation"
+      },
+      {
+        "text": "Feature Importance: MDI vs. Permutation Importance",
+        "id": "feature-importance-mdi-vs-permutation-importance"
+      },
+      {
+        "text": "6. Key Hyperparameters, Limitations & Misconceptions",
+        "id": "6-key-hyperparameters-limitations-misconceptions"
+      },
+      {
+        "text": "Practical Limitations",
+        "id": "practical-limitations"
+      }
+    ],
+    "keywords": [
+      "ensemble learning",
+      "bootstrap aggregating",
+      "out-of-bag",
+      "oob error",
+      "mdi",
+      "permutation importance",
+      "extra trees",
+      "decorrelation",
+      "max_features",
+      "Ensemble learning",
+      "base learners",
+      "Classification (Majority Voting)",
+      "Regression (Averaging)",
+      "Bagging",
+      "Bootstrap Aggregating",
+      "bootstrap samples",
+      "Random Forest",
+      "every split",
+      "Boosting",
+      "Stacking",
+      "meta-learner",
+      "Diversity Makes Aggregation Useful",
+      "must not all make the exact same errors",
+      "unstable, high-variance learner",
+      "Stabilizes Unstable Trees",
+      "Decorrelates Dominant Features",
+      "Strong Tabular Baseline",
+      "agriculture",
+      "healthcare research",
+      "finance",
+      "industrial IoT",
+      "Learners",
+      "Bootstrap samples",
+      "Feature subset at split",
+      "Split threshold",
+      "Main benefit",
+      "Feature Randomness",
+      "Bagging (m=2)",
+      "Random Forest (m=1)",
+      "Out-of-Bag (OOB)"
+    ]
+  },
   "decision-trees": {
     "title": "Decision Trees",
     "description": "Master Decision Trees: recursive splitting, Gini impurity, Entropy & Information Gain, CART, pre/post-pruning, and bias-variance tradeoff.",
