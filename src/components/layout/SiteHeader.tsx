@@ -28,21 +28,21 @@ export function SiteHeader() {
     >
       <div className="w-full max-w-[1180px] mx-auto flex items-center justify-between gap-3">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 font-extrabold tracking-tight group">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 font-extrabold tracking-tight group shrink-0">
           <span
-            className={`w-3 h-3 rounded-full ${
+            className={`w-3 h-3 rounded-full shrink-0 ${
               isDark
                 ? 'bg-[#7aa2ff] shadow-[0_0_14px_#7aa2ff]'
                 : 'bg-brand-600 shadow-[0_0_10px_rgba(79,70,229,0.5)]'
             }`}
           />
-          <span className="text-lg">
+          <span className="text-base sm:text-lg">
             ML<span className={isDark ? 'text-[#7aa2ff]' : 'text-brand-600'}>Theta</span>
           </span>
         </Link>
 
         {/* Right Nav & Controls */}
-        <div className="flex items-center gap-2 sm:gap-3.5 text-sm">
+        <div className="flex items-center gap-1.5 sm:gap-3.5 text-sm min-w-0">
           <nav aria-label="Primary" className="hidden md:flex items-center gap-4 mr-1">
             <Link
               href={planHref}
@@ -103,20 +103,28 @@ export function SiteHeader() {
             type="button"
             onClick={toggleViewMode}
             title="Switch between guest view and signed-in demo view"
-            className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+            className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${
               isDark
                 ? 'border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff]'
                 : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'
             }`}
           >
-            {isSignedIn ? 'Signed in (Demo)' : 'Guest Login'}
+            {isSignedIn ? (
+              <>
+                Signed in<span className="hidden sm:inline"> (Demo)</span>
+              </>
+            ) : (
+              <>
+                Guest<span className="hidden sm:inline"> Login</span>
+              </>
+            )}
           </button>
 
           {/* Language Toggle */}
           <button
             type="button"
             onClick={toggleLang}
-            className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+            className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${
               isDark
                 ? 'border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff]'
                 : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'

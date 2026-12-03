@@ -215,11 +215,24 @@ function SimCard({ def }: { def: SimDef }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);
   const [running, setRunning] = useState(true);
+  const [inView, setInView] = useState(false);
 
   const concept = getConceptById(def.cid);
   const inPlan = selectedPlanIds.includes(def.cid);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '250px' }
+    );
+    io.observe(canvas);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     let renderer: THREE.WebGLRenderer;
@@ -264,7 +277,7 @@ function SimCard({ def }: { def: SimDef }) {
       });
       renderer.dispose();
     };
-  }, [def]);
+  }, [def, inView]);
 
   const toggleRun = () => {
     runningRef.current = !runningRef.current;
@@ -321,7 +334,7 @@ export function SimulateSection() {
   return (
     <section
       id="simulate"
-      className="py-16 sm:py-20"
+      className="py-14 sm:py-20 scroll-mt-[var(--header-height)]"
       style={{
         background:
           'linear-gradient(180deg, transparent, rgba(122, 162, 255, 0.05), transparent)',
