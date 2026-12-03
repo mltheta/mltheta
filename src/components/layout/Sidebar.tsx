@@ -17,6 +17,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
@@ -29,7 +30,7 @@ export function Sidebar() {
   const [search, setSearch] = useState('');
   const [liveOnly, setLiveOnly] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === '/';
+  const hideDesktop = isFullBleedRoute(pathname);
 
   // Determine active part & chapter slugs from /learn/[part]/[chapter]/...
   const { activePartSlug, activeChapterSlug } = useMemo(() => {
@@ -114,7 +115,7 @@ export function Sidebar() {
   return (
     <>
       {/* Floating Desktop Show Sidebar Button (when collapsed) */}
-      {!isHome && isDesktopCollapsed && (
+      {!hideDesktop && isDesktopCollapsed && (
         <button
           type="button"
           onClick={toggleDesktopCollapsed}
@@ -145,11 +146,11 @@ export function Sidebar() {
           bg-[#ede5cb] border-r border-[#d4c6a0] overflow-hidden z-50
           shadow-2xl md:shadow-[1px_0_3px_0_rgba(0,0,0,0.03)]
           transition-transform duration-300 ease-out flex flex-col
-          ${isHome ? 'md:hidden' : ''}
+          ${hideDesktop ? 'md:hidden' : ''}
           ${
             isOpen
               ? 'translate-x-0'
-              : `-translate-x-full ${isHome || isDesktopCollapsed ? '' : 'md:translate-x-0'}`
+              : `-translate-x-full ${hideDesktop || isDesktopCollapsed ? '' : 'md:translate-x-0'}`
           }`}
       >
         {/* Mobile Drawer Header (Hidden on Desktop) */}
@@ -203,7 +204,7 @@ export function Sidebar() {
               )}
             </div>
 
-            {!isHome && (
+            {!hideDesktop && (
               <button
                 type="button"
                 onClick={toggleDesktopCollapsed}

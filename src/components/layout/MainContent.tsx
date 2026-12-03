@@ -3,16 +3,23 @@
 import { usePathname } from 'next/navigation';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 
+export function isFullBleedRoute(pathname: string) {
+  return pathname === '/' || pathname === '/plan' || pathname === '/simulate';
+}
+
 export function MainContent({ children }: { children: React.ReactNode }) {
-  const isHome = usePathname() === '/';
+  const pathname = usePathname();
+  const fullBleed = isFullBleedRoute(pathname);
   const { isDesktopCollapsed } = useMobileNav();
 
-  const shiftForSidebar = !isHome && !isDesktopCollapsed;
+  const shiftForSidebar = !fullBleed && !isDesktopCollapsed;
 
   return (
     <main
-      className={`flex-1 min-w-0 ml-0 overflow-x-hidden bg-[#f4eed9] transition-[margin] duration-300 ease-out ${
-        shiftForSidebar ? 'md:ml-[var(--sidebar-width)]' : ''
+      className={`flex-1 min-w-0 ml-0 overflow-x-hidden transition-[margin] duration-300 ease-out ${
+        fullBleed
+          ? 'bg-[#0a0c13] text-[#e8ebf4]'
+          : `${shiftForSidebar ? 'md:ml-[var(--sidebar-width)]' : ''} bg-[#f4eed9]`
       }`}
     >
       {children}

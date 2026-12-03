@@ -5,6 +5,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { MobileNavProvider } from '@/components/layout/MobileNavContext';
+import { AppStateProvider } from '@/components/layout/AppStateContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -50,13 +51,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable} bg-[#f4eed9]`}>
       <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f4eed9] text-[#26231f]">
-        <MobileNavProvider>
-          <SiteHeader />
-          <div className="flex flex-1 pt-[var(--header-height)] bg-[#f4eed9]">
-            <Sidebar />
-            <MainContent>{children}</MainContent>
-          </div>
-        </MobileNavProvider>
+        <AppStateProvider>
+          <MobileNavProvider>
+            <SiteHeader />
+            <div className="flex flex-1 pt-[var(--header-height)]">
+              <Sidebar />
+              <MainContent>{children}</MainContent>
+            </div>
+          </MobileNavProvider>
+        </AppStateProvider>
       </body>
     </html>
   );
