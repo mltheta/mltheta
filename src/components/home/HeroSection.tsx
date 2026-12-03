@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
@@ -9,6 +9,7 @@ import { CONCEPTS } from '@/lib/concepts';
 export function HeroSection() {
   const { t, isSignedIn } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -17,6 +18,7 @@ export function HeroSection() {
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      setWebglReady(true);
     } catch {
       return;
     }
@@ -280,8 +282,17 @@ export function HeroSection() {
           )}
         </div>
 
-        {/* Live 3D Neural Network Stage */}
+        {/* Live 3D Neural Network Stage (with placeholder fallback) */}
         <div className="relative h-[340px] sm:h-[440px] lg:h-[min(62vh,540px)]">
+          {!webglReady && (
+            <div className="absolute inset-0 rounded-2xl border border-dashed border-[#1f2433] bg-[#10131d]/70 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+              <div className="w-24 h-24 rounded-full border border-[#7aa2ff]/30 bg-[#7aa2ff]/10 flex items-center justify-center mb-3">
+                <div className="w-10 h-10 rounded-full bg-[#7aa2ff]/40 shadow-[0_0_24px_rgba(122,162,255,0.45)]" />
+              </div>
+              <p className="text-sm font-semibold text-[#e8ebf4]">Interactive 3D Neural Network</p>
+              <p className="text-xs text-[#8b93a8] mt-1">3D scene placeholder · WebGL canvas</p>
+            </div>
+          )}
           <canvas
             ref={canvasRef}
             className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
