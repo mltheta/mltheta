@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FeedbackBar } from '@/components/subchapter/FeedbackBar';
 import { CompletionToggle } from '@/components/subchapter/CompletionToggle';
+import { PlanTopicBar } from '@/components/subchapter/PlanTopicBar';
 import { getTopicFiles } from '@/lib/topicFiles';
 import { TopicResourceFiles } from '@/components/subchapter/TopicResourceFiles';
 
@@ -87,6 +88,9 @@ export default async function SubchapterPage({
           </span>
         </div>
       </div>
+
+      {/* Plan & Sandbox Bar */}
+      <PlanTopicBar subSlug={subSlug} />
 
       {/* MDX Content or Student Preparation Card */}
       {Content ? (
