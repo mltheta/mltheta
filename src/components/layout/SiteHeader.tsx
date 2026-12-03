@@ -3,8 +3,21 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { BookOpen, GraduationCap, Info, Menu, X, ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Github,
+  GraduationCap,
+  Info,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from 'lucide-react';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
+import { useCompletedSlugs } from '@/lib/progress';
+import { toc } from '@/lib/toc';
 
 const NAV_ITEMS = [
   { href: '/learn', label: 'Curriculum', icon: GraduationCap, matchPrefix: '/learn' },
@@ -12,9 +25,16 @@ const NAV_ITEMS = [
   { href: '/about', label: 'About', icon: Info, matchPrefix: '/about' },
 ];
 
+const TOTAL_TOPICS = toc.reduce(
+  (acc, part) => acc + part.chapters.reduce((cAcc, ch) => cAcc + ch.subchapters.length, 0),
+  0
+);
+
 export function SiteHeader() {
-  const { toggle, isOpen } = useMobileNav();
+  const { toggle, isOpen, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
+  const completed = useCompletedSlugs();
   const pathname = usePathname();
+  const isHome = pathname === '/';
   const isLearningRoute = pathname.startsWith('/learn');
 
   return (
@@ -61,7 +81,37 @@ export function SiteHeader() {
 
       {/* Right Utility Actions */}
       <div className="ml-auto flex items-center gap-2">
-        {!isLearningRoute && (
+        {!isHome && (
+          <button
+            type="button"
+            onClick={toggleDesktopCollapsed}
+            title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                       text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors cursor-pointer"
+          >
+            {isDesktopCollapsed ? (
+              <PanelLeftOpen className="w-3.5 h-3.5 text-brand-600" />
+            ) : (
+              <PanelLeftClose className="w-3.5 h-3.5 text-stone-500" />
+            )}
+            <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
+          </button>
+        )}
+
+        {isLearningRoute ? (
+          <Link
+            href="/learn"
+            title="Topics completed"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
+                       bg-[#faf6eb] text-stone-800 border border-[#dbd1b5] hover:border-brand-300 transition-colors"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="tabular-nums">
+              {completed.size}/{TOTAL_TOPICS}
+            </span>
+          </Link>
+        ) : (
           <Link
             href="/learn"
             className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold
@@ -71,6 +121,19 @@ export function SiteHeader() {
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
+
+        <a
+          href="https://github.com/mltheta/mltheta"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View on GitHub"
+          aria-label="View MLTheta on GitHub"
+          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                     text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors"
+        >
+          <Github className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">GitHub</span>
+        </a>
 
         {/* Mobile Menu Button */}
         <button
