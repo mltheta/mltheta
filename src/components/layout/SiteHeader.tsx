@@ -98,18 +98,18 @@ export function SiteHeader() {
             </a>
           </nav>
 
-          {/* Demo switcher: Guest vs Signed-in */}
+          {/* Demo switcher: Guest Login vs Signed-in */}
           <button
             type="button"
             onClick={toggleViewMode}
-            title="Demo switch: guest homepage vs signed-in homepage"
+            title="Switch between guest view and signed-in demo view"
             className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
               isDark
                 ? 'border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff]'
                 : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'
             }`}
           >
-            {isSignedIn ? 'View: Signed in' : 'View: Guest'}
+            {isSignedIn ? 'Signed in (Demo)' : 'Guest Login'}
           </button>
 
           {/* Language Toggle */}

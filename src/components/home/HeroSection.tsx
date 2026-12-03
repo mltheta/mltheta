@@ -193,15 +193,32 @@ export function HeroSection() {
     >
       <div className="w-full max-w-[1180px] mx-auto px-5 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 items-center">
         <div>
+          {isSignedIn && (
+            <div className="text-[#8b93a8] mb-3 flex flex-wrap items-center gap-3 text-sm">
+              <span>{t('greet')}</span>
+              <span className="bg-[#10131d] border border-[#1f2433] px-3 py-0.5 rounded-full text-xs text-[#e8ebf4]">
+                {t('streak')}
+              </span>
+            </div>
+          )}
+
+          <h1
+            className={`font-extrabold leading-[1.06] tracking-[-0.035em] mb-3.5 text-[#e8ebf4] ${
+              isSignedIn
+                ? 'text-[clamp(30px,4.5vw,52px)]'
+                : 'text-[clamp(40px,6.5vw,74px)]'
+            }`}
+          >
+            {t('hero_h1_pre')}{' '}
+            <span className="text-[#7aa2ff]">{t('hero_h1_acc')}</span>
+          </h1>
+
+          <p className="text-[#8b93a8] text-base sm:text-lg max-w-[480px] mb-6 leading-relaxed">
+            {t('hero_p')}
+          </p>
+
           {!isSignedIn ? (
-            <div>
-              <h1 className="text-[clamp(40px,6.5vw,74px)] font-extrabold leading-[1.04] tracking-[-0.035em] mb-4 text-[#e8ebf4]">
-                {t('hero_h1_pre')}{' '}
-                <span className="text-[#7aa2ff]">{t('hero_h1_acc')}</span>
-              </h1>
-              <p className="text-[#8b93a8] text-lg sm:text-xl max-w-[480px] mb-7 leading-relaxed">
-                {t('hero_p')}
-              </p>
+            <>
               <div className="flex flex-wrap gap-3">
                 <a
                   href="#plan"
@@ -225,47 +242,39 @@ export function HeroSection() {
                 </span>
                 <span>EN · বাংলা</span>
               </div>
-            </div>
+            </>
           ) : (
-            <div>
-              <div className="text-[#8b93a8] mb-3.5 flex flex-wrap items-center gap-3 text-sm">
-                <span>{t('greet')}</span>
-                <span className="bg-[#10131d] border border-[#1f2433] px-3 py-0.5 rounded-full text-xs text-[#e8ebf4]">
-                  {t('streak')}
+            <div className="bg-[#10131d] border border-[#1f2433] rounded-[20px] p-5 max-w-[480px]">
+              <small className="text-[#7aa2ff] font-bold tracking-widest text-xs">
+                {t('today')}
+              </small>
+              <h2 className="text-[clamp(24px,3.2vw,34px)] font-bold my-1.5 text-[#e8ebf4]">
+                Eigenvectors
+              </h2>
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                  📖 Read
+                </span>
+                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                  🧪 Simulate
+                </span>
+                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                  ✅ Quiz
                 </span>
               </div>
-              <div className="bg-[#10131d] border border-[#1f2433] rounded-[20px] p-6 max-w-[480px]">
-                <small className="text-[#7aa2ff] font-bold tracking-widest text-xs">
-                  {t('today')}
-                </small>
-                <h2 className="text-[clamp(28px,4vw,42px)] font-bold my-2 text-[#e8ebf4]">
-                  Eigenvectors
-                </h2>
-                <div className="flex flex-wrap gap-2 mb-5">
-                  <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
-                    📖 Read
-                  </span>
-                  <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
-                    🧪 Simulate
-                  </span>
-                  <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
-                    ✅ Quiz
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href="/learn/math-foundations/linear-algebra/eigenvalues-eigenvectors"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_24px_rgba(122,162,255,0.45)] transition-all"
-                  >
-                    {t('cont')}
-                  </Link>
-                  <a
-                    href="#plan"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] transition-all"
-                  >
-                    {t('viewplan')}
-                  </a>
-                </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/learn/math-foundations/linear-algebra/eigenvalues-eigenvectors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_24px_rgba(122,162,255,0.45)] transition-all"
+                >
+                  {t('cont')}
+                </Link>
+                <a
+                  href="#plan"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] transition-all"
+                >
+                  {t('viewplan')}
+                </a>
               </div>
             </div>
           )}
