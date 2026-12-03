@@ -282,15 +282,70 @@ export function HeroSection() {
           )}
         </div>
 
-        {/* Live 3D Neural Network Stage (with placeholder fallback) */}
+        {/* Live 3D Neural Network Stage */}
         <div className="relative h-[340px] sm:h-[440px] lg:h-[min(62vh,540px)]">
           {!webglReady && (
-            <div className="absolute inset-0 rounded-2xl border border-dashed border-[#1f2433] bg-[#10131d]/70 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
-              <div className="w-24 h-24 rounded-full border border-[#7aa2ff]/30 bg-[#7aa2ff]/10 flex items-center justify-center mb-3">
-                <div className="w-10 h-10 rounded-full bg-[#7aa2ff]/40 shadow-[0_0_24px_rgba(122,162,255,0.45)]" />
-              </div>
-              <p className="text-sm font-semibold text-[#e8ebf4]">Interactive 3D Neural Network</p>
-              <p className="text-xs text-[#8b93a8] mt-1">3D scene placeholder · WebGL canvas</p>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            >
+              <svg
+                viewBox="0 0 360 240"
+                className="w-full max-w-[380px] h-auto opacity-80"
+                fill="none"
+              >
+                <defs>
+                  <radialGradient id="mlt-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#7aa2ff" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#7aa2ff" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="180" cy="120" r="105" fill="url(#mlt-glow)" />
+                {/* Subtle neural-layer connections */}
+                {[
+                  [60, 70, 145, 55],
+                  [60, 70, 145, 120],
+                  [60, 120, 145, 55],
+                  [60, 120, 145, 120],
+                  [60, 120, 145, 185],
+                  [60, 170, 145, 120],
+                  [60, 170, 145, 185],
+                  [145, 55, 225, 80],
+                  [145, 120, 225, 80],
+                  [145, 120, 225, 160],
+                  [145, 185, 225, 160],
+                  [225, 80, 300, 120],
+                  [225, 160, 300, 120],
+                ].map(([x1, y1, x2, y2], idx) => (
+                  <line
+                    key={idx}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke="#7aa2ff"
+                    strokeOpacity="0.22"
+                    strokeWidth="1.25"
+                  />
+                ))}
+                {/* Nodes */}
+                {[
+                  [60, 70],
+                  [60, 120],
+                  [60, 170],
+                  [145, 55],
+                  [145, 120],
+                  [145, 185],
+                  [225, 80],
+                  [225, 160],
+                  [300, 120],
+                ].map(([cx, cy], idx) => (
+                  <g key={idx}>
+                    <circle cx={cx} cy={cy} r="10" fill="#7aa2ff" fillOpacity="0.14" />
+                    <circle cx={cx} cy={cy} r="4.5" fill="#7aa2ff" />
+                  </g>
+                ))}
+              </svg>
             </div>
           )}
           <canvas
