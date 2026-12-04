@@ -297,7 +297,12 @@ function SimCard({ def }: { def: SimDef }) {
         className="w-full h-[150px] block bg-[#0b0e17] rounded-[10px] touch-none"
       />
       <div className="flex items-center justify-between gap-2 mt-3">
-        <h3 className="text-base font-bold text-[#e8ebf4]">{def.name}</h3>
+        <Link
+          href={`/simulate/${def.cid}`}
+          className="text-base font-bold text-[#e8ebf4] hover:text-[#7aa2ff] transition-colors"
+        >
+          {def.name}
+        </Link>
         {concept && (
           <Link
             href={concept.learnHref}
@@ -323,6 +328,12 @@ function SimCard({ def }: { def: SimDef }) {
         >
           {inPlan ? '✓ In plan' : '+ Add to plan'}
         </button>
+        <Link
+          href={`/simulate/${def.cid}`}
+          className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] transition-colors"
+        >
+          Sandbox →
+        </Link>
       </div>
     </div>
   );
