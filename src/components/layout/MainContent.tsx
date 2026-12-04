@@ -4,7 +4,12 @@ import { usePathname } from 'next/navigation';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 
 export function isFullBleedRoute(pathname: string) {
-  return pathname === '/' || pathname === '/plan' || pathname.startsWith('/simulate');
+  return (
+    pathname === '/' ||
+    pathname === '/plan' ||
+    pathname.startsWith('/simulate') ||
+    pathname.startsWith('/embed')
+  );
 }
 
 export function MainContent({ children }: { children: React.ReactNode }) {

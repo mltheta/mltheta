@@ -26,6 +26,19 @@ export function SimulationSandbox({ simId, embed = false }: SimulationSandboxPro
   const [running, setRunning] = useState(true);
   const [param, setParam] = useState(sim.paramDefault);
   const [readout, setReadout] = useState('');
+  const [copiedEmbed, setCopiedEmbed] = useState(false);
+
+  const copyEmbedCode = async () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ml204.online';
+    const snippet = `<iframe src="${origin}/embed/simulate/${simId}" width="100%" height="420" style="border:0;border-radius:16px;" loading="lazy"></iframe>`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopiedEmbed(true);
+      setTimeout(() => setCopiedEmbed(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   useEffect(() => {
     paramRef.current = param;
@@ -316,6 +329,13 @@ export function SimulationSandbox({ simId, embed = false }: SimulationSandboxPro
               </div>
 
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={copyEmbedCode}
+                  className="px-4 py-2 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
+                >
+                  {copiedEmbed ? '✓ Copied iframe' : '</> Copy embed code'}
+                </button>
                 <button
                   type="button"
                   onClick={() => addToPlan(sim.conceptId)}

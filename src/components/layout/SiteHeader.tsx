@@ -20,6 +20,7 @@ export function SiteHeader() {
   const { lang, toggleLang, t, isSignedIn, toggleViewMode } = useAppState();
   const completed = useCompletedSlugs();
   const pathname = usePathname();
+  if (pathname.startsWith('/embed')) return null;
   const isDark = isFullBleedRoute(pathname);
   const isLearningRoute = pathname.startsWith('/learn');
 
