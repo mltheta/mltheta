@@ -211,7 +211,7 @@ const SIM_DEFS: SimDef[] = [
 ];
 
 function SimCard({ def }: { def: SimDef }) {
-  const { addToPlan, selectedPlanIds } = useAppState();
+  const { t, addToPlan, selectedPlanIds } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);
   const [running, setRunning] = useState(true);
@@ -303,7 +303,7 @@ function SimCard({ def }: { def: SimDef }) {
             href={concept.learnHref}
             className="text-xs text-[#7aa2ff] hover:underline flex-shrink-0"
           >
-            Concept →
+            {t('sim_concept')}
           </Link>
         )}
       </div>
@@ -314,14 +314,14 @@ function SimCard({ def }: { def: SimDef }) {
           onClick={toggleRun}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#7aa2ff] text-[#0a0c13] cursor-pointer"
         >
-          {running ? '⏸ Pause' : '▶ Run'}
+          {running ? t('sim_pause') : t('sim_run')}
         </button>
         <button
           type="button"
           onClick={handleAddToPlan}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
         >
-          {inPlan ? '✓ In plan' : '+ Add to plan'}
+          {inPlan ? t('sim_in_plan') : t('add_to_plan')}
         </button>
       </div>
     </div>

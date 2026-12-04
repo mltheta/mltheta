@@ -198,7 +198,7 @@ export function PlanSection() {
             <h3 className="text-base font-bold text-[#e8ebf4]">2 · {t('tl')}</h3>
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 mt-2.5 mb-4">
               <label className="text-xs text-[#8b93a8] flex flex-col gap-1">
-                Start
+                {t('plan_start')}
                 <input
                   type="date"
                   value={startDate}
@@ -207,7 +207,7 @@ export function PlanSection() {
                 />
               </label>
               <label className="text-xs text-[#8b93a8] flex flex-col gap-1">
-                Time
+                {t('plan_time')}
                 <input
                   type="time"
                   value={time}
@@ -216,7 +216,7 @@ export function PlanSection() {
                 />
               </label>
               <label className="text-xs text-[#8b93a8] flex flex-col gap-1">
-                Minutes
+                {t('plan_minutes')}
                 <select
                   value={minutes}
                   onChange={(e) => setMinutes(e.target.value)}
@@ -233,7 +233,7 @@ export function PlanSection() {
 
             <label className="text-xs text-[#8b93a8] flex flex-col gap-1">
               <span>
-                Sessions per week: <b className="text-[#e8ebf4]">{sessionsPerWeek}</b>
+                {t('plan_sessions_week')} <b className="text-[#e8ebf4]">{sessionsPerWeek}</b>
               </span>
               <input
                 type="range"
@@ -257,7 +257,7 @@ export function PlanSection() {
                   </b>
                 </>
               ) : (
-                'Pick at least one topic.'
+                t('plan_pick_one')
               )}
             </div>
 
@@ -277,7 +277,7 @@ export function PlanSection() {
                       {lang === 'bn' ? concept?.nameBn ?? item.id : concept?.name ?? item.id}
                       {item.isPrereq && (
                         <em className="not-italic text-[11px] text-[#8b93a8] border border-[#1f2433] rounded-full px-2 ml-1.5">
-                          prerequisite
+                          {t('plan_prereq')}
                         </em>
                       )}
                     </span>

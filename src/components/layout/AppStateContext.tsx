@@ -39,7 +39,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const savedLang = localStorage.getItem(LANG_KEY);
+      const savedLang =
+        localStorage.getItem(LANG_KEY) ||
+        localStorage.getItem('mltheta:language') ||
+        localStorage.getItem('ml204:language') ||
+        localStorage.getItem('mlens:language');
       if (savedLang === 'en' || savedLang === 'bn') {
         setLang(savedLang);
         document.documentElement.lang = savedLang;
@@ -62,6 +66,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
       try {
         localStorage.setItem(LANG_KEY, next);
+        localStorage.setItem('mltheta:language', next);
       } catch {
         // ignore
       }
