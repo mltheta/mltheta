@@ -7,7 +7,7 @@ import { CommunityAndFooter } from '@/components/home/CommunityAndFooter';
 
 export default function HomePage() {
   return (
-    <div className="bg-[#0a0c13] text-[#e8ebf4]">
+    <div className="bg-[#f4eed9] text-stone-900 dark:bg-[#0a0c13] dark:text-[#e8ebf4]">
       <HeroSection />
       <TryItSection />
       <PlanSection />

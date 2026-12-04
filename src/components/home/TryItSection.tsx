@@ -318,32 +318,32 @@ export function TryItSection() {
 
   return (
     <>
-      <section id="try" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
+      <section id="try" className="py-14 sm:py-20 scroll-mt-[var(--header-height)] border-t border-[#e5ddc4] dark:border-[#1f2433]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
-          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
             {t('try_h')}
           </h2>
-          <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('try_p')}</p>
+          <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('try_p')}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Card 1 */}
-            <div className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4">
-              <h3 className="text-base font-semibold mb-2.5 text-[#e8ebf4]">{t('c1')}</h3>
+            <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 shadow-2xs">
+              <h3 className="text-base font-semibold mb-2.5 text-stone-900 dark:text-[#e8ebf4]">{t('c1')}</h3>
               <canvas
                 ref={c1Ref}
-                className="w-full h-[190px] block bg-[#0b0e17] rounded-[10px] touch-none cursor-grab"
+                className="w-full h-[190px] block bg-[#0f1320] rounded-[10px] touch-none cursor-grab"
               />
-              <div className="mt-2.5 text-sm text-[#7aa2ff] font-medium tabular-nums min-h-[22px]">
+              <div className="mt-2.5 text-sm text-brand-700 dark:text-[#7aa2ff] font-medium tabular-nums min-h-[22px]">
                 {dotRead}
               </div>
             </div>
 
             {/* Card 2 */}
-            <div className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4">
-              <h3 className="text-base font-semibold mb-2.5 text-[#e8ebf4]">{t('c2')}</h3>
+            <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 shadow-2xs">
+              <h3 className="text-base font-semibold mb-2.5 text-stone-900 dark:text-[#e8ebf4]">{t('c2')}</h3>
               <canvas
                 ref={c2Ref}
-                className="w-full h-[190px] block bg-[#0b0e17] rounded-[10px] touch-none"
+                className="w-full h-[190px] block bg-[#0f1320] rounded-[10px] touch-none"
               />
               <input
                 type="range"
@@ -352,20 +352,20 @@ export function TryItSection() {
                 step={0.01}
                 value={lr}
                 onChange={(e) => setLr(parseFloat(e.target.value))}
-                className="w-full accent-[#7aa2ff] mt-2 cursor-pointer"
+                className="w-full accent-brand-600 dark:accent-[#7aa2ff] mt-2 cursor-pointer"
                 aria-label="Learning rate"
               />
-              <div className="mt-2 text-sm text-[#8b93a8] tabular-nums min-h-[22px]">
-                lr = <b className="text-[#7aa2ff]">{lr.toFixed(2)}</b> · {lrStatus}
+              <div className="mt-2 text-sm text-stone-600 dark:text-[#8b93a8] tabular-nums min-h-[22px]">
+                lr = <b className="text-brand-700 dark:text-[#7aa2ff]">{lr.toFixed(2)}</b> · {lrStatus}
               </div>
             </div>
 
             {/* Card 3 */}
-            <div className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4">
-              <h3 className="text-base font-semibold mb-2.5 text-[#e8ebf4]">{t('c3')}</h3>
+            <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 shadow-2xs">
+              <h3 className="text-base font-semibold mb-2.5 text-stone-900 dark:text-[#e8ebf4]">{t('c3')}</h3>
               <canvas
                 ref={c3Ref}
-                className="w-full h-[190px] block bg-[#0b0e17] rounded-[10px] touch-none"
+                className="w-full h-[190px] block bg-[#0f1320] rounded-[10px] touch-none"
               />
               <input
                 type="range"
@@ -374,12 +374,12 @@ export function TryItSection() {
                 step={1}
                 value={angle}
                 onChange={(e) => setAngle(parseInt(e.target.value, 10))}
-                className="w-full accent-[#7aa2ff] mt-2 cursor-pointer"
+                className="w-full accent-brand-600 dark:accent-[#7aa2ff] mt-2 cursor-pointer"
                 aria-label="Angle in degrees"
               />
-              <div className="mt-2 text-sm text-[#8b93a8] tabular-nums min-h-[22px]">
-                θ = <b className="text-[#7aa2ff]">{angle}°</b> · sin θ ={' '}
-                <b className="text-[#7aa2ff]">{Math.sin(rad).toFixed(2)}</b>
+              <div className="mt-2 text-sm text-stone-600 dark:text-[#8b93a8] tabular-nums min-h-[22px]">
+                θ = <b className="text-brand-700 dark:text-[#7aa2ff]">{angle}°</b> · sin θ ={' '}
+                <b className="text-brand-700 dark:text-[#7aa2ff]">{Math.sin(rad).toFixed(2)}</b>
               </div>
             </div>
           </div>
@@ -391,32 +391,32 @@ export function TryItSection() {
         <div className="w-full max-w-[1180px] mx-auto px-5 grid grid-cols-1 md:grid-cols-3 gap-4">
           <a
             href="#plan"
-            className="relative bg-[#10131d] border border-[#1f2433] rounded-2xl p-6 hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all"
+            className="relative bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-6 hover:border-brand-400 dark:hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all shadow-2xs"
           >
             <div className="text-3xl mb-1.5">📅</div>
-            <h3 className="text-lg font-bold text-[#e8ebf4]">{t('nav_plan')}</h3>
-            <p className="text-sm text-[#8b93a8] mt-1">{t('pl1')}</p>
-            <span className="absolute right-5 top-6 text-[#7aa2ff] text-xl">→</span>
+            <h3 className="text-lg font-bold text-stone-900 dark:text-[#e8ebf4]">{t('nav_plan')}</h3>
+            <p className="text-sm text-stone-600 dark:text-[#8b93a8] mt-1">{t('pl1')}</p>
+            <span className="absolute right-5 top-6 text-brand-600 dark:text-[#7aa2ff] text-xl">→</span>
           </a>
 
           <a
             href="#simulate"
-            className="relative bg-[#10131d] border border-[#1f2433] rounded-2xl p-6 hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all"
+            className="relative bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-6 hover:border-brand-400 dark:hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all shadow-2xs"
           >
             <div className="text-3xl mb-1.5">🧪</div>
-            <h3 className="text-lg font-bold text-[#e8ebf4]">{t('nav_sim')}</h3>
-            <p className="text-sm text-[#8b93a8] mt-1">{t('pl2')}</p>
-            <span className="absolute right-5 top-6 text-[#7aa2ff] text-xl">→</span>
+            <h3 className="text-lg font-bold text-stone-900 dark:text-[#e8ebf4]">{t('nav_sim')}</h3>
+            <p className="text-sm text-stone-600 dark:text-[#8b93a8] mt-1">{t('pl2')}</p>
+            <span className="absolute right-5 top-6 text-brand-600 dark:text-[#7aa2ff] text-xl">→</span>
           </a>
 
           <a
             href="#learn"
-            className="relative bg-[#10131d] border border-[#1f2433] rounded-2xl p-6 hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all"
+            className="relative bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-6 hover:border-brand-400 dark:hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all shadow-2xs"
           >
             <div className="text-3xl mb-1.5">📖</div>
-            <h3 className="text-lg font-bold text-[#e8ebf4]">{t('nav_learn')}</h3>
-            <p className="text-sm text-[#8b93a8] mt-1">{t('pl3')}</p>
-            <span className="absolute right-5 top-6 text-[#7aa2ff] text-xl">→</span>
+            <h3 className="text-lg font-bold text-stone-900 dark:text-[#e8ebf4]">{t('nav_learn')}</h3>
+            <p className="text-sm text-stone-600 dark:text-[#8b93a8] mt-1">{t('pl3')}</p>
+            <span className="absolute right-5 top-6 text-brand-600 dark:text-[#7aa2ff] text-xl">→</span>
           </a>
         </div>
       </section>
