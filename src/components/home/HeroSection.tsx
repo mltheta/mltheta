@@ -4,12 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { CONCEPTS } from '@/lib/concepts';
+import { CONCEPTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 export function HeroSection() {
-  const { t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [webglReady, setWebglReady] = useState(false);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const nextConceptId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0] ?? 'eig';
+  const todayConcept = getConceptById(nextConceptId) ?? getConceptById('eig')!;
+  const allPlanDone =
+    orderedPlan.length > 0 &&
+    orderedPlan.every((id) => {
+      const c = getConceptById(id);
+      return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+    });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -252,25 +268,27 @@ export function HeroSection() {
           ) : (
             <div className="bg-[#10131d] border border-[#1f2433] rounded-[20px] p-5 max-w-[480px]">
               <small className="text-[#7aa2ff] font-bold tracking-widest text-xs">
-                {t('today')}
+                {allPlanDone ? 'PLAN COMPLETE' : t('today')}
               </small>
               <h2 className="text-[clamp(24px,3.2vw,34px)] font-bold my-1.5 text-[#e8ebf4]">
-                Eigenvectors
+                {lang === 'bn' ? todayConcept.nameBn : todayConcept.name}
               </h2>
               <div className="flex flex-wrap gap-2 mb-4">
                 <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
                   📖 Read
                 </span>
-                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
-                  🧪 Simulate
-                </span>
+                {todayConcept.hasSim && (
+                  <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                    🧪 Simulate
+                  </span>
+                )}
                 <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
                   ✅ Quiz
                 </span>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href="/learn/math-foundations/linear-algebra/eigenvalues-eigenvectors"
+                  href={todayConcept.learnHref}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_24px_rgba(122,162,255,0.45)] transition-all"
                 >
                   {t('cont')}

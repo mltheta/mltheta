@@ -8,8 +8,11 @@ import {
   CONCEPTS,
   CONCEPT_LINKS,
   SUBJECTS,
+  getConceptById,
+  orderWithPrerequisites,
   type SubjectId,
 } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 interface SelectedNodeInfo {
   id: string;
@@ -134,10 +137,24 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
 }
 
 export function LearnSection() {
-  const { lang, t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const resetRef = useRef<() => void>(() => {});
   const [selected, setSelected] = useState<SelectedNodeInfo | null>(null);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const doneInPlan = orderedPlan.filter((id) => {
+    const c = getConceptById(id);
+    return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+  }).length;
+  const planPct = orderedPlan.length > 0 ? Math.round((doneInPlan / orderedPlan.length) * 100) : 0;
+  const nextId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0];
+  const nextConcept = (nextId ? getConceptById(nextId) : null) ?? getConceptById('bp')!;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -389,11 +406,13 @@ export function LearnSection() {
         {isSignedIn && (
           <div className="flex flex-wrap justify-between items-center gap-3 bg-[#10131d] border border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-[#8b93a8]">
             <span>
-              Continue reading: <b className="text-[#e8ebf4]">Backprop</b> (60%) · Suggested next:{' '}
-              <b className="text-[#e8ebf4]">Attention</b>
+              Plan progress: <b className="text-[#e8ebf4]">{planPct}%</b> · Suggested next:{' '}
+              <b className="text-[#e8ebf4]">
+                {lang === 'bn' ? nextConcept.nameBn : nextConcept.name}
+              </b>
             </span>
             <Link
-              href="/learn"
+              href={nextConcept.learnHref}
               className="px-4 py-1.5 rounded-full font-semibold text-xs bg-[#7aa2ff] text-[#0a0c13]"
             >
               {t('cont')}

@@ -329,7 +329,10 @@ function SimCard({ def }: { def: SimDef }) {
 }
 
 export function SimulateSection() {
-  const { t, isSignedIn } = useAppState();
+  const { t, isSignedIn, selectedPlanIds } = useAppState();
+  const activeSimConcept =
+    selectedPlanIds.map((id) => getConceptById(id)).find((c) => c?.hasSim) ??
+    getConceptById('gd')!;
 
   return (
     <section
@@ -349,10 +352,10 @@ export function SimulateSection() {
         {isSignedIn && (
           <div className="flex flex-wrap justify-between items-center gap-3 bg-[#10131d] border border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-[#8b93a8]">
             <span>
-              Resume: <b className="text-[#e8ebf4]">Gradient descent</b> · lr = 0.4
+              Resume: <b className="text-[#e8ebf4]">{activeSimConcept.name}</b>
             </span>
             <Link
-              href="/learn/math-foundations/calculus/gradient-descent"
+              href={activeSimConcept.learnHref}
               className="px-4 py-1.5 rounded-full font-semibold text-xs bg-[#7aa2ff] text-[#0a0c13]"
             >
               Resume
