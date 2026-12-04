@@ -18,25 +18,28 @@ export function TryItSection() {
     if (isSignedIn) return;
     const cv = c1Ref.current;
     if (!cv) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = cv.clientWidth || 300;
-    const h = cv.clientHeight || 190;
-    cv.width = w * dpr;
-    cv.height = h * dpr;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
 
-    const O = { x: w / 2 - 20, y: h / 2 + 10 };
-    const U = 38;
+    let w = cv.clientWidth || 300;
+    let h = cv.clientHeight || 190;
     const A = { x: 2.2, y: 1.3 };
     const B = { x: 1.2, y: -1.8 };
     let sel: { x: number; y: number } | null = null;
 
-    const sx = (v: { x: number }) => O.x + v.x * U;
-    const sy = (v: { y: number }) => O.y - v.y * U;
+    const getMetrics = () => {
+      const O = { x: w / 2 - 20, y: h / 2 + 10 };
+      const U = Math.min(38, Math.max(24, w / 8.5));
+      return {
+        O,
+        U,
+        sx: (v: { x: number }) => O.x + v.x * U,
+        sy: (v: { y: number }) => O.y - v.y * U,
+      };
+    };
 
     const draw = () => {
+      const { O, U, sx, sy } = getMetrics();
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = '#1b2132';
       ctx.lineWidth = 1;
@@ -89,12 +92,23 @@ export function TryItSection() {
       setDotRead(`${prefix} = ${dot.toFixed(2)} · ${deg.toFixed(0)}°`);
     };
 
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = cv.clientWidth || 300;
+      h = cv.clientHeight || 190;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    };
+
     const getPos = (e: PointerEvent) => {
       const b = cv.getBoundingClientRect();
       return { x: (e.clientX - b.left) * (w / b.width), y: (e.clientY - b.top) * (h / b.height) };
     };
     const onDown = (e: PointerEvent) => {
       const p = getPos(e);
+      const { sx, sy } = getMetrics();
       const dA = Math.hypot(p.x - sx(A), p.y - sy(A));
       const dB = Math.hypot(p.x - sx(B), p.y - sy(B));
       sel = Math.min(dA, dB) < 28 ? (dA < dB ? A : B) : null;
@@ -103,6 +117,7 @@ export function TryItSection() {
     const onMove = (e: PointerEvent) => {
       if (!sel) return;
       const p = getPos(e);
+      const { O, U } = getMetrics();
       sel.x = Math.max(-3.5, Math.min(3.5, (p.x - O.x) / U));
       sel.y = Math.max(-2, Math.min(2, (O.y - p.y) / U));
       draw();
@@ -111,15 +126,20 @@ export function TryItSection() {
       sel = null;
     };
 
+    const ro = new ResizeObserver(resize);
+    ro.observe(cv);
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointermove', onMove);
     cv.addEventListener('pointerup', onUp);
-    draw();
+    cv.addEventListener('pointercancel', onUp);
+    resize();
 
     return () => {
+      ro.disconnect();
       cv.removeEventListener('pointerdown', onDown);
       cv.removeEventListener('pointermove', onMove);
       cv.removeEventListener('pointerup', onUp);
+      cv.removeEventListener('pointercancel', onUp);
     };
   }, [isSignedIn, lang]);
 
@@ -128,52 +148,60 @@ export function TryItSection() {
     if (isSignedIn) return;
     const cv = c2Ref.current;
     if (!cv) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = cv.clientWidth || 300;
-    const h = cv.clientHeight || 190;
-    cv.width = w * dpr;
-    cv.height = h * dpr;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
 
-    const X = (v: number) => w / 2 + v * (w / 9);
-    const Y = (v: number) => h - 10 - v * ((h - 20) / 16);
+    const draw = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = cv.clientWidth || 300;
+      const h = cv.clientHeight || 190;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = '#2a3250';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let v = -4; v <= 4.01; v += 0.1) {
-      if (v === -4) ctx.moveTo(X(v), Y(v * v));
-      else ctx.lineTo(X(v), Y(v * v));
-    }
-    ctx.stroke();
+      const X = (v: number) => w / 2 + v * (w / 9);
+      const Y = (v: number) => h - 10 - v * ((h - 20) / 16);
 
-    let p = 2.5;
-    const path = [p];
-    for (let i = 0; i < 14; i++) {
-      p = p - lr * 2 * p;
-      path.push(p);
-    }
-    const bad = lr > 1;
-    ctx.strokeStyle = bad ? '#ff6b7a' : '#7aa2ff';
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    path.forEach((v, i) => {
-      const px = Math.max(4, Math.min(w - 4, X(v)));
-      const py = Math.max(4, Math.min(h - 4, Y(v * v)));
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-
-    path.forEach((v) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#2a3250';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(Math.max(4, Math.min(w - 4, X(v))), Math.max(4, Math.min(h - 4, Y(v * v))), 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
+      for (let v = -4; v <= 4.01; v += 0.1) {
+        if (v === -4) ctx.moveTo(X(v), Y(v * v));
+        else ctx.lineTo(X(v), Y(v * v));
+      }
+      ctx.stroke();
+
+      let p = 2.5;
+      const path = [p];
+      for (let i = 0; i < 14; i++) {
+        p = p - lr * 2 * p;
+        path.push(p);
+      }
+      const bad = lr > 1;
+      ctx.strokeStyle = bad ? '#ff6b7a' : '#7aa2ff';
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      path.forEach((v, i) => {
+        const px = Math.max(4, Math.min(w - 4, X(v)));
+        const py = Math.max(4, Math.min(h - 4, Y(v * v)));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      path.forEach((v) => {
+        ctx.beginPath();
+        ctx.arc(Math.max(4, Math.min(w - 4, X(v))), Math.max(4, Math.min(h - 4, Y(v * v))), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const ro = new ResizeObserver(draw);
+    ro.observe(cv);
+    draw();
+    return () => ro.disconnect();
   }, [isSignedIn, lr]);
 
   // Card 3: Circle to sine wave
@@ -181,85 +209,93 @@ export function TryItSection() {
     if (isSignedIn) return;
     const cv = c3Ref.current;
     if (!cv) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = cv.clientWidth || 300;
-    const h = cv.clientHeight || 190;
-    cv.width = w * dpr;
-    cv.height = h * dpr;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
 
-    const a = (angle * Math.PI) / 180;
-    ctx.clearRect(0, 0, w, h);
-    const R = 46;
-    const cx = 60;
-    const cy = h / 2;
-    const wx = 126;
-    const ww = w - wx - 14;
+    const draw = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = cv.clientWidth || 300;
+      const h = cv.clientHeight || 190;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.strokeStyle = '#2a3250';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
+      const a = (angle * Math.PI) / 180;
+      ctx.clearRect(0, 0, w, h);
+      const R = Math.min(46, Math.max(32, w * 0.14));
+      const cx = R + 14;
+      const cy = h / 2;
+      const wx = cx + R + 18;
+      const ww = Math.max(60, w - wx - 14);
 
-    ctx.beginPath();
-    ctx.moveTo(wx, cy);
-    ctx.lineTo(wx + ww, cy);
-    ctx.stroke();
+      ctx.strokeStyle = '#2a3250';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
 
-    ctx.beginPath();
-    for (let d = 0; d <= 360; d += 4) {
-      const tRad = (d * Math.PI) / 180;
-      const px = wx + (d / 360) * ww;
-      const py = cy - Math.sin(tRad) * R;
-      if (d === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx, cy);
+      ctx.lineTo(wx + ww, cy);
+      ctx.stroke();
 
-    ctx.strokeStyle = '#7aa2ff';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let d = 0; d <= angle; d += 2) {
-      const tRad = (d * Math.PI) / 180;
-      const px = wx + (d / 360) * ww;
-      const py = cy - Math.sin(tRad) * R;
-      if (d === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+      ctx.beginPath();
+      for (let d = 0; d <= 360; d += 4) {
+        const tRad = (d * Math.PI) / 180;
+        const px = wx + (d / 360) * ww;
+        const py = cy - Math.sin(tRad) * R;
+        if (d === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
 
-    const py = cy - Math.sin(a) * R;
-    const pcx = cx + Math.cos(a) * R;
-    const wxp = wx + (angle / 360) * ww;
+      ctx.strokeStyle = '#7aa2ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let d = 0; d <= angle; d += 2) {
+        const tRad = (d * Math.PI) / 180;
+        const px = wx + (d / 360) * ww;
+        const py = cy - Math.sin(tRad) * R;
+        if (d === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pcx, py);
-    ctx.lineTo(wxp, py);
-    ctx.stroke();
-    ctx.setLineDash([]);
+      const py = cy - Math.sin(a) * R;
+      const pcx = cx + Math.cos(a) * R;
+      const wxp = wx + (angle / 360) * ww;
 
-    ctx.strokeStyle = '#ffb86b';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(pcx, py);
-    ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pcx, py);
+      ctx.lineTo(wxp, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    ctx.fillStyle = '#ffb86b';
-    ctx.beginPath();
-    ctx.arc(pcx, py, 6, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.strokeStyle = '#ffb86b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(pcx, py);
+      ctx.stroke();
 
-    ctx.fillStyle = '#7aa2ff';
-    ctx.beginPath();
-    ctx.arc(wxp, py, 6, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = '#ffb86b';
+      ctx.beginPath();
+      ctx.arc(pcx, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#7aa2ff';
+      ctx.beginPath();
+      ctx.arc(wxp, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const ro = new ResizeObserver(draw);
+    ro.observe(cv);
+    draw();
+    return () => ro.disconnect();
   }, [isSignedIn, angle]);
 
   if (isSignedIn) return null;
@@ -282,14 +318,14 @@ export function TryItSection() {
 
   return (
     <>
-      <section id="try" className="py-16 sm:py-20">
+      <section id="try" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
           <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
             {t('try_h')}
           </h2>
           <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('try_p')}</p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Card 1 */}
             <div className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4">
               <h3 className="text-base font-semibold mb-2.5 text-[#e8ebf4]">{t('c1')}</h3>

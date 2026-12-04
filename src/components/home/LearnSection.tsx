@@ -41,9 +41,22 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   const meta = SUBJECTS[subjectId];
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [inView, setInView] = useState(false);
   const count = CONCEPTS.filter((c) => c.subject === subjectId).length;
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '250px' }
+    );
+    io.observe(canvas);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     let renderer: THREE.WebGLRenderer;
@@ -95,7 +108,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
       mat.dispose();
       renderer.dispose();
     };
-  }, [meta.colorHex, subjectId]);
+  }, [meta.colorHex, subjectId, inView]);
 
   return (
     <a
@@ -298,7 +311,9 @@ export function LearnSection() {
       lx = e.clientX;
       ly = e.clientY;
       moved = 0;
-      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        canvas.setPointerCapture(e.pointerId);
+      }
     };
     const onMove = (e: PointerEvent) => {
       if (!down) return;
@@ -331,6 +346,7 @@ export function LearnSection() {
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
 
     let animId = 0;
     const loop = () => {
@@ -356,13 +372,14 @@ export function LearnSection() {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
     };
   }, []);
 
   return (
-    <section id="learn" className="py-16 sm:py-20">
+    <section id="learn" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
       <div className="w-full max-w-[1180px] mx-auto px-5">
         <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
           {t('nav_learn')}
@@ -387,35 +404,36 @@ export function LearnSection() {
         {/* 3D Concept Map */}
         <div
           id="map3d-box"
-          className="relative border border-[#1f2433] rounded-[20px] overflow-hidden"
+          className="scroll-mt-[calc(var(--header-height)+16px)] relative border border-[#1f2433] rounded-[20px] overflow-hidden"
           style={{ background: 'radial-gradient(ellipse at center, #12172a, #080a11)' }}
         >
           <canvas
             ref={canvasRef}
-            className="w-full h-[380px] sm:h-[min(70vh,580px)] block cursor-grab active:cursor-grabbing touch-none"
+            className="w-full h-[340px] sm:h-[min(70vh,580px)] block cursor-grab active:cursor-grabbing touch-pan-y lg:touch-none"
           />
 
-          {/* Legend */}
-          <div className="absolute top-3.5 left-3.5 flex gap-2 flex-wrap text-xs">
-            {Object.values(SUBJECTS).map((s) => (
-              <span
-                key={s.id}
-                className="inline-flex items-center gap-1.5 bg-[#0a0c13]/75 px-2.5 py-1 rounded-full border border-[#1f2433] text-[#e8ebf4]"
-              >
-                <i className="w-2 h-2 rounded-full" style={{ background: s.css }} />
-                {s.id}
-              </span>
-            ))}
-          </div>
+          {/* Legend & Zoom out bar */}
+          <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2">
+            <div className="pointer-events-auto flex gap-1.5 sm:gap-2 flex-wrap text-xs">
+              {Object.values(SUBJECTS).map((s) => (
+                <span
+                  key={s.id}
+                  className="inline-flex items-center gap-1.5 bg-[#0a0c13]/80 px-2.5 py-1 rounded-full border border-[#1f2433] text-[#e8ebf4]"
+                >
+                  <i className="w-2 h-2 rounded-full" style={{ background: s.css }} />
+                  {s.id}
+                </span>
+              ))}
+            </div>
 
-          {/* Zoom out */}
-          <button
-            type="button"
-            onClick={() => resetRef.current()}
-            className="absolute top-3.5 right-3.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] bg-[#0a0c13]/75 text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
-          >
-            {t('zoom_out')}
-          </button>
+            <button
+              type="button"
+              onClick={() => resetRef.current()}
+              className="pointer-events-auto shrink-0 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] bg-[#0a0c13]/80 text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors whitespace-nowrap"
+            >
+              {t('zoom_out')}
+            </button>
+          </div>
 
           {/* Inspector panel */}
           {selected && (

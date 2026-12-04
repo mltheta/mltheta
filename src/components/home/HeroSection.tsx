@@ -118,7 +118,9 @@ export function HeroSection() {
       down = true;
       lx = e.clientX;
       ly = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        canvas.setPointerCapture(e.pointerId);
+      }
     };
     const onMove = (e: PointerEvent) => {
       const b = canvas.getBoundingClientRect();
@@ -147,6 +149,7 @@ export function HeroSection() {
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
     canvas.addEventListener('pointerenter', onEnter);
     canvas.addEventListener('pointerleave', onLeave);
 
@@ -177,6 +180,7 @@ export function HeroSection() {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
       canvas.removeEventListener('pointerenter', onEnter);
       canvas.removeEventListener('pointerleave', onLeave);
       disposables.forEach((d) => d.dispose());
@@ -187,7 +191,7 @@ export function HeroSection() {
   return (
     <header
       id="top"
-      className="pt-20 md:pt-24 pb-12 min-h-[calc(100vh-var(--header-height))] flex items-center"
+      className="py-10 sm:py-14 lg:py-12 scroll-mt-[var(--header-height)] min-h-[calc(100vh-var(--header-height))] flex items-center"
       style={{
         background:
           'radial-gradient(ellipse at 75% 40%, rgba(122, 162, 255, 0.14), transparent 60%)',
@@ -283,7 +287,7 @@ export function HeroSection() {
         </div>
 
         {/* Live 3D Neural Network Stage */}
-        <div className="relative h-[340px] sm:h-[440px] lg:h-[min(62vh,540px)]">
+        <div className="relative h-[280px] sm:h-[380px] lg:h-[min(62vh,540px)]">
           {!webglReady && (
             <div
               aria-hidden="true"
@@ -350,7 +354,7 @@ export function HeroSection() {
           )}
           <canvas
             ref={canvasRef}
-            className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
+            className="w-full h-full block cursor-grab active:cursor-grabbing touch-pan-y lg:touch-none"
           />
           <div className="pointer-events-none absolute bottom-1.5 left-0 right-0 text-center text-xs text-[#8b93a8]">
             {t('hint')}

@@ -99,7 +99,7 @@ export function PlanSection() {
   const dateFmt: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
 
   return (
-    <section id="plan" className="py-16 sm:py-20">
+    <section id="plan" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
       <div className="w-full max-w-[1180px] mx-auto px-5">
         <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
           {t('nav_plan')}
@@ -133,7 +133,7 @@ export function PlanSection() {
               </a>
             </div>
 
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 mb-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">
               {[
                 { day: 'Mon', text: '✓ Vectors', state: 'done' },
                 { day: 'Tue', text: '✓ Dot product', state: 'done' },
@@ -145,7 +145,7 @@ export function PlanSection() {
               ].map((d) => (
                 <div
                   key={d.day}
-                  className={`bg-[#10131d] border rounded-xl p-2.5 text-xs min-h-[62px] ${
+                  className={`min-w-0 bg-[#10131d] border rounded-xl p-2.5 text-xs min-h-[62px] ${
                     d.state === 'now'
                       ? 'border-[#7aa2ff] text-[#e8ebf4]'
                       : d.state === 'done'
@@ -154,7 +154,9 @@ export function PlanSection() {
                   }`}
                 >
                   <small className="block opacity-70 mb-0.5">{d.day}</small>
-                  {d.text}
+                  <span className="block truncate" title={d.text}>
+                    {d.text}
+                  </span>
                 </div>
               ))}
             </div>
@@ -165,7 +167,7 @@ export function PlanSection() {
         {/* Interactive Planner */}
         <div
           id="planner"
-          className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-7"
+          className="scroll-mt-[calc(var(--header-height)+16px)] bg-[#10131d] border border-[#1f2433] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-7"
         >
           <div>
             <h3 className="text-base font-bold text-[#e8ebf4]">1 · {t('pk')}</h3>
@@ -183,7 +185,7 @@ export function PlanSection() {
                       backgroundColor: active ? color : 'transparent',
                       color: active ? '#0a0c13' : '#e8ebf4',
                     }}
-                    className={`px-3 py-1 rounded-full border text-xs transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 sm:py-1 rounded-full border text-xs transition-all cursor-pointer ${
                       active ? 'font-semibold' : 'hover:opacity-90'
                     }`}
                   >
@@ -194,7 +196,7 @@ export function PlanSection() {
             </div>
 
             <h3 className="text-base font-bold text-[#e8ebf4]">2 · {t('tl')}</h3>
-            <div className="flex flex-wrap gap-3 mt-2.5 mb-4">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 mt-2.5 mb-4">
               <label className="text-xs text-[#8b93a8] flex flex-col gap-1">
                 Start
                 <input

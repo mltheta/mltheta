@@ -19,7 +19,7 @@ export function CommunityAndFooter() {
   return (
     <>
       {/* Open Source */}
-      <section id="open" className="py-16 sm:py-20">
+      <section id="open" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
           <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
             {t('os_h')}
