@@ -7,6 +7,7 @@ import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { GITHUB_URL } from '@/lib/concepts';
+import { CommandSearch } from '@/components/layout/CommandSearch';
 import { useCompletedSlugs } from '@/lib/progress';
 import { toc } from '@/lib/toc';
 
@@ -140,6 +141,9 @@ export function SiteHeader() {
               </span>
             </Link>
           )}
+
+          {/* Global Quick Search */}
+          <CommandSearch isDark={isDark} />
 
           {/* Demo switcher: Guest Login vs Signed-in */}
           <button
