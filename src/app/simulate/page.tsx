@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import { SimulateSection } from '@/components/home/SimulateSection';
 import { CommunityAndFooter } from '@/components/home/CommunityAndFooter';
+
+export const metadata: Metadata = {
+  title: '3D Simulations — MLTheta',
+  description:
+    'Experiment with interactive 3D simulations for gradient descent, orbits, sorting algorithms, and wave interference.',
+};
 
 export default function SimulatePage() {
   return (
