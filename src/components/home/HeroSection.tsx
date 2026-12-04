@@ -113,6 +113,7 @@ export function HeroSection() {
     let down = false;
     let lx = 0;
     let ly = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onDown = (e: PointerEvent) => {
       down = true;
@@ -156,20 +157,24 @@ export function HeroSection() {
     let animId = 0;
     const loop = () => {
       animId = requestAnimationFrame(loop);
-      ty += hover ? 0.002 : 0.004;
+      if (!reducedMotion) {
+        ty += hover ? 0.002 : 0.004;
+      }
       group.rotation.y += (ty + mx * 0.6 - group.rotation.y) * 0.06;
       group.rotation.x += (tx + my * 0.5 - group.rotation.x) * 0.06;
-      pulses.forEach((p) => {
-        p.t += p.v * (hover ? 2.4 : 1);
-        if (p.t >= 1) {
-          p.t = 0;
-          const nb = edges.filter((e) => e[0] === p.e[1]);
-          p.e = nb.length
-            ? nb[Math.floor(Math.random() * nb.length)]
-            : edges[Math.floor(Math.random() * edges.length)];
-        }
-        p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
-      });
+      if (!reducedMotion) {
+        pulses.forEach((p) => {
+          p.t += p.v * (hover ? 2.4 : 1);
+          if (p.t >= 1) {
+            p.t = 0;
+            const nb = edges.filter((e) => e[0] === p.e[1]);
+            p.e = nb.length
+              ? nb[Math.floor(Math.random() * nb.length)]
+              : edges[Math.floor(Math.random() * edges.length)];
+          }
+          p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
+        });
+      }
       renderer.render(scene, camera);
     };
     loop();
