@@ -38,6 +38,13 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
   return { sp, tex, mat };
 }
 
+const SUBJECT_HREFS: Record<SubjectId, string> = {
+  Math: '/learn/math-foundations',
+  AI: '/learn/classical-ml',
+  CS: '/learn/programming-and-tools',
+  Physics: '/simulate',
+};
+
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   const meta = SUBJECTS[subjectId];
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -111,10 +118,9 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   }, [meta.colorHex, subjectId, inView]);
 
   return (
-    <a
-      href="#map3d-box"
-      className="bg-[#10131d] border border-[#1f2433] rounded-2xl overflow-hidden hover:-translate-y-1 transition-all block"
-      style={{ borderColor: undefined }}
+    <Link
+      href={SUBJECT_HREFS[subjectId]}
+      className="bg-[#10131d] border border-[#1f2433] rounded-2xl overflow-hidden hover:-translate-y-1 hover:border-[#7aa2ff] transition-all block"
     >
       <canvas ref={canvasRef} className="w-full h-[120px] block bg-[#0b0e17]" />
       <div className="p-3.5">
@@ -129,7 +135,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
           </span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -381,9 +387,17 @@ export function LearnSection() {
   return (
     <section id="learn" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
       <div className="w-full max-w-[1180px] mx-auto px-5">
-        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
-          {t('nav_learn')}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-2.5">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight text-[#e8ebf4]">
+            {t('nav_learn')}
+          </h2>
+          <Link
+            href="/learn"
+            className="text-sm font-semibold text-[#7aa2ff] hover:underline"
+          >
+            See all lessons →
+          </Link>
+        </div>
         <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('map_p')}</p>
 
         {isSignedIn && (

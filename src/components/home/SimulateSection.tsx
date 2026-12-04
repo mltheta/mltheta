@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { getConceptById } from '@/lib/concepts';
 
-interface SimDef {
+export interface SimDef {
   cid: string;
   name: string;
   sub: string;
   build: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => () => void;
 }
 
-const SIM_DEFS: SimDef[] = [
+export const SIM_DEFS: SimDef[] = [
   {
     cid: 'gd',
     name: 'Gradient descent',
@@ -210,7 +210,7 @@ const SIM_DEFS: SimDef[] = [
   },
 ];
 
-function SimCard({ def }: { def: SimDef }) {
+export function SimCard({ def }: { def: SimDef }) {
   const { addToPlan, selectedPlanIds } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);
@@ -341,9 +341,17 @@ export function SimulateSection() {
       }}
     >
       <div className="w-full max-w-[1180px] mx-auto px-5">
-        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
-          {t('nav_sim')}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-2.5">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight text-[#e8ebf4]">
+            {t('nav_sim')}
+          </h2>
+          <Link
+            href="/simulate"
+            className="text-sm font-semibold text-[#7aa2ff] hover:underline"
+          >
+            See all simulations →
+          </Link>
+        </div>
         <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('sim_p')}</p>
 
         {isSignedIn && (
