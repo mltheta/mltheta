@@ -17,10 +17,8 @@ export function MainContent({ children }: { children: React.ReactNode }) {
   return (
     <main
       className={`flex-1 min-w-0 ml-0 overflow-x-hidden transition-[margin] duration-300 ease-out ${
-        fullBleed
-          ? 'bg-[#0a0c13] text-[#e8ebf4]'
-          : `${shiftForSidebar ? 'md:ml-[var(--sidebar-width)]' : ''} bg-[#f4eed9]`
-      }`}
+        shiftForSidebar ? 'md:ml-[var(--sidebar-width)]' : ''
+      } bg-[#f4eed9] text-stone-900 dark:bg-[#0a0c13] dark:text-[#e8ebf4]`}
     >
       {children}
     </main>
