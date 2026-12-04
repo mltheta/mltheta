@@ -8,6 +8,8 @@ interface MobileNavContextType {
   open: () => void;
   close: () => void;
   toggle: () => void;
+  isDesktopCollapsed: boolean;
+  toggleDesktopCollapsed: () => void;
 }
 
 const MobileNavContext = createContext<MobileNavContextType>({
@@ -15,13 +17,28 @@ const MobileNavContext = createContext<MobileNavContextType>({
   open: () => {},
   close: () => {},
   toggle: () => {},
+  isDesktopCollapsed: false,
+  toggleDesktopCollapsed: () => {},
 });
+
+const COLLAPSE_KEY = 'mltheta_sidebar_collapsed';
 
 export function MobileNavProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const pathname = usePathname();
 
-  // Auto-close drawer on route change
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(COLLAPSE_KEY) === 'true') {
+        setIsDesktopCollapsed(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Auto-close mobile drawer on route change
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
@@ -38,6 +55,18 @@ export function MobileNavProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isOpen]);
 
+  const toggleDesktopCollapsed = () => {
+    setIsDesktopCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(COLLAPSE_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   return (
     <MobileNavContext.Provider
       value={{
@@ -45,6 +74,8 @@ export function MobileNavProvider({ children }: { children: React.ReactNode }) {
         open: () => setIsOpen(true),
         close: () => setIsOpen(false),
         toggle: () => setIsOpen((prev) => !prev),
+        isDesktopCollapsed,
+        toggleDesktopCollapsed,
       }}
     >
       {children}

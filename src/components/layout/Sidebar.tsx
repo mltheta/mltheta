@@ -1,9 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Compass,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
@@ -12,24 +25,110 @@ import { useCompletedSlugs } from '@/lib/progress';
 import { CURRENT_APP_VERSION } from '@/lib/appUpdater';
 
 export function Sidebar() {
-  const { isOpen, close } = useMobileNav();
+  const { isOpen, close, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
   const completed = useCompletedSlugs();
   const [search, setSearch] = useState('');
-  const hideDesktop = isFullBleedRoute(usePathname());
+  const [liveOnly, setLiveOnly] = useState(false);
+  const pathname = usePathname();
+  const hideDesktop = isFullBleedRoute(pathname);
 
-  // Total topics in TOC
-  const totalTopics = toc.reduce(
-    (acc, part) => acc + part.chapters.reduce((cAcc, chap) => cAcc + chap.subchapters.length, 0),
-    0
-  );
+  // Determine active part & chapter slugs from /learn/[part]/[chapter]/...
+  const { activePartSlug, activeChapterSlug } = useMemo(() => {
+    const parts = pathname.split('/').filter(Boolean);
+    return {
+      activePartSlug: parts[0] === 'learn' && parts[1] ? parts[1] : null,
+      activeChapterSlug: parts[0] === 'learn' && parts[2] ? parts[2] : null,
+    };
+  }, [pathname]);
+
+  // Collapsible Part & Chapter accordions
+  const [expandedParts, setExpandedParts] = useState<Record<string, boolean>>(() => ({
+    [activePartSlug ?? toc[0]?.slug ?? '']: true,
+  }));
+  const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>(() => ({
+    [activeChapterSlug ?? toc[0]?.chapters[0]?.slug ?? '']: true,
+  }));
+
+  useEffect(() => {
+    if (activePartSlug) {
+      setExpandedParts((prev) => ({ ...prev, [activePartSlug]: true }));
+    }
+    if (activeChapterSlug) {
+      setExpandedChapters((prev) => ({ ...prev, [activeChapterSlug]: true }));
+    }
+  }, [activePartSlug, activeChapterSlug]);
+
+  const togglePart = (slug: string) => {
+    setExpandedParts((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  };
+
+  const toggleChapter = (slug: string) => {
+    setExpandedChapters((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  };
+
+  // Total & live counts
+  const { totalTopics, liveTopics } = useMemo(() => {
+    let total = 0;
+    let live = 0;
+    for (const part of toc) {
+      for (const chap of part.chapters) {
+        total += chap.subchapters.length;
+        live += chap.subchapters.filter((s) => s.done).length;
+      }
+    }
+    return { totalTopics: total, liveTopics: live };
+  }, []);
+
   const doneCount = completed.size;
   const progressPct = totalTopics > 0 ? Math.round((doneCount / totalTopics) * 100) : 0;
 
-  // Filtered TOC based on search
   const query = search.trim().toLowerCase();
+
+  // Filter TOC by search query and liveOnly toggle
+  const filteredParts = useMemo(() => {
+    return toc
+      .map((part) => {
+        const filteredChapters = part.chapters
+          .map((chap) => {
+            const matchedSubs = chap.subchapters
+              .filter((sub) => (!liveOnly || Boolean(sub.done)))
+              .map((sub) => ({
+                sub,
+                match: matchesTopicSearch(part.title, chap.title, sub.title, sub.slug, query),
+              }))
+              .filter((item) => item.match.matched);
+            return { ...chap, matchedSubs };
+          })
+          .filter((chap) => chap.matchedSubs.length > 0);
+
+        const totalInPart = part.chapters.reduce((s, c) => s + c.subchapters.length, 0);
+        const liveInPart = part.chapters.reduce(
+          (s, c) => s + c.subchapters.filter((sub) => sub.done).length,
+          0
+        );
+
+        return { part, filteredChapters, totalInPart, liveInPart };
+      })
+      .filter((item) => item.filteredChapters.length > 0);
+  }, [query, liveOnly]);
 
   return (
     <>
+      {/* Floating Desktop Show Sidebar Button (when collapsed) */}
+      {!hideDesktop && isDesktopCollapsed && (
+        <button
+          type="button"
+          onClick={toggleDesktopCollapsed}
+          title="Show sidebar"
+          aria-label="Show sidebar"
+          className="hidden md:inline-flex items-center gap-1.5 fixed left-3 top-[calc(var(--header-height)+12px)] z-30
+                     px-2.5 py-2 rounded-xl bg-[#fcfaf2]/95 backdrop-blur border border-[#d4c6a0]
+                     text-stone-700 hover:text-brand-700 hover:border-brand-300 shadow-sm transition-all cursor-pointer"
+        >
+          <PanelLeftOpen className="w-4 h-4" />
+        </button>
+      )}
+
       {/* Mobile Dimmed Backdrop Overlay */}
       {isOpen && (
         <div
@@ -48,10 +147,14 @@ export function Sidebar() {
           shadow-2xl md:shadow-[1px_0_3px_0_rgba(0,0,0,0.03)]
           transition-transform duration-300 ease-out flex flex-col
           ${hideDesktop ? 'md:hidden' : ''}
-          ${isOpen ? 'translate-x-0' : `-translate-x-full ${hideDesktop ? '' : 'md:translate-x-0'}`}`}
+          ${
+            isOpen
+              ? 'translate-x-0'
+              : `-translate-x-full ${hideDesktop || isDesktopCollapsed ? '' : 'md:translate-x-0'}`
+          }`}
       >
         {/* Mobile Drawer Header (Hidden on Desktop) */}
-        <div className="flex items-center justify-between px-5 h-[var(--header-height)] border-b border-[#d4c6a0] md:hidden flex-shrink-0 bg-[#eae1c5]">
+        <div className="flex items-center justify-between px-4 h-[var(--header-height)] border-b border-[#d4c6a0] md:hidden flex-shrink-0 bg-[#eae1c5]">
           <Link href="/" onClick={close} className="flex items-center gap-2.5 font-bold text-stone-900">
             <Image
               src="/logo.png"
@@ -66,44 +169,103 @@ export function Sidebar() {
           </Link>
 
           <button
+            type="button"
             onClick={close}
-            className="p-2 -mr-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-[#ded1af] transition-colors"
+            className="p-2 -mr-1.5 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-[#ded1af] transition-colors"
             aria-label="Close menu"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Search & Quick Progress Header */}
-        <div className="p-3.5 border-b border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0 space-y-2.5">
-          {/* Search Box */}
-          <div className="relative">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search topics & concepts (e.g. rank, PCA)..."
-              className="w-full text-xs pl-7 pr-3 py-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb] text-stone-900
-                         focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white placeholder:text-stone-500"
-            />
-            <span className="absolute left-2.5 top-1.5 text-stone-400 text-xs">🔍</span>
-            {search && (
+        {/* Search, Filter, Progress & Desktop Collapse Header */}
+        <div className="p-3 border-b border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0 space-y-2.5">
+          {/* Search Box + Desktop Collapse Button */}
+          <div className="flex items-center gap-1.5">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search topics (e.g. PCA)..."
+                className="w-full text-xs pl-8 pr-7 py-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb] text-stone-900
+                           focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white placeholder:text-stone-500"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 p-0.5 rounded"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {!hideDesktop && (
               <button
-                onClick={() => setSearch('')}
-                className="absolute right-2 top-1.5 text-stone-500 hover:text-stone-800 text-xs"
+                type="button"
+                onClick={toggleDesktopCollapsed}
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+                className="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb]
+                           text-stone-600 hover:text-brand-700 hover:border-brand-300 transition-colors flex-shrink-0 cursor-pointer"
               >
-                ✕
+                <PanelLeftClose className="w-4 h-4" />
               </button>
             )}
+          </div>
+
+          {/* Compact Quick Links + Live Filter */}
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/learn"
+              onClick={close}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors ${
+                pathname === '/learn'
+                  ? 'bg-brand-50 text-brand-700 border-brand-200'
+                  : 'text-stone-800 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+              }`}
+            >
+              <Compass className="w-3 h-3 text-brand-600" />
+              <span>Directory</span>
+            </Link>
+            <Link
+              href="/resources"
+              onClick={close}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors ${
+                pathname === '/resources'
+                  ? 'bg-brand-50 text-brand-700 border-brand-200'
+                  : 'text-stone-800 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+              }`}
+            >
+              <BookOpen className="w-3 h-3 text-brand-600" />
+              <span>Resources</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setLiveOnly((v) => !v)}
+              title={`Show only live lessons (${liveTopics})`}
+              className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer ${
+                liveOnly
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'text-stone-700 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+              }`}
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Live</span>
+            </button>
           </div>
 
           {/* Mastery Progress Bar */}
           <div>
             <div className="flex justify-between items-center text-[11px] text-stone-700 mb-1">
-              <span className="font-semibold text-stone-900">Checklist Mastery</span>
-              <span className="font-mono text-brand-800 font-bold">{doneCount} / {totalTopics} ({progressPct}%)</span>
+              <span className="font-semibold text-stone-900">Progress</span>
+              <span className="font-mono text-brand-800 font-bold">
+                {doneCount}/{totalTopics} ({progressPct}%)
+              </span>
             </div>
             <div className="h-1.5 w-full bg-[#d2c49c] rounded-full overflow-hidden">
               <div
@@ -115,116 +277,212 @@ export function Sidebar() {
         </div>
 
         {/* Scrollable Navigation */}
-        <nav className="p-3 flex-1 overflow-y-auto">
-          {/* Quick links to curriculum and resources */}
-          <div className="pb-2.5 mb-2 border-b border-[#d4c6a0] space-y-1.5">
-            <Link
-              href="/learn"
-              onClick={close}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-stone-900 bg-[#f5eed7] hover:bg-[#ded1af] hover:text-brand-700 rounded-lg border border-[#d2c49c] transition-colors group shadow-2xs"
-            >
-              <span>🧭</span>
-              <span>All Curriculum Directory</span>
-              <span className="ml-auto text-stone-400 group-hover:text-brand-700">→</span>
-            </Link>
-            <Link
-              href="/resources"
-              onClick={close}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-stone-900 bg-[#f5eed7] hover:bg-[#ded1af] hover:text-brand-700 rounded-lg border border-[#d2c49c] transition-colors group shadow-2xs"
-            >
-              <span>📚</span>
-              <span>Resources & GitHub Code</span>
-              <span className="ml-auto text-stone-400 group-hover:text-brand-700">→</span>
-            </Link>
-          </div>
+        <nav aria-label="Curriculum navigation" className="p-2.5 flex-1 overflow-y-auto">
+          {filteredParts.length === 0 ? (
+            <div className="text-center py-8 px-3">
+              <p className="text-xs font-semibold text-stone-700">
+                No topics matched &ldquo;{search}&rdquo;
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setLiveOnly(false);
+                }}
+                className="mt-2.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#f5eed7] text-brand-700 border border-[#d2c49c] hover:bg-[#ded1af] transition-colors cursor-pointer"
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredParts.map(({ part, filteredChapters, totalInPart, liveInPart }) => {
+                const isPartExpanded = Boolean(query) || liveOnly || Boolean(expandedParts[part.slug]);
+                const isPartActive = pathname === `/learn/${part.slug}`;
 
-          {toc.map((part) => {
-            // Check if matches query (TOC titles + inner lesson headings/keywords)
-            const filteredChapters = part.chapters.map((chap) => {
-              const matchedSubs = chap.subchapters
-                .map((sub) => ({
-                  sub,
-                  match: matchesTopicSearch(part.title, chap.title, sub.title, sub.slug, query),
-                }))
-                .filter((item) => item.match.matched);
-              return { ...chap, matchedSubs };
-            }).filter((chap) => chap.matchedSubs.length > 0);
+                return (
+                  <div
+                    key={part.slug}
+                    className="rounded-xl border border-[#d4c6a0]/85 bg-[#f5eed7]/50 overflow-hidden"
+                  >
+                    {/* Part Accordion Header */}
+                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-[#eae1c5]/75">
+                      <button
+                        type="button"
+                        onClick={() => togglePart(part.slug)}
+                        aria-expanded={isPartExpanded}
+                        className="flex items-center gap-2 text-left flex-1 min-w-0 py-0.5 px-1 rounded hover:bg-[#ded1af]/60 transition-colors cursor-pointer"
+                      >
+                        <span className="w-5 h-5 rounded-md bg-[#ded1af] text-stone-700 font-mono text-[10px] font-bold grid place-items-center flex-shrink-0">
+                          {part.number}
+                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-800 truncate">
+                          {part.title}
+                        </span>
+                      </button>
 
-            if (query && filteredChapters.length === 0) return null;
-
-            return (
-              <div key={part.slug} className="mb-3">
-                {/* Part heading */}
-                <Link
-                  href={`/learn/${part.slug}`}
-                  onClick={close}
-                  className="flex items-center gap-2 px-2.5 py-1.5 text-stone-800 hover:text-brand-700 hover:bg-[#ded1af] rounded-lg transition-colors group"
-                >
-                  <span className="text-sm">{part.icon}</span>
-                  <span className="text-[11px] font-bold uppercase tracking-wider group-hover:text-brand-700">
-                    {part.title}
-                  </span>
-                </Link>
-
-                {/* Chapters */}
-                {filteredChapters.map((chapter) => (
-                  <div key={chapter.slug} className="mt-1 mb-2">
-                    <Link
-                      href={`/learn/${part.slug}/${chapter.slug}`}
-                      onClick={close}
-                      className="block px-5 py-0.5 text-[11px] font-semibold text-stone-600 hover:text-brand-700 transition-colors uppercase tracking-wide"
-                    >
-                      {chapter.title}
-                    </Link>
-
-                    <div className="space-y-0.5 mt-0.5">
-                      {chapter.matchedSubs.map(({ sub, match }) => {
-                        const isDone = completed.has(sub.slug);
-                        const inner = query ? match.innerMatch : null;
-                        const href = inner?.anchor
-                          ? `/learn/${part.slug}/${chapter.slug}/${sub.slug}#${inner.anchor}`
-                          : `/learn/${part.slug}/${chapter.slug}/${sub.slug}`;
-
-                        return (
-                          <Link
-                            key={sub.slug}
-                            href={href}
-                            onClick={close}
-                            className={`flex items-start gap-2 px-6 py-1.5 text-xs rounded-lg transition-colors group ${
-                              isDone
-                                ? 'text-stone-900 font-medium hover:bg-emerald-100/70'
-                                : 'text-stone-700 hover:text-brand-700 hover:bg-[#ded1af]'
+                      <div className="flex items-center gap-0.5 flex-shrink-0">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums ${
+                            liveInPart > 0
+                              ? 'bg-emerald-100/85 text-emerald-800'
+                              : 'bg-stone-200/70 text-stone-500'
+                          }`}
+                          title={`${liveInPart} of ${totalInPart} topics live`}
+                        >
+                          {liveInPart}/{totalInPart}
+                        </span>
+                        <Link
+                          href={`/learn/${part.slug}`}
+                          onClick={close}
+                          title={`Open ${part.title}`}
+                          aria-label={`Open ${part.title}`}
+                          className={`p-1 rounded transition-colors ${
+                            isPartActive
+                              ? 'text-brand-700 bg-brand-100'
+                              : 'text-stone-500 hover:text-brand-700 hover:bg-[#ded1af]'
+                          }`}
+                        >
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => togglePart(part.slug)}
+                          aria-label={isPartExpanded ? `Collapse ${part.title}` : `Expand ${part.title}`}
+                          className="p-1 rounded text-stone-500 hover:text-stone-800 hover:bg-[#ded1af] transition-colors cursor-pointer"
+                        >
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                              isPartExpanded ? 'rotate-180' : ''
                             }`}
-                          >
-                            {isDone ? (
-                              <span className="w-4 h-4 mt-0.5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                                ✓
-                              </span>
-                            ) : (
-                              <span className="w-1.5 h-1.5 mt-1.5 rounded-full bg-stone-400 group-hover:bg-brand-500 flex-shrink-0 ml-1.5" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <span className="block truncate">{sub.title}</span>
-                              {inner && (
-                                <span className="block text-[10px] text-brand-700 truncate mt-0.5">
-                                  ↳ {inner.type === 'section' ? `Section: ${inner.label}` : inner.type === 'keyword' ? `Covers: ${inner.label}` : inner.label}
-                                </span>
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Collapsible Chapters */}
+                    {isPartExpanded && (
+                      <div className="divide-y divide-[#d4c6a0]/50 border-t border-[#d4c6a0]/60">
+                        {filteredChapters.map((chapter) => {
+                          const isChapExpanded =
+                            Boolean(query) || liveOnly || Boolean(expandedChapters[chapter.slug]);
+                          const isChapActive = pathname === `/learn/${part.slug}/${chapter.slug}`;
+
+                          return (
+                            <div key={chapter.slug} className="py-1">
+                              <div className="flex items-center justify-between gap-1 px-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleChapter(chapter.slug)}
+                                  aria-expanded={isChapExpanded}
+                                  className={`flex items-center gap-1.5 text-left flex-1 min-w-0 py-1 px-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                                    isChapActive
+                                      ? 'text-brand-700'
+                                      : 'text-stone-700 hover:text-brand-700'
+                                  }`}
+                                >
+                                  <ChevronDown
+                                    className={`w-3 h-3 text-stone-400 flex-shrink-0 transition-transform duration-150 ${
+                                      isChapExpanded ? '' : '-rotate-90'
+                                    }`}
+                                  />
+                                  <span className="truncate">{chapter.title}</span>
+                                </button>
+                                <Link
+                                  href={`/learn/${part.slug}/${chapter.slug}`}
+                                  onClick={close}
+                                  title={`Open ${chapter.title}`}
+                                  className="p-1 text-stone-400 hover:text-brand-700 rounded flex-shrink-0"
+                                >
+                                  <ArrowUpRight className="w-3 h-3" />
+                                </Link>
+                              </div>
+
+                              {isChapExpanded && (
+                                <div className="space-y-0.5 px-2 pb-1.5 pt-0.5">
+                                  {chapter.matchedSubs.map(({ sub, match }) => {
+                                    const isUserDone = completed.has(sub.slug);
+                                    const isLive = Boolean(sub.done);
+                                    const basePath = `/learn/${part.slug}/${chapter.slug}/${sub.slug}`;
+                                    const isActive = pathname === basePath;
+                                    const inner = query ? match.innerMatch : null;
+                                    const href = inner?.anchor ? `${basePath}#${inner.anchor}` : basePath;
+
+                                    return (
+                                      <Link
+                                        key={sub.slug}
+                                        href={href}
+                                        onClick={close}
+                                        className={`flex items-start gap-2 px-2.5 py-1.5 text-xs rounded-lg transition-colors group ${
+                                          isActive
+                                            ? 'bg-brand-50 text-brand-700 font-semibold border border-brand-200/90 shadow-2xs'
+                                            : isUserDone
+                                            ? 'text-stone-900 font-medium hover:bg-emerald-100/70'
+                                            : isLive
+                                            ? 'text-stone-800 hover:text-brand-700 hover:bg-[#e5dcbf]'
+                                            : 'text-stone-500 hover:text-stone-700 hover:bg-[#e5dcbf]/60'
+                                        }`}
+                                      >
+                                        {isUserDone ? (
+                                          <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" />
+                                        ) : (
+                                          <span
+                                            className={`w-1.5 h-1.5 mt-1.5 rounded-full flex-shrink-0 ml-1 mr-1 ${
+                                              isActive
+                                                ? 'bg-brand-600'
+                                                : isLive
+                                                ? 'bg-emerald-500'
+                                                : 'bg-stone-300'
+                                            }`}
+                                          />
+                                        )}
+
+                                        <div className="min-w-0 flex-1">
+                                          <div className="flex items-center justify-between gap-1.5">
+                                            <span className="truncate">{sub.title}</span>
+                                            {isLive ? (
+                                              sub.estimatedMinutes ? (
+                                                <span className="text-[10px] text-stone-400 tabular-nums flex-shrink-0">
+                                                  {sub.estimatedMinutes}m
+                                                </span>
+                                              ) : null
+                                            ) : (
+                                              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 rounded bg-stone-200/70 text-stone-500 flex-shrink-0">
+                                                Soon
+                                              </span>
+                                            )}
+                                          </div>
+                                          {inner && (
+                                            <span className="block text-[10px] text-brand-700 truncate mt-0.5">
+                                              ↳{' '}
+                                              {inner.type === 'section'
+                                                ? `Section: ${inner.label}`
+                                                : inner.type === 'keyword'
+                                                ? `Covers: ${inner.label}`
+                                                : inner.label}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
                               )}
                             </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          )}
         </nav>
 
-        {/* About Section at the bottom */}
-        <div className="p-3 border-t border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0">
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-[#d2c49c] bg-[#f5eed7] shadow-2xs">
+        {/* Footer */}
+        <div className="px-3 py-2.5 border-t border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0">
+          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl border border-[#d2c49c] bg-[#f5eed7] shadow-2xs">
             <Link
               href="/about"
               onClick={close}
@@ -233,14 +491,16 @@ export function Sidebar() {
               <Image
                 src="/logo.png"
                 alt="MLTheta Logo"
-                width={20}
-                height={20}
-                className="w-5 h-5 object-contain"
+                width={18}
+                height={18}
+                className="w-4.5 h-4.5 object-contain"
               />
-              <span>About ML<span className="text-brand-600">Theta</span></span>
-              <span className="text-stone-400 group-hover:text-brand-700">→</span>
+              <span>
+                About ML<span className="text-brand-600">Theta</span>
+              </span>
+              <ArrowRight className="w-3 h-3 text-stone-400 group-hover:text-brand-700" />
             </Link>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#ded1af] text-stone-900 border border-[#cbbe99] font-mono">
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ded1af] text-stone-900 border border-[#cbbe99] font-mono">
               v{CURRENT_APP_VERSION}
             </span>
           </div>

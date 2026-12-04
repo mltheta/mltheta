@@ -2,17 +2,26 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { CheckCircle2, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { GITHUB_URL } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
+import { toc } from '@/lib/toc';
+
+const TOTAL_TOPICS = toc.reduce(
+  (acc, part) => acc + part.chapters.reduce((cAcc, ch) => cAcc + ch.subchapters.length, 0),
+  0
+);
 
 export function SiteHeader() {
-  const { toggle, isOpen } = useMobileNav();
+  const { toggle, isOpen, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
   const { lang, toggleLang, t, isSignedIn, toggleViewMode } = useAppState();
+  const completed = useCompletedSlugs();
   const pathname = usePathname();
   const isDark = isFullBleedRoute(pathname);
+  const isLearningRoute = pathname.startsWith('/learn');
 
   const planHref = pathname === '/' ? '#plan' : '/plan';
   const simHref = pathname === '/' ? '#simulate' : '/simulate';
@@ -75,7 +84,7 @@ export function SiteHeader() {
             <Link
               href={learnHref}
               className={`transition-colors ${
-                pathname.startsWith('/learn')
+                isLearningRoute
                   ? isDark
                     ? 'text-[#7aa2ff] font-semibold'
                     : 'text-brand-700 font-semibold'
@@ -97,6 +106,40 @@ export function SiteHeader() {
               GitHub ★
             </a>
           </nav>
+
+          {/* Sidebar Focus Toggle on pages with desktop sidebar */}
+          {!isDark && (
+            <button
+              type="button"
+              onClick={toggleDesktopCollapsed}
+              title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
+                         text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors cursor-pointer"
+            >
+              {isDesktopCollapsed ? (
+                <PanelLeftOpen className="w-3.5 h-3.5 text-brand-600" />
+              ) : (
+                <PanelLeftClose className="w-3.5 h-3.5 text-stone-500" />
+              )}
+              <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
+            </button>
+          )}
+
+          {/* Completion Progress Pill on /learn* */}
+          {isLearningRoute && (
+            <Link
+              href="/learn"
+              title="Topics completed"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
+                         bg-[#faf6eb] text-stone-800 border border-[#dbd1b5] hover:border-brand-300 transition-colors"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="tabular-nums">
+                {completed.size}/{TOTAL_TOPICS}
+              </span>
+            </Link>
+          )}
 
           {/* Demo switcher: Guest Login vs Signed-in */}
           <button
