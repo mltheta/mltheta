@@ -133,8 +133,8 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       };
     }
 
-    // 2. Primary check: Vercel CDN metadata
-    const versionUrl = `https://mlens-theta.vercel.app/version.json?_t=${Date.now()}`;
+    // 2. Primary check: Hosted web version metadata (falls back to GitHub Releases below)
+    const versionUrl = `https://ml204.online/version.json?_t=${Date.now()}`;
     const primaryData = await fetchJsonWithTimeout<VersionInfo>(versionUrl, 3500);
 
     if (primaryData && primaryData.version) {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Search, X } from 'lucide-react';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useCompletedSlugs } from '@/lib/progress';
@@ -22,7 +23,7 @@ export function CurriculumView() {
   return (
     <div>
       {/* Search & Stats Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-8 shadow-sm">
+      <div className="bg-[#fcfaf2] rounded-2xl border border-[#ded5bd] p-5 mb-8 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="relative flex-1">
             <input
@@ -30,17 +31,19 @@ export function CurriculumView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search topics (e.g. gradient descent, vectors, CNN, entropy, PCA)..."
-              className="w-full text-sm pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50
+              className="w-full text-sm pl-9 pr-8 py-2.5 rounded-xl border border-[#ded5bd] bg-white/80
                          focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400
-                         placeholder:text-slate-400 transition-all"
+                         placeholder:text-stone-400 transition-all"
             />
-            <span className="absolute left-3 top-2.5 text-slate-400">🔍</span>
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery('')}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm"
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
