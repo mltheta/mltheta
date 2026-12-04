@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { CONCEPTS, SUBJECTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 const DAYS_MAP: Record<number, number[]> = {
   1: [1],
@@ -21,7 +23,19 @@ function todayYmd() {
 }
 
 export function PlanSection() {
-  const { lang, t, isSignedIn, selectedPlanIds, togglePlanConcept } = useAppState();
+  const {
+    lang,
+    t,
+    isSignedIn,
+    plans,
+    activePlan,
+    activePlanId,
+    switchPlan,
+    deletePlan,
+    selectedPlanIds,
+    togglePlanConcept,
+  } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const [startDate, setStartDate] = useState(todayYmd);
   const [time, setTime] = useState('20:00');
   const [minutes, setMinutes] = useState('20');
@@ -72,7 +86,7 @@ export function PlanSection() {
         `DTSTAMP:${stamp}`,
         `DTSTART:${ds}`,
         `DURATION:PT${minutes}M`,
-        `SUMMARY:MLTheta: ${title}`,
+        `SUMMARY:${activePlan.name}: ${title}`,
         `DESCRIPTION:Study session: ${title}`,
         'BEGIN:VALARM',
         'TRIGGER:-PT10M',
@@ -106,61 +120,97 @@ export function PlanSection() {
         </h2>
         <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('plan_p')}</p>
 
-        {/* Signed-in demo plans & weekly strip */}
-        {isSignedIn && (
+        {/* Saved Plans & Signed-in Weekly Strip */}
+        {(isSignedIn || plans.length > 1) && (
           <div className="mb-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
-              {[
-                { name: 'Neural nets', pct: 62, end: 'Jan 20' },
-                { name: 'Linear algebra', pct: 30, end: 'Feb 3' },
-                { name: 'Algorithms', pct: 10, end: 'Mar 1' },
-              ].map((p) => (
-                <div key={p.name} className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4">
-                  <b className="text-[#e8ebf4] text-sm">{p.name}</b>
-                  <div className="h-1.5 bg-[#1f2433] rounded-md overflow-hidden my-2.5">
-                    <i className="block h-full bg-[#7aa2ff]" style={{ width: `${p.pct}%` }} />
+              {plans.map((p) => {
+                const ordered = orderWithPrerequisites(p.conceptIds);
+                const doneInPlan = ordered.filter((cid) => {
+                  const c = getConceptById(cid);
+                  return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+                }).length;
+                const pct = ordered.length > 0 ? Math.round((doneInPlan / ordered.length) * 100) : 0;
+                const isActive = p.id === activePlanId;
+
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => switchPlan(p.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') switchPlan(p.id);
+                    }}
+                    className={`bg-[#10131d] border rounded-2xl p-4 cursor-pointer transition-colors ${
+                      isActive ? 'border-[#7aa2ff]' : 'border-[#1f2433] hover:border-[#7aa2ff]/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <b className="text-[#e8ebf4] text-sm truncate">{p.name}</b>
+                      {plans.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deletePlan(p.id);
+                          }}
+                          title="Delete plan"
+                          className="text-xs text-[#8b93a8] hover:text-red-400 px-1"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                    <div className="h-1.5 bg-[#1f2433] rounded-md overflow-hidden my-2.5">
+                      <i className="block h-full bg-[#7aa2ff]" style={{ width: `${pct}%` }} />
+                    </div>
+                    <small className="text-xs text-[#8b93a8]">
+                      {pct}% · {ordered.length} sessions
+                    </small>
                   </div>
-                  <small className="text-xs text-[#8b93a8]">
-                    {p.pct}% · ends {p.end}
-                  </small>
-                </div>
-              ))}
-              <a
-                href="#planner"
+                );
+              })}
+              <Link
+                href="/plan/new"
                 className="bg-[#10131d] border border-dashed border-[#1f2433] hover:border-[#7aa2ff] rounded-2xl p-4 grid place-items-center text-[#7aa2ff] font-semibold text-sm min-h-[96px] transition-colors"
               >
                 + New plan
-              </a>
+              </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">
-              {[
-                { day: 'Mon', text: '✓ Vectors', state: 'done' },
-                { day: 'Tue', text: '✓ Dot product', state: 'done' },
-                { day: 'Wed', text: '▸ Eigenvectors', state: 'now' },
-                { day: 'Thu', text: '·', state: 'idle' },
-                { day: 'Fri', text: 'Derivatives', state: 'idle' },
-                { day: 'Sat', text: '·', state: 'idle' },
-                { day: 'Sun', text: '·', state: 'idle' },
-              ].map((d) => (
-                <div
-                  key={d.day}
-                  className={`min-w-0 bg-[#10131d] border rounded-xl p-2.5 text-xs min-h-[62px] ${
-                    d.state === 'now'
-                      ? 'border-[#7aa2ff] text-[#e8ebf4]'
-                      : d.state === 'done'
-                      ? 'border-[#1f2433] text-[#9ee6b8]'
-                      : 'border-[#1f2433] text-[#8b93a8]'
-                  }`}
-                >
-                  <small className="block opacity-70 mb-0.5">{d.day}</small>
-                  <span className="block truncate" title={d.text}>
-                    {d.text}
-                  </span>
+            {isSignedIn && (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">
+                  {[
+                    { day: 'Mon', text: '✓ Vectors', state: 'done' },
+                    { day: 'Tue', text: '✓ Dot product', state: 'done' },
+                    { day: 'Wed', text: '▸ Eigenvectors', state: 'now' },
+                    { day: 'Thu', text: '·', state: 'idle' },
+                    { day: 'Fri', text: 'Derivatives', state: 'idle' },
+                    { day: 'Sat', text: '·', state: 'idle' },
+                    { day: 'Sun', text: '·', state: 'idle' },
+                  ].map((d) => (
+                    <div
+                      key={d.day}
+                      className={`min-w-0 bg-[#10131d] border rounded-xl p-2.5 text-xs min-h-[62px] ${
+                        d.state === 'now'
+                          ? 'border-[#7aa2ff] text-[#e8ebf4]'
+                          : d.state === 'done'
+                          ? 'border-[#1f2433] text-[#9ee6b8]'
+                          : 'border-[#1f2433] text-[#8b93a8]'
+                      }`}
+                    >
+                      <small className="block opacity-70 mb-0.5">{d.day}</small>
+                      <span className="block truncate" title={d.text}>
+                        {d.text}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <p className="text-xs text-[#8b93a8]">{t('demo_note')}</p>
+                <p className="text-xs text-[#8b93a8]">{t('demo_note')}</p>
+              </>
+            )}
           </div>
         )}
 
