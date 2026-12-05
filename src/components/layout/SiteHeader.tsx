@@ -22,9 +22,9 @@ export function SiteHeader() {
   const isDark = theme === 'dark';
   const isLearningRoute = pathname.startsWith('/learn');
 
-  const planHref = pathname === '/' ? '#plan' : '/plan';
-  const simHref = pathname === '/' ? '#simulate' : '/simulate';
-  const learnHref = pathname === '/' ? '#learn' : '/learn';
+  const planHref = '/plan';
+  const simHref = '/simulate';
+  const learnHref = '/learn';
 
   return (
     <header
@@ -105,25 +105,6 @@ export function SiteHeader() {
               GitHub ★
             </a>
           </nav>
-
-          {/* Sidebar Focus Toggle on pages with desktop sidebar */}
-          {!isDark && (
-            <button
-              type="button"
-              onClick={toggleDesktopCollapsed}
-              title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-                         text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors cursor-pointer"
-            >
-              {isDesktopCollapsed ? (
-                <PanelLeftOpen className="w-3.5 h-3.5 text-brand-600" />
-              ) : (
-                <PanelLeftClose className="w-3.5 h-3.5 text-stone-500" />
-              )}
-              <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
-            </button>
-          )}
 
           {/* Completion Progress Pill on /learn* */}
           {isLearningRoute && (
