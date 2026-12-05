@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { getConceptById } from '@/lib/concepts';
 
-interface SimDef {
+export interface SimDef {
   cid: string;
   name: string;
   sub: string;
   build: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => () => void;
 }
 
-const SIM_DEFS: SimDef[] = [
+export const SIM_DEFS: SimDef[] = [
   {
     cid: 'gd',
     name: 'Gradient descent',
@@ -210,7 +210,7 @@ const SIM_DEFS: SimDef[] = [
   },
 ];
 
-function SimCard({ def }: { def: SimDef }) {
+export function SimCard({ def }: { def: SimDef }) {
   const { addToPlan, selectedPlanIds } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);

@@ -38,6 +38,13 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
   return { sp, tex, mat };
 }
 
+const SUBJECT_HREFS: Record<SubjectId, string> = {
+  Math: '/learn/math-foundations',
+  AI: '/learn/classical-ml',
+  CS: '/learn/programming-and-tools',
+  Physics: '/simulate',
+};
+
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   const meta = SUBJECTS[subjectId];
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -128,7 +135,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
           </span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
