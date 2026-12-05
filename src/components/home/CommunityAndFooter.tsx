@@ -19,24 +19,24 @@ export function CommunityAndFooter() {
   return (
     <>
       {/* Open Source */}
-      <section id="open" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
+      <section id="open" className="py-14 sm:py-20 scroll-mt-[var(--header-height)] border-t border-[#e5ddc4] dark:border-[#1f2433]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
-          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
             {t('os_h')}
           </h2>
-          <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('os_p')}</p>
+          <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('os_p')}</p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-center">
-            <ul className="divide-y divide-[#1f2433]">
+            <ul className="divide-y divide-[#e5ddc4] dark:divide-[#1f2433]">
               {[t('os1'), t('os2'), t('os3')].map((item) => (
-                <li key={item} className="py-3.5 flex gap-3 text-sm sm:text-base text-[#e8ebf4]">
-                  <span className="text-[#7aa2ff]">◆</span>
+                <li key={item} className="py-3.5 flex gap-3 text-sm sm:text-base text-stone-800 dark:text-[#e8ebf4]">
+                  <span className="text-brand-600 dark:text-[#7aa2ff]">◆</span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
 
-            <pre className="bg-[#0b0e17] border border-[#1f2433] rounded-2xl p-4 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-[#c9d1e6]">
+            <pre className="bg-[#0f1320] dark:bg-[#0b0e17] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-[#c9d1e6] shadow-2xs">
               <span className="text-[#5c6480]">{'// scenes/math/dot-product/scene.js'}</span>
               {'\n'}
               <span className="text-[#7aa2ff]">export default</span> {'{\n'}
@@ -65,12 +65,12 @@ export function CommunityAndFooter() {
       </section>
 
       {/* Community */}
-      <section className="py-16 sm:py-20">
+      <section className="py-16 sm:py-20 border-t border-[#e5ddc4] dark:border-[#1f2433]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
-          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
             {t('com_h')}
           </h2>
-          <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('com_p')}</p>
+          <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('com_p')}</p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
             <div>
@@ -89,43 +89,43 @@ export function CommunityAndFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Become a contributor"
-                  className="w-10 h-10 rounded-full grid place-items-center font-bold text-sm border border-dashed border-[#7aa2ff] text-[#7aa2ff] hover:bg-[#7aa2ff]/10 transition-colors"
+                  className="w-10 h-10 rounded-full grid place-items-center font-bold text-sm border border-dashed border-brand-600 dark:border-[#7aa2ff] text-brand-700 dark:text-[#7aa2ff] hover:bg-brand-50 dark:hover:bg-[#7aa2ff]/10 transition-colors"
                 >
                   +
                 </a>
               </div>
-              <p className="text-xs text-[#8b93a8]">{t('av_note')}</p>
+              <p className="text-xs text-stone-500 dark:text-[#8b93a8]">{t('av_note')}</p>
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-[#e8ebf4] mb-3">{t('good')}</h3>
+              <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4] mb-3">{t('good')}</h3>
               {SAMPLE_ISSUES.map((issue) => (
                 <a
                   key={issue.title}
                   href={ISSUES_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex justify-between items-center gap-3 px-3.5 py-3 bg-[#10131d] border border-[#1f2433] hover:border-[#7aa2ff] rounded-xl mb-2 text-sm text-[#e8ebf4] transition-colors"
+                  className="flex justify-between items-center gap-3 px-3.5 py-3 bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-400 dark:hover:border-[#7aa2ff] rounded-xl mb-2 text-sm text-stone-900 dark:text-[#e8ebf4] transition-colors shadow-2xs"
                 >
                   <span>{issue.title}</span>
-                  <em className="not-italic text-[#7aa2ff] text-xs whitespace-nowrap">
+                  <em className="not-italic text-brand-700 dark:text-[#7aa2ff] font-medium text-xs whitespace-nowrap">
                     {issue.tag}
                   </em>
                 </a>
               ))}
-              <p className="text-xs text-[#8b93a8] mt-2">{t('iss_note')}</p>
+              <p className="text-xs text-stone-500 dark:text-[#8b93a8] mt-2">{t('iss_note')}</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Works Everywhere */}
-      <section className="py-16 sm:py-20">
+      <section className="py-16 sm:py-20 border-t border-[#e5ddc4] dark:border-[#1f2433]">
         <div className="w-full max-w-[1180px] mx-auto px-5">
-          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
+          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
             {t('every_h')}
           </h2>
-          <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('every_p')}</p>
+          <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('every_p')}</p>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[
@@ -136,10 +136,10 @@ export function CommunityAndFooter() {
             ].map((b) => (
               <div
                 key={b.text}
-                className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-5 text-center"
+                className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-5 text-center shadow-2xs"
               >
-                <b className="block text-2xl mb-1 text-[#e8ebf4]">{b.icon}</b>
-                <span className="text-sm text-[#8b93a8]">{b.text}</span>
+                <b className="block text-2xl mb-1 text-stone-900 dark:text-[#e8ebf4]">{b.icon}</b>
+                <span className="text-sm text-stone-600 dark:text-[#8b93a8]">{b.text}</span>
               </div>
             ))}
           </div>
@@ -149,19 +149,14 @@ export function CommunityAndFooter() {
       {/* Final CTA */}
       <section className="py-12 sm:py-16">
         <div className="w-full max-w-[1180px] mx-auto px-5">
-          <div
-            className="text-center border border-[#1f2433] rounded-3xl px-6 py-16"
-            style={{
-              background: 'linear-gradient(180deg, transparent, rgba(122, 162, 255, 0.09))',
-            }}
-          >
-            <h2 className="text-[clamp(24px,4vw,36px)] font-bold max-w-[700px] mx-auto mb-6 text-[#e8ebf4]">
+          <div className="text-center bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-3xl px-6 py-16 shadow-2xs">
+            <h2 className="text-[clamp(24px,4vw,36px)] font-bold max-w-[700px] mx-auto mb-6 text-stone-900 dark:text-[#e8ebf4]">
               {t('cta_h')}
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
               <a
                 href="#plan"
-                className="px-6 py-3 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_24px_rgba(122,162,255,0.45)] transition-all"
+                className="px-6 py-3 rounded-full font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] transition-all"
               >
                 {t('explore')}
               </a>
@@ -169,7 +164,7 @@ export function CommunityAndFooter() {
                 href={CONTRIBUTING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 rounded-full font-semibold text-sm border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] transition-all"
+                className="px-6 py-3 rounded-full font-semibold text-sm border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-all"
               >
                 {t('contribute')}
               </a>
@@ -179,18 +174,18 @@ export function CommunityAndFooter() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#1f2433] py-9 text-sm text-[#8b93a8]">
+      <footer className="border-t border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-transparent py-9 text-sm text-stone-600 dark:text-[#8b93a8]">
         <div className="w-full max-w-[1180px] mx-auto px-5 flex flex-wrap gap-4 justify-between items-center">
           <span>© MLTheta · MIT / CC-BY-SA</span>
           <div className="flex flex-wrap gap-5">
-            <Link href="/learn" className="hover:text-[#e8ebf4] transition-colors">
+            <Link href="/learn" className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors">
               Docs
             </Link>
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#e8ebf4] transition-colors"
+              className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors"
             >
               GitHub
             </a>
@@ -198,22 +193,22 @@ export function CommunityAndFooter() {
               href={CONTRIBUTING_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#e8ebf4] transition-colors"
+              className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors"
             >
               Contributor guide
             </a>
-            <Link href="/about" className="hover:text-[#e8ebf4] transition-colors">
+            <Link href="/about" className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors">
               License
             </Link>
             <a
               href={ISSUES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#e8ebf4] transition-colors"
+              className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors"
             >
               Roadmap
             </a>
-            <Link href="/credits" className="hover:text-[#e8ebf4] transition-colors">
+            <Link href="/credits" className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors">
               Community
             </Link>
           </div>
