@@ -8,8 +8,11 @@ import {
   CONCEPTS,
   CONCEPT_LINKS,
   SUBJECTS,
+  getConceptById,
+  orderWithPrerequisites,
   type SubjectId,
 } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 interface SelectedNodeInfo {
   id: string;
@@ -140,11 +143,25 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
 }
 
 export function LearnSection() {
-  const { lang, t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const resetRef = useRef<() => void>(() => {});
   const selectNodeRef = useRef<(id: string) => void>(() => {});
   const [selected, setSelected] = useState<SelectedNodeInfo | null>(null);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const doneInPlan = orderedPlan.filter((id) => {
+    const c = getConceptById(id);
+    return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+  }).length;
+  const planPct = orderedPlan.length > 0 ? Math.round((doneInPlan / orderedPlan.length) * 100) : 0;
+  const nextId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0];
+  const nextConcept = (nextId ? getConceptById(nextId) : null) ?? getConceptById('bp')!;
 
   useEffect(() => {
     const canvas = canvasRef.current;

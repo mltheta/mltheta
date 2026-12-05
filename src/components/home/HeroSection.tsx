@@ -4,12 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { CONCEPTS } from '@/lib/concepts';
+import { CONCEPTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 export function HeroSection() {
-  const { t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [webglReady, setWebglReady] = useState(false);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const nextConceptId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0] ?? 'eig';
+  const todayConcept = getConceptById(nextConceptId) ?? getConceptById('eig')!;
+  const allPlanDone =
+    orderedPlan.length > 0 &&
+    orderedPlan.every((id) => {
+      const c = getConceptById(id);
+      return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+    });
 
   useEffect(() => {
     const canvas = canvasRef.current;

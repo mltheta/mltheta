@@ -367,7 +367,10 @@ export function SimCard({ def }: { def: SimDef }) {
 }
 
 export function SimulateSection() {
-  const { t, isSignedIn } = useAppState();
+  const { t, isSignedIn, selectedPlanIds } = useAppState();
+  const activeSimConcept =
+    selectedPlanIds.map((id) => getConceptById(id)).find((c) => c?.hasSim) ??
+    getConceptById('gd')!;
 
   return (
     <section
