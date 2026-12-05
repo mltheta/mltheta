@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { CONCEPTS, SUBJECTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 const DAYS_MAP: Record<number, number[]> = {
   1: [1],
@@ -72,7 +74,7 @@ export function PlanSection() {
         `DTSTAMP:${stamp}`,
         `DTSTART:${ds}`,
         `DURATION:PT${minutes}M`,
-        `SUMMARY:MLTheta: ${title}`,
+        `SUMMARY:${activePlan.name}: ${title}`,
         `DESCRIPTION:Study session: ${title}`,
         'BEGIN:VALARM',
         'TRIGGER:-PT10M',
@@ -106,8 +108,8 @@ export function PlanSection() {
         </h2>
         <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('plan_p')}</p>
 
-        {/* Signed-in demo plans & weekly strip */}
-        {isSignedIn && (
+        {/* Saved Plans & Signed-in Weekly Strip */}
+        {(isSignedIn || plans.length > 1) && (
           <div className="mb-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
               {[
@@ -130,7 +132,7 @@ export function PlanSection() {
                 className="bg-[#fcfaf3] dark:bg-[#10131d] border border-dashed border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-500 dark:hover:border-[#7aa2ff] rounded-2xl p-4 grid place-items-center text-brand-700 dark:text-[#7aa2ff] font-semibold text-sm min-h-[96px] transition-colors"
               >
                 + New plan
-              </a>
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">
