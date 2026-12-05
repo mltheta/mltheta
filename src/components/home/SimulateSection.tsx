@@ -291,35 +291,35 @@ export function SimCard({ def }: { def: SimDef }) {
   };
 
   return (
-    <div className="bg-[#10131d] border border-[#1f2433] rounded-2xl p-4 flex flex-col">
+    <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 flex flex-col shadow-2xs hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-colors">
       <canvas
         ref={canvasRef}
-        className="w-full h-[150px] block bg-[#0b0e17] rounded-[10px] touch-none"
+        className="w-full h-[150px] block bg-[#0f1320] rounded-[10px] touch-none"
       />
       <div className="flex items-center justify-between gap-2 mt-3">
-        <h3 className="text-base font-bold text-[#e8ebf4]">{def.name}</h3>
+        <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">{def.name}</h3>
         {concept && (
           <Link
             href={concept.learnHref}
-            className="text-xs text-[#7aa2ff] hover:underline flex-shrink-0"
+            className="text-xs font-medium text-brand-700 dark:text-[#7aa2ff] hover:underline flex-shrink-0"
           >
             Concept →
           </Link>
         )}
       </div>
-      <div className="text-xs text-[#8b93a8] mt-1 flex-1">{def.sub}</div>
+      <div className="text-xs text-stone-600 dark:text-[#8b93a8] mt-1 flex-1">{def.sub}</div>
       <div className="flex flex-wrap gap-2 mt-3">
         <button
           type="button"
           onClick={toggleRun}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#7aa2ff] text-[#0a0c13] cursor-pointer"
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer transition-colors"
         >
           {running ? '⏸ Pause' : '▶ Run'}
         </button>
         <button
           type="button"
           onClick={handleAddToPlan}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:bg-[#efe7d2] dark:hover:border-[#7aa2ff] dark:hover:bg-transparent cursor-pointer transition-colors"
         >
           {inPlan ? '✓ In plan' : '+ Add to plan'}
         </button>
@@ -334,34 +334,22 @@ export function SimulateSection() {
   return (
     <section
       id="simulate"
-      className="py-14 sm:py-20 scroll-mt-[var(--header-height)]"
-      style={{
-        background:
-          'linear-gradient(180deg, transparent, rgba(122, 162, 255, 0.05), transparent)',
-      }}
+      className="py-14 sm:py-20 scroll-mt-[var(--header-height)] border-t border-[#e5ddc4] dark:border-[#1f2433]"
     >
       <div className="w-full max-w-[1180px] mx-auto px-5">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-2.5">
-          <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight text-[#e8ebf4]">
-            {t('nav_sim')}
-          </h2>
-          <Link
-            href="/simulate"
-            className="text-sm font-semibold text-[#7aa2ff] hover:underline"
-          >
-            See all simulations →
-          </Link>
-        </div>
-        <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('sim_p')}</p>
+        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
+          {t('nav_sim')}
+        </h2>
+        <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('sim_p')}</p>
 
         {isSignedIn && (
-          <div className="flex flex-wrap justify-between items-center gap-3 bg-[#10131d] border border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-[#8b93a8]">
+          <div className="flex flex-wrap justify-between items-center gap-3 bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-stone-600 dark:text-[#8b93a8]">
             <span>
-              Resume: <b className="text-[#e8ebf4]">Gradient descent</b> · lr = 0.4
+              Resume: <b className="text-stone-900 dark:text-[#e8ebf4]">Gradient descent</b> · lr = 0.4
             </span>
             <Link
               href="/learn/math-foundations/calculus/gradient-descent"
-              className="px-4 py-1.5 rounded-full font-semibold text-xs bg-[#7aa2ff] text-[#0a0c13]"
+              className="px-4 py-1.5 rounded-full font-semibold text-xs bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] transition-colors"
             >
               Resume
             </Link>
