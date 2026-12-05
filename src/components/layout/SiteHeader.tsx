@@ -6,6 +6,7 @@ import { CheckCircle2, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { GITHUB_URL } from '@/lib/concepts';
+import { CommandSearch } from '@/components/layout/CommandSearch';
 import { useCompletedSlugs } from '@/lib/progress';
 import { toc } from '@/lib/toc';
 
