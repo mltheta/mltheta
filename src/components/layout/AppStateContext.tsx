@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { DICT, type DictKey, type Lang } from '@/lib/i18n';
 
 export type ViewMode = 'guest' | 'signed-in';
+export type ThemeMode = 'light' | 'dark';
 
 export interface StudyPlan {
   id: string;
@@ -14,6 +15,8 @@ export interface StudyPlan {
 interface AppStateContextType {
   lang: Lang;
   toggleLang: () => void;
+  theme: ThemeMode;
+  toggleTheme: () => void;
   t: (key: DictKey) => string;
   viewMode: ViewMode;
   isSignedIn: boolean;
@@ -36,6 +39,8 @@ const DEFAULT_PLANS: StudyPlan[] = [
 const AppStateContext = createContext<AppStateContextType>({
   lang: 'en',
   toggleLang: () => {},
+  theme: 'light',
+  toggleTheme: () => {},
   t: (k) => DICT.en[k],
   viewMode: 'guest',
   isSignedIn: false,
@@ -52,18 +57,25 @@ const AppStateContext = createContext<AppStateContextType>({
 });
 
 const LANG_KEY = 'mltheta_lang';
+const THEME_KEY = 'mltheta_theme';
 const PLAN_KEY = 'mltheta_plan_ids';
 const PLANS_KEY = 'mltheta_plans_v1';
 const ACTIVE_PLAN_KEY = 'mltheta_active_plan_v1';
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>('en');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [viewMode, setViewMode] = useState<ViewMode>('guest');
   const [plans, setPlans] = useState<StudyPlan[]>(DEFAULT_PLANS);
   const [activePlanId, setActivePlanId] = useState<string>('default');
 
   useEffect(() => {
     try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      }
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === 'en' || savedLang === 'bn') {
         setLang(savedLang);
@@ -120,6 +132,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
       try {
         localStorage.setItem(LANG_KEY, next);
+        localStorage.setItem('mltheta:language', next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      try {
+        localStorage.setItem(THEME_KEY, next);
       } catch {
         // ignore
       }
@@ -189,6 +215,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       value={{
         lang,
         toggleLang,
+        theme,
+        toggleTheme,
         t,
         viewMode,
         isSignedIn: viewMode === 'signed-in',
