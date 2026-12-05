@@ -143,6 +143,7 @@ export function LearnSection() {
   const { lang, t, isSignedIn } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const resetRef = useRef<() => void>(() => {});
+  const selectNodeRef = useRef<(id: string) => void>(() => {});
   const [selected, setSelected] = useState<SelectedNodeInfo | null>(null);
 
   useEffect(() => {
@@ -280,7 +281,8 @@ export function LearnSection() {
       t: new THREE.Vector3(),
       gt: new THREE.Vector3(),
     };
-    let auto = true;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let auto = !reducedMotion;
 
     const selectNode = (id: string) => {
       const n = byId[id];
@@ -298,11 +300,12 @@ export function LearnSection() {
         href: n.href,
       });
     };
+    selectNodeRef.current = selectNode;
 
     resetRef.current = () => {
       cam.gt.set(0, 0, 0);
       cam.gr = 15;
-      auto = true;
+      auto = !reducedMotion;
       setSelected(null);
       Object.values(byId).forEach((v) => v.m.scale.setScalar(1));
     };
@@ -469,6 +472,33 @@ export function LearnSection() {
               </Link>
             </div>
           )}
+        </div>
+
+        {/* Accessible Concept Index for Keyboard & Mobile */}
+        <div
+          aria-label="Concept map index"
+          className="mt-3 flex flex-wrap gap-1.5 items-center"
+        >
+          <span className="text-xs text-[#8b93a8] mr-1">Jump to concept:</span>
+          {CONCEPTS.map((c) => {
+            const isSel = selected?.id === c.id;
+            const color = SUBJECTS[c.subject].css;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => selectNodeRef.current(c.id)}
+                style={{
+                  borderColor: isSel ? color : '#1f2433',
+                  backgroundColor: isSel ? `${color}22` : '#10131d',
+                  color: isSel ? color : '#8b93a8',
+                }}
+                className="px-2.5 py-1 rounded-full border text-xs hover:text-[#e8ebf4] transition-colors cursor-pointer"
+              >
+                {lang === 'bn' ? c.nameBn : c.name}
+              </button>
+            );
+          })}
         </div>
 
         {/* Subjects */}
