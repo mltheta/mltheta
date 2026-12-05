@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { EigenFigure } from '@/components/figures/EigenFigure';
+import { Eigenvalues3DFigure } from '@/components/figures/Eigenvalues3DFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
 import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
@@ -160,6 +161,10 @@ Because a dataset's covariance matrix $\boldsymbol{\Sigma} = \frac{1}{n}\mathbf{
 </Section>
 
 <EigenFigure />
+
+In three dimensions ($\mathbb{R}^3$), a $3 \times 3$ matrix stretches, shears, or flattens the unit sphere into an ellipsoid — while its **eigenvectors** keep pointing along the exact same line:
+
+<Eigenvalues3DFigure />
 
 <Section label="What to try">
 

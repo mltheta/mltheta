@@ -35,7 +35,7 @@ export function PlanTopicBar({ subSlug }: { subSlug: string }) {
       <div className="flex items-center gap-2">
         {concept.hasSim && (
           <Link
-            href="/simulate"
+            href={`/simulate/${concept.id}`}
             className="px-3 py-1.5 rounded-lg font-semibold bg-stone-900 text-white hover:bg-stone-800 transition-colors"
           >
             {t('open_sandbox')}

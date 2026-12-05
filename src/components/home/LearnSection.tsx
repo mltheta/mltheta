@@ -38,6 +38,13 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
   return { sp, tex, mat };
 }
 
+const SUBJECT_HREFS: Record<SubjectId, string> = {
+  Math: '/learn/math-foundations',
+  AI: '/learn/classical-ml',
+  CS: '/learn/programming-and-tools',
+  Physics: '/simulate',
+};
+
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   const meta = SUBJECTS[subjectId];
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -113,13 +120,12 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   return (
     <a
       href="#map3d-box"
-      className="bg-[#10131d] border border-[#1f2433] rounded-2xl overflow-hidden hover:-translate-y-1 transition-all block"
-      style={{ borderColor: undefined }}
+      className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl overflow-hidden hover:-translate-y-1 hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-all block shadow-2xs"
     >
-      <canvas ref={canvasRef} className="w-full h-[120px] block bg-[#0b0e17]" />
+      <canvas ref={canvasRef} className="w-full h-[120px] block bg-[#0f1320]" />
       <div className="p-3.5">
-        <h3 className="text-base font-bold text-[#e8ebf4]">{meta.id}</h3>
-        <small className="text-xs text-[#8b93a8]">{count} concepts</small>
+        <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">{meta.id}</h3>
+        <small className="text-xs text-stone-600 dark:text-[#8b93a8]">{count} concepts</small>
         <div>
           <span
             className="inline-block mt-1.5 text-xs px-2.5 py-0.5 rounded-full border"
@@ -129,7 +135,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
           </span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -137,6 +143,7 @@ export function LearnSection() {
   const { lang, t, isSignedIn } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const resetRef = useRef<() => void>(() => {});
+  const selectNodeRef = useRef<(id: string) => void>(() => {});
   const [selected, setSelected] = useState<SelectedNodeInfo | null>(null);
 
   useEffect(() => {
@@ -274,7 +281,8 @@ export function LearnSection() {
       t: new THREE.Vector3(),
       gt: new THREE.Vector3(),
     };
-    let auto = true;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let auto = !reducedMotion;
 
     const selectNode = (id: string) => {
       const n = byId[id];
@@ -292,11 +300,12 @@ export function LearnSection() {
         href: n.href,
       });
     };
+    selectNodeRef.current = selectNode;
 
     resetRef.current = () => {
       cam.gt.set(0, 0, 0);
       cam.gr = 15;
-      auto = true;
+      auto = !reducedMotion;
       setSelected(null);
       Object.values(byId).forEach((v) => v.m.scale.setScalar(1));
     };
@@ -379,22 +388,22 @@ export function LearnSection() {
   }, []);
 
   return (
-    <section id="learn" className="py-14 sm:py-20 scroll-mt-[var(--header-height)]">
+    <section id="learn" className="py-14 sm:py-20 scroll-mt-[var(--header-height)] border-t border-[#e5ddc4] dark:border-[#1f2433]">
       <div className="w-full max-w-[1180px] mx-auto px-5">
-        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-[#e8ebf4]">
+        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
           {t('nav_learn')}
         </h2>
-        <p className="text-[#8b93a8] mb-8 max-w-[620px]">{t('map_p')}</p>
+        <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('map_p')}</p>
 
         {isSignedIn && (
-          <div className="flex flex-wrap justify-between items-center gap-3 bg-[#10131d] border border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-[#8b93a8]">
+          <div className="flex flex-wrap justify-between items-center gap-3 bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl px-4 py-3 mb-5 text-sm text-stone-600 dark:text-[#8b93a8]">
             <span>
-              Continue reading: <b className="text-[#e8ebf4]">Backprop</b> (60%) · Suggested next:{' '}
-              <b className="text-[#e8ebf4]">Attention</b>
+              Continue reading: <b className="text-stone-900 dark:text-[#e8ebf4]">Backprop</b> (60%) · Suggested next:{' '}
+              <b className="text-stone-900 dark:text-[#e8ebf4]">Attention</b>
             </span>
             <Link
               href="/learn"
-              className="px-4 py-1.5 rounded-full font-semibold text-xs bg-[#7aa2ff] text-[#0a0c13]"
+              className="px-4 py-1.5 rounded-full font-semibold text-xs bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] transition-colors"
             >
               {t('cont')}
             </Link>
@@ -404,7 +413,7 @@ export function LearnSection() {
         {/* 3D Concept Map */}
         <div
           id="map3d-box"
-          className="scroll-mt-[calc(var(--header-height)+16px)] relative border border-[#1f2433] rounded-[20px] overflow-hidden"
+          className="scroll-mt-[calc(var(--header-height)+16px)] relative border border-[#dbd1b5] dark:border-[#1f2433] rounded-[20px] overflow-hidden shadow-sm"
           style={{ background: 'radial-gradient(ellipse at center, #12172a, #080a11)' }}
         >
           <canvas
@@ -465,8 +474,35 @@ export function LearnSection() {
           )}
         </div>
 
+        {/* Accessible Concept Index for Keyboard & Mobile */}
+        <div
+          aria-label="Concept map index"
+          className="mt-3 flex flex-wrap gap-1.5 items-center"
+        >
+          <span className="text-xs text-[#8b93a8] mr-1">Jump to concept:</span>
+          {CONCEPTS.map((c) => {
+            const isSel = selected?.id === c.id;
+            const color = SUBJECTS[c.subject].css;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => selectNodeRef.current(c.id)}
+                style={{
+                  borderColor: isSel ? color : '#1f2433',
+                  backgroundColor: isSel ? `${color}22` : '#10131d',
+                  color: isSel ? color : '#8b93a8',
+                }}
+                className="px-2.5 py-1 rounded-full border text-xs hover:text-[#e8ebf4] transition-colors cursor-pointer"
+              >
+                {lang === 'bn' ? c.nameBn : c.name}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Subjects */}
-        <h3 className="text-xl font-bold text-[#e8ebf4] mt-10 mb-4">{t('subj_h')}</h3>
+        <h3 className="text-xl font-bold text-stone-900 dark:text-[#e8ebf4] mt-10 mb-4">{t('subj_h')}</h3>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {(['Math', 'AI', 'CS', 'Physics'] as SubjectId[]).map((sid) => (
             <SubjectCard key={sid} subjectId={sid} />
