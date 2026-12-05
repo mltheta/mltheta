@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { LossFunctionsFigure } from '@/components/figures/LossFunctionsFigure';
+import { LossFunctions3DFigure } from '@/components/figures/LossFunctions3DFigure';
 
 export const metadata = {
   title: 'Loss Functions',
@@ -60,6 +61,10 @@ MAE treats all errors proportionally. An error of 10 is exactly 10 times worse t
 </Section>
 
 <LossFunctionsFigure />
+
+Over two parameters $(w, b)$, each loss function carves a distinct 3D surface — notice how MSE curves smoothly like a bowl, MAE forms a sharp V-cone, and Huber blends both:
+
+<LossFunctions3DFigure />
 
 <Section label="What to try">
 

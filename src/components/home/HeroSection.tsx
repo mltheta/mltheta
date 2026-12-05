@@ -129,6 +129,7 @@ export function HeroSection() {
     let down = false;
     let lx = 0;
     let ly = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onDown = (e: PointerEvent) => {
       down = true;
@@ -172,20 +173,24 @@ export function HeroSection() {
     let animId = 0;
     const loop = () => {
       animId = requestAnimationFrame(loop);
-      ty += hover ? 0.002 : 0.004;
+      if (!reducedMotion) {
+        ty += hover ? 0.002 : 0.004;
+      }
       group.rotation.y += (ty + mx * 0.6 - group.rotation.y) * 0.06;
       group.rotation.x += (tx + my * 0.5 - group.rotation.x) * 0.06;
-      pulses.forEach((p) => {
-        p.t += p.v * (hover ? 2.4 : 1);
-        if (p.t >= 1) {
-          p.t = 0;
-          const nb = edges.filter((e) => e[0] === p.e[1]);
-          p.e = nb.length
-            ? nb[Math.floor(Math.random() * nb.length)]
-            : edges[Math.floor(Math.random() * edges.length)];
-        }
-        p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
-      });
+      if (!reducedMotion) {
+        pulses.forEach((p) => {
+          p.t += p.v * (hover ? 2.4 : 1);
+          if (p.t >= 1) {
+            p.t = 0;
+            const nb = edges.filter((e) => e[0] === p.e[1]);
+            p.e = nb.length
+              ? nb[Math.floor(Math.random() * nb.length)]
+              : edges[Math.floor(Math.random() * edges.length)];
+          }
+          p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
+        });
+      }
       renderer.render(scene, camera);
     };
     loop();
@@ -216,26 +221,26 @@ export function HeroSection() {
       <div className="w-full max-w-[1180px] mx-auto px-5 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 items-center">
         <div>
           {isSignedIn && (
-            <div className="text-[#8b93a8] mb-3 flex flex-wrap items-center gap-3 text-sm">
+            <div className="text-stone-600 dark:text-[#8b93a8] mb-3 flex flex-wrap items-center gap-3 text-sm">
               <span>{t('greet')}</span>
-              <span className="bg-[#10131d] border border-[#1f2433] px-3 py-0.5 rounded-full text-xs text-[#e8ebf4]">
+              <span className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] px-3 py-0.5 rounded-full text-xs text-stone-800 dark:text-[#e8ebf4] font-medium">
                 {t('streak')}
               </span>
             </div>
           )}
 
           <h1
-            className={`font-extrabold leading-[1.06] tracking-[-0.035em] mb-3.5 text-[#e8ebf4] ${
+            className={`font-extrabold leading-[1.06] tracking-[-0.035em] mb-3.5 text-stone-900 dark:text-[#e8ebf4] ${
               isSignedIn
                 ? 'text-[clamp(30px,4.5vw,52px)]'
                 : 'text-[clamp(40px,6.5vw,74px)]'
             }`}
           >
             {t('hero_h1_pre')}{' '}
-            <span className="text-[#7aa2ff]">{t('hero_h1_acc')}</span>
+            <span className="text-brand-600 dark:text-[#7aa2ff]">{t('hero_h1_acc')}</span>
           </h1>
 
-          <p className="text-[#8b93a8] text-base sm:text-lg max-w-[480px] mb-6 leading-relaxed">
+          <p className="text-stone-600 dark:text-[#8b93a8] text-base sm:text-lg max-w-[480px] mb-6 leading-relaxed">
             {t('hero_p')}
           </p>
 
@@ -244,58 +249,56 @@ export function HeroSection() {
               <div className="flex flex-wrap gap-3">
                 <a
                   href="#plan"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_28px_rgba(122,162,255,0.5)] hover:-translate-y-0.5 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:hover:shadow-[0_0_28px_rgba(122,162,255,0.5)] hover:-translate-y-0.5 transition-all shadow-sm"
                 >
                   {t('btn_plan')}
                 </a>
                 <a
                   href="#simulate"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] hover:-translate-y-0.5 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:text-brand-700 dark:hover:border-[#7aa2ff] dark:hover:text-[#e8ebf4] hover:-translate-y-0.5 transition-all"
                 >
                   {t('btn_sim')}
                 </a>
               </div>
-              <div className="flex flex-wrap gap-5 mt-7 text-sm text-[#8b93a8]">
+              <div className="flex flex-wrap gap-5 mt-7 text-sm text-stone-600 dark:text-[#8b93a8]">
                 <span>
-                  <b className="text-[#e8ebf4]">{CONCEPTS.length}</b> {t('st_concepts')}
+                  <b className="text-stone-900 dark:text-[#e8ebf4]">{CONCEPTS.length}</b> {t('st_concepts')}
                 </span>
                 <span>
-                  <b className="text-[#e8ebf4]">MIT</b> + CC-BY-SA
+                  <b className="text-stone-900 dark:text-[#e8ebf4]">MIT</b> + CC-BY-SA
                 </span>
                 <span>EN · বাংলা</span>
               </div>
             </>
           ) : (
-            <div className="bg-[#10131d] border border-[#1f2433] rounded-[20px] p-5 max-w-[480px]">
-              <small className="text-[#7aa2ff] font-bold tracking-widest text-xs">
-                {allPlanDone ? 'PLAN COMPLETE' : t('today')}
+            <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-[20px] p-5 max-w-[480px] shadow-2xs">
+              <small className="text-brand-700 dark:text-[#7aa2ff] font-bold tracking-widest text-xs">
+                {t('today')}
               </small>
-              <h2 className="text-[clamp(24px,3.2vw,34px)] font-bold my-1.5 text-[#e8ebf4]">
-                {lang === 'bn' ? todayConcept.nameBn : todayConcept.name}
+              <h2 className="text-[clamp(24px,3.2vw,34px)] font-bold my-1.5 text-stone-900 dark:text-[#e8ebf4]">
+                Eigenvectors
               </h2>
               <div className="flex flex-wrap gap-2 mb-4">
-                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                <span className="px-3 py-1 rounded-full border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-xs text-stone-700 dark:text-[#8b93a8]">
                   📖 Read
                 </span>
-                {todayConcept.hasSim && (
-                  <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
-                    🧪 Simulate
-                  </span>
-                )}
-                <span className="px-3 py-1 rounded-full border border-[#1f2433] text-xs text-[#8b93a8]">
+                <span className="px-3 py-1 rounded-full border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-xs text-stone-700 dark:text-[#8b93a8]">
+                  🧪 Simulate
+                </span>
+                <span className="px-3 py-1 rounded-full border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-xs text-stone-700 dark:text-[#8b93a8]">
                   ✅ Quiz
                 </span>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href={todayConcept.learnHref}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-[#7aa2ff] text-[#0a0c13] hover:shadow-[0_0_24px_rgba(122,162,255,0.45)] transition-all"
+                  href="/learn/math-foundations/linear-algebra/eigenvalues-eigenvectors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] transition-all"
                 >
                   {t('cont')}
                 </Link>
                 <a
                   href="#plan"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-all"
                 >
                   {t('viewplan')}
                 </a>
@@ -305,7 +308,7 @@ export function HeroSection() {
         </div>
 
         {/* Live 3D Neural Network Stage */}
-        <div className="relative h-[280px] sm:h-[380px] lg:h-[min(62vh,540px)]">
+        <div className="relative h-[280px] sm:h-[380px] lg:h-[min(62vh,540px)] bg-[#101424] dark:bg-transparent border border-[#dbd1b5] dark:border-transparent rounded-3xl overflow-hidden shadow-sm dark:shadow-none">
           {!webglReady && (
             <div
               aria-hidden="true"

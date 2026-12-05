@@ -6,7 +6,7 @@ import { getConceptByTocSlug } from '@/lib/concepts';
 import { useCompletedSlugs, toggleComplete } from '@/lib/progress';
 
 export function PlanTopicBar({ subSlug }: { subSlug: string }) {
-  const { selectedPlanIds, addToPlan } = useAppState();
+  const { lang, t, selectedPlanIds, addToPlan } = useAppState();
   const completed = useCompletedSlugs();
   const concept = getConceptByTocSlug(subSlug);
 
@@ -23,11 +23,11 @@ export function PlanTopicBar({ subSlug }: { subSlug: string }) {
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#d8cfb4] bg-[#fcfaf2] text-xs">
       <div className="flex items-center gap-2 text-stone-700">
         <span className="font-semibold text-stone-900">
-          {inPlan ? 'In your study plan' : 'Interactive concept'}
+          {inPlan ? t('in_plan') : t('interactive_concept')}
         </span>
         {inPlan && (
           <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 font-medium">
-            {concept.name}
+            {lang === 'bn' ? concept.nameBn : concept.name}
           </span>
         )}
       </div>
@@ -35,10 +35,10 @@ export function PlanTopicBar({ subSlug }: { subSlug: string }) {
       <div className="flex items-center gap-2">
         {concept.hasSim && (
           <Link
-            href="/simulate"
+            href={`/simulate/${concept.id}`}
             className="px-3 py-1.5 rounded-lg font-semibold bg-stone-900 text-white hover:bg-stone-800 transition-colors"
           >
-            Open in sandbox
+            {t('open_sandbox')}
           </Link>
         )}
 
@@ -52,7 +52,7 @@ export function PlanTopicBar({ subSlug }: { subSlug: string }) {
                 : 'bg-white text-stone-800 border-[#d8cfb4] hover:border-brand-400'
             }`}
           >
-            {isDone ? '✓ Done' : 'Mark done'}
+            {isDone ? t('done_badge') : t('mark_done')}
           </button>
         ) : (
           <button
@@ -60,7 +60,7 @@ export function PlanTopicBar({ subSlug }: { subSlug: string }) {
             onClick={() => addToPlan(concept.id)}
             className="px-3 py-1.5 rounded-lg font-semibold bg-white text-stone-800 border border-[#d8cfb4] hover:border-brand-400 transition-colors cursor-pointer"
           >
-            + Add to plan
+            {t('add_to_plan')}
           </button>
         )}
       </div>
