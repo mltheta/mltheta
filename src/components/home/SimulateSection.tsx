@@ -335,7 +335,7 @@ export function SimCard({ def }: { def: SimDef }) {
             href={concept.learnHref}
             className="text-xs font-medium text-brand-700 dark:text-[#7aa2ff] hover:underline flex-shrink-0"
           >
-            Concept →
+            {t('sim_concept')}
           </Link>
         )}
       </div>
@@ -346,14 +346,14 @@ export function SimCard({ def }: { def: SimDef }) {
           onClick={toggleRun}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer transition-colors"
         >
-          {running ? '⏸ Pause' : '▶ Run'}
+          {running ? t('sim_pause') : t('sim_run')}
         </button>
         <button
           type="button"
           onClick={handleAddToPlan}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:bg-[#efe7d2] dark:hover:border-[#7aa2ff] dark:hover:bg-transparent cursor-pointer transition-colors"
         >
-          {inPlan ? '✓ In plan' : '+ Add to plan'}
+          {inPlan ? t('sim_in_plan') : t('add_to_plan')}
         </button>
         <Link
           href={`/simulate/${def.cid}`}

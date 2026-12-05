@@ -258,7 +258,7 @@ export function PlanSection() {
                   </b>
                 </>
               ) : (
-                'Pick at least one topic.'
+                t('plan_pick_one')
               )}
             </div>
 

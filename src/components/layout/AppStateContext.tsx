@@ -74,6 +74,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
       try {
         localStorage.setItem(LANG_KEY, next);
+        localStorage.setItem('mltheta:language', next);
       } catch {
         // ignore
       }
