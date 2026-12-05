@@ -65,12 +65,61 @@
     max-width: 100vw;
   }
 
+  html.dark {
+    background-color: #0a0c13;
+    color: #e8ebf4;
+    color-scheme: dark;
+  }
+
   body {
     background-color: #f4eed9;
     color: #26231f;
     font-family: var(--font-inter), 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
     max-width: 100vw;
+  }
+
+  html.dark body {
+    background-color: #0a0c13;
+    color: #e8ebf4;
+  }
+
+  html.dark .reading-theme {
+    background-color: #0a0c13 !important;
+    color: #e8ebf4;
+  }
+
+  html.dark .prose,
+  html.dark .reading-theme .prose {
+    --tw-prose-body: #c9d1e6;
+    --tw-prose-headings: #e8ebf4;
+    --tw-prose-lead: #b3bdd6;
+    --tw-prose-links: #7aa2ff;
+    --tw-prose-bold: #e8ebf4;
+    --tw-prose-counters: #8b93a8;
+    --tw-prose-bullets: #5c6480;
+    --tw-prose-hr: #1f2433;
+    --tw-prose-quotes: #e8ebf4;
+    --tw-prose-quote-borders: #2d354c;
+    --tw-prose-captions: #8b93a8;
+    --tw-prose-code: #9ee6b8;
+    --tw-prose-pre-code: #e8ebf4;
+    --tw-prose-pre-bg: #10131d;
+    --tw-prose-th-borders: #1f2433;
+    --tw-prose-td-borders: #1a1f2e;
+    color: #c9d1e6;
+  }
+
+  html.dark .reading-theme .prose p,
+  html.dark .reading-theme .prose li {
+    color: #c9d1e6;
+  }
+
+  html.dark .reading-theme .prose h1,
+  html.dark .reading-theme .prose h2,
+  html.dark .reading-theme .prose h3,
+  html.dark .reading-theme .prose h4 {
+    color: #e8ebf4;
   }
 
   /* Code font consistency */

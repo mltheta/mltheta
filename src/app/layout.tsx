@@ -49,8 +49,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable} bg-[#f4eed9]`}>
-      <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f4eed9] text-[#26231f]">
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable}`}>
+      <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f4eed9] text-[#26231f] dark:bg-[#0a0c13] dark:text-[#e8ebf4] transition-colors">
         <AppStateProvider>
           <MobileNavProvider>
             <SiteHeader />

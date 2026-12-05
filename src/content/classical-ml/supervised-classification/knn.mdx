@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { KNNFigure } from '@/components/figures/KNNFigure';
+import { KNN3DFigure } from '@/components/figures/KNN3DFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
 import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
@@ -65,6 +66,10 @@ Real-world classification boundaries are rarely clean straight lines. KNN shines
 <Section label="Explained in detail">
 
 <KNNFigure />
+
+With three features $(x_1, x_2, x_3)$, the 2D neighborhood circle becomes a **3D sphere** expanding around the query point until it captures $k$ neighbors:
+
+<KNN3DFigure />
 
 ### The Five-Step KNN Pipeline
 Every KNN prediction follows five deterministic steps:
