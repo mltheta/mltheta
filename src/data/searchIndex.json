@@ -281,6 +281,7 @@
       "Decision Boundary",
       "Memory Footprint",
       "High Dimensions (m 20)",
+      "3D sphere",
       "Store Data",
       "Choose Hyperparameters",
       "Compute Distances",
@@ -295,8 +296,7 @@
       "Euclidean Distance (L2 Norm)",
       "Manhattan Distance (L1 Norm / City Block)",
       "Minkowski Distance (Lp Metric)",
-      "Chebyshev distance",
-      "Hamming Distance"
+      "Chebyshev distance"
     ]
   },
   "logistic-regression": {
@@ -712,6 +712,7 @@
       "well-chosen",
       "too large",
       "Resulting Updated Model",
+      "2D plane",
       "Move the Slope (1) slider",
       "Adjust the Intercept (0) slider",
       "Click \"🎯 Auto-Fit OLS\"",
@@ -723,8 +724,7 @@
       "Residual Definition",
       "Mean Squared Error (MSE Cost Function)",
       "Gradient Descent Parameter Updates",
-      "Input feature (independent variable, e.g., study hours)",
-      "Actual ground-truth target observation (dependent variable)"
+      "Input feature (independent variable, e.g., study hours)"
     ]
   },
   "ordinary-least-squares": {

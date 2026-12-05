@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { SimulateCatalog } from '@/components/simulate/SimulateCatalog';
 import { CommunityAndFooter } from '@/components/home/CommunityAndFooter';
 

@@ -23,7 +23,7 @@ function todayYmd() {
 }
 
 export function PlanSection() {
-  const { lang, theme, t, isSignedIn, selectedPlanIds, togglePlanConcept } = useAppState();
+  const { lang, theme, t, isSignedIn, plans, activePlan, selectedPlanIds, togglePlanConcept } = useAppState();
   const [startDate, setStartDate] = useState(todayYmd);
   const [time, setTime] = useState('20:00');
   const [minutes, setMinutes] = useState('20');
@@ -132,7 +132,7 @@ export function PlanSection() {
                 className="bg-[#fcfaf3] dark:bg-[#10131d] border border-dashed border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-500 dark:hover:border-[#7aa2ff] rounded-2xl p-4 grid place-items-center text-brand-700 dark:text-[#7aa2ff] font-semibold text-sm min-h-[96px] transition-colors"
               >
                 + New plan
-              </Link>
+              </a>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">

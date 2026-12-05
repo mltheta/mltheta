@@ -138,7 +138,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
           </span>
         </div>
       </div>
-    </Link>
+    </a>
   );
 }
 

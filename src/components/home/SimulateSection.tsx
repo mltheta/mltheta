@@ -6,6 +6,11 @@ import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { getConceptById } from '@/lib/concepts';
 
+export interface SimBuildResult {
+  step: () => void;
+  reset?: () => void;
+}
+
 export interface SimDef {
   cid: string;
   name: string;
@@ -227,7 +232,7 @@ export const SIM_DEFS: SimDef[] = [
 ];
 
 export function SimCard({ def }: { def: SimDef }) {
-  const { addToPlan, selectedPlanIds } = useAppState();
+  const { t, addToPlan, selectedPlanIds } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);
   const resetRef = useRef<(() => void) | null>(null);
