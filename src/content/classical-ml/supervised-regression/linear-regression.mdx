@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { LinearRegressionFigure } from '@/components/figures/LinearRegressionFigure';
+import { LinearRegression3DFigure } from '@/components/figures/LinearRegression3DFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
 import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
@@ -252,6 +253,10 @@ The squared error plummeted from $(6 - 2)^2 = 16$ down to $(6 - 6)^2 = 0$!
 </Section>
 
 <LinearRegressionFigure />
+
+When a model uses two input features $(x_1, x_2)$, the fitted line generalizes to a **2D plane** $\hat{y} = w_1 x_1 + w_2 x_2 + b$ in 3D space:
+
+<LinearRegression3DFigure />
 
 <Section label="What to try">
 
