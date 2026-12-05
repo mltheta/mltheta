@@ -323,6 +323,12 @@ export function SimCard({ def }: { def: SimDef }) {
         >
           {inPlan ? '✓ In plan' : '+ Add to plan'}
         </button>
+        <Link
+          href={`/simulate/${def.cid}`}
+          className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] transition-colors"
+        >
+          Sandbox →
+        </Link>
       </div>
     </div>
   );
