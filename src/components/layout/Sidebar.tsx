@@ -143,7 +143,7 @@ export function Sidebar() {
         className={`fixed left-0 top-0 md:top-[var(--header-height)] bottom-0
           h-full md:h-[calc(100vh-var(--header-height))]
           w-[300px] max-w-[85vw] md:w-[var(--sidebar-width)]
-          bg-[#ede5cb] border-r border-[#d4c6a0] overflow-hidden z-50
+          bg-[#ede5cb] dark:bg-[#0d1018] border-r border-[#d4c6a0] dark:border-[#1f2433] overflow-hidden z-50
           shadow-2xl md:shadow-[1px_0_3px_0_rgba(0,0,0,0.03)]
           transition-transform duration-300 ease-out flex flex-col
           ${hideDesktop ? 'md:hidden' : ''}
@@ -154,8 +154,8 @@ export function Sidebar() {
           }`}
       >
         {/* Mobile Drawer Header (Hidden on Desktop) */}
-        <div className="flex items-center justify-between px-4 h-[var(--header-height)] border-b border-[#d4c6a0] md:hidden flex-shrink-0 bg-[#eae1c5]">
-          <Link href="/" onClick={close} className="flex items-center gap-2.5 font-bold text-stone-900">
+        <div className="flex items-center justify-between px-4 h-[var(--header-height)] border-b border-[#d4c6a0] dark:border-[#1f2433] md:hidden flex-shrink-0 bg-[#eae1c5] dark:bg-[#10131d]">
+          <Link href="/" onClick={close} className="flex items-center gap-2.5 font-bold text-stone-900 dark:text-[#e8ebf4]">
             <Image
               src="/logo.png"
               alt="MLTheta Logo"
@@ -164,14 +164,14 @@ export function Sidebar() {
               className="w-7 h-7 object-contain drop-shadow-xs"
             />
             <span className="text-lg tracking-tight">
-              ML<span className="text-brand-600">Theta</span>
+              ML<span className="text-brand-600 dark:text-[#7aa2ff]">Theta</span>
             </span>
           </Link>
 
           <button
             type="button"
             onClick={close}
-            className="p-2 -mr-1.5 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-[#ded1af] transition-colors"
+            className="p-2 -mr-1.5 rounded-lg text-stone-600 dark:text-[#8b93a8] hover:text-stone-900 dark:hover:text-[#e8ebf4] hover:bg-[#ded1af] dark:hover:bg-[#1f2433] transition-colors"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -179,18 +179,18 @@ export function Sidebar() {
         </div>
 
         {/* Search, Filter, Progress & Desktop Collapse Header */}
-        <div className="p-3 border-b border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0 space-y-2.5">
+        <div className="p-3 border-b border-[#d4c6a0] dark:border-[#1f2433] bg-[#e5dcbf]/85 dark:bg-[#10131d] flex-shrink-0 space-y-2.5">
           {/* Search Box + Desktop Collapse Button */}
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-stone-400 dark:text-[#8b93a8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search topics (e.g. PCA)..."
-                className="w-full text-xs pl-8 pr-7 py-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb] text-stone-900
-                           focus:outline-none focus:ring-1 focus:ring-brand-500 focus:bg-white placeholder:text-stone-500"
+                className="w-full text-xs pl-8 pr-7 py-1.5 rounded-lg border border-[#cbbe99] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-[#0b0e17] text-stone-900 dark:text-[#e8ebf4]
+                           focus:outline-none focus:ring-1 focus:ring-brand-500 dark:focus:ring-[#7aa2ff] focus:bg-white dark:focus:bg-[#0b0e17] placeholder:text-stone-500 dark:placeholder:text-[#5c6480]"
               />
               {search && (
                 <button

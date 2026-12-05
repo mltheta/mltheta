@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CheckCircle2, Menu, X } from 'lucide-react';
+import { CheckCircle2, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-react';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { GITHUB_URL } from '@/lib/concepts';
 import { useCompletedSlugs } from '@/lib/progress';
 import { toc } from '@/lib/toc';
@@ -16,11 +15,11 @@ const TOTAL_TOPICS = toc.reduce(
 );
 
 export function SiteHeader() {
-  const { toggle, isOpen } = useMobileNav();
-  const { lang, toggleLang, t, isSignedIn, toggleViewMode } = useAppState();
+  const { toggle, isOpen, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
+  const { lang, toggleLang, theme, toggleTheme, t, isSignedIn, toggleViewMode } = useAppState();
   const completed = useCompletedSlugs();
   const pathname = usePathname();
-  const isDark = isFullBleedRoute(pathname);
+  const isDark = theme === 'dark';
   const isLearningRoute = pathname.startsWith('/learn');
 
   const planHref = '/plan';
@@ -121,6 +120,21 @@ export function SiteHeader() {
               </span>
             </Link>
           )}
+
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className={`p-1.5 rounded-full border transition-colors cursor-pointer shrink-0 ${
+              isDark
+                ? 'border-[#1f2433] bg-[#10131d] text-[#ffc86b] hover:border-[#7aa2ff]'
+                : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'
+            }`}
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
 
           {/* Demo switcher: Guest Login vs Signed-in */}
           <button
