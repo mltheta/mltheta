@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import { PlanSection } from '@/components/home/PlanSection';
 import { CommunityAndFooter } from '@/components/home/CommunityAndFooter';
+
+export const metadata: Metadata = {
+  title: 'Study Planner — MLTheta',
+  description:
+    'Pick machine learning and math topics, automatically schedule prerequisites, and export a calendar (.ics) study plan.',
+};
 
 export default function PlanPage() {
   return (

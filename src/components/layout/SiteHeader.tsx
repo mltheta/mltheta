@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CheckCircle2, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { CheckCircle2, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-react';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { GITHUB_URL } from '@/lib/concepts';
 import { CommandSearch } from '@/components/layout/CommandSearch';
 import { useCompletedSlugs } from '@/lib/progress';
@@ -18,15 +17,15 @@ const TOTAL_TOPICS = toc.reduce(
 
 export function SiteHeader() {
   const { toggle, isOpen, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
-  const { lang, toggleLang, t, isSignedIn, toggleViewMode } = useAppState();
+  const { lang, toggleLang, theme, toggleTheme, t, isSignedIn, toggleViewMode } = useAppState();
   const completed = useCompletedSlugs();
   const pathname = usePathname();
-  const isDark = isFullBleedRoute(pathname);
+  const isDark = theme === 'dark';
   const isLearningRoute = pathname.startsWith('/learn');
 
-  const planHref = pathname === '/' ? '#plan' : '/plan';
-  const simHref = pathname === '/' ? '#simulate' : '/simulate';
-  const learnHref = pathname === '/' ? '#learn' : '/learn';
+  const planHref = '/plan';
+  const simHref = '/simulate';
+  const learnHref = '/learn';
 
   return (
     <header
@@ -108,25 +107,6 @@ export function SiteHeader() {
             </a>
           </nav>
 
-          {/* Sidebar Focus Toggle on pages with desktop sidebar */}
-          {!isDark && (
-            <button
-              type="button"
-              onClick={toggleDesktopCollapsed}
-              title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-                         text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors cursor-pointer"
-            >
-              {isDesktopCollapsed ? (
-                <PanelLeftOpen className="w-3.5 h-3.5 text-brand-600" />
-              ) : (
-                <PanelLeftClose className="w-3.5 h-3.5 text-stone-500" />
-              )}
-              <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
-            </button>
-          )}
-
           {/* Completion Progress Pill on /learn* */}
           {isLearningRoute && (
             <Link
@@ -142,8 +122,20 @@ export function SiteHeader() {
             </Link>
           )}
 
-          {/* Global Quick Search */}
-          <CommandSearch isDark={isDark} />
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className={`p-1.5 rounded-full border transition-colors cursor-pointer shrink-0 ${
+              isDark
+                ? 'border-[#1f2433] bg-[#10131d] text-[#ffc86b] hover:border-[#7aa2ff]'
+                : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'
+            }`}
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
 
           {/* Demo switcher: Guest Login vs Signed-in */}
           <button
