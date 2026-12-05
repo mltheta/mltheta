@@ -4,10 +4,13 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DICT, type DictKey, type Lang } from '@/lib/i18n';
 
 export type ViewMode = 'guest' | 'signed-in';
+export type ThemeMode = 'light' | 'dark';
 
 interface AppStateContextType {
   lang: Lang;
   toggleLang: () => void;
+  theme: ThemeMode;
+  toggleTheme: () => void;
   t: (key: DictKey) => string;
   viewMode: ViewMode;
   isSignedIn: boolean;
@@ -20,6 +23,8 @@ interface AppStateContextType {
 const AppStateContext = createContext<AppStateContextType>({
   lang: 'en',
   toggleLang: () => {},
+  theme: 'light',
+  toggleTheme: () => {},
   t: (k) => DICT.en[k],
   viewMode: 'guest',
   isSignedIn: false,
@@ -30,15 +35,22 @@ const AppStateContext = createContext<AppStateContextType>({
 });
 
 const LANG_KEY = 'mltheta_lang';
+const THEME_KEY = 'mltheta_theme';
 const PLAN_KEY = 'mltheta_plan_ids';
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>('en');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [viewMode, setViewMode] = useState<ViewMode>('guest');
   const [selectedPlanIds, setSelectedPlanIds] = useState<string[]>(['gd']);
 
   useEffect(() => {
     try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      }
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === 'en' || savedLang === 'bn') {
         setLang(savedLang);
@@ -62,6 +74,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
       try {
         localStorage.setItem(LANG_KEY, next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      try {
+        localStorage.setItem(THEME_KEY, next);
       } catch {
         // ignore
       }
@@ -105,6 +130,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       value={{
         lang,
         toggleLang,
+        theme,
+        toggleTheme,
         t,
         viewMode,
         isSignedIn: viewMode === 'signed-in',
