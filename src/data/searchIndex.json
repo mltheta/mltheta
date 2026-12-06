@@ -847,6 +847,86 @@
       "RSS Gradient"
     ]
   },
+  "partial-least-squares": {
+    "title": "Partial Least Squares (PLS)",
+    "description": "Learn Partial Least Squares (PLS) from scratch: collinearity, Gram-Schmidt, PCA vs. PCR, coupled NIPALS updates, deflation, and score-space regression.",
+    "headings": [
+      {
+        "text": "A Motivating Comparison: PCA, PCR, and PLS",
+        "id": "a-motivating-comparison-pca-pcr-and-pls"
+      },
+      {
+        "text": "1. Centering and Covariance",
+        "id": "1-centering-and-covariance"
+      },
+      {
+        "text": "Example: Exact Multicollinearity Breaks OLS",
+        "id": "example-exact-multicollinearity-breaks-ols"
+      },
+      {
+        "text": "2. Gram--Schmidt: Making Feature Directions Orthogonal",
+        "id": "2-gram-schmidt-making-feature-directions-orthogonal"
+      },
+      {
+        "text": "3. PCA, PCR, and the NIPALS Loop",
+        "id": "3-pca-pcr-and-the-nipals-loop"
+      },
+      {
+        "text": "4. PLS Decomposition & Coupled NIPALS",
+        "id": "4-pls-decomposition-coupled-nipals"
+      },
+      {
+        "text": "Worked Comparison: Why PCA and PLS Pick Different Directions",
+        "id": "worked-comparison-why-pca-and-pls-pick-different-directions"
+      },
+      {
+        "text": "5. Deflation, Score Regression & Choosing Components",
+        "id": "5-deflation-score-regression-choosing-components"
+      }
+    ],
+    "keywords": [
+      "pls",
+      "nipals",
+      "principal component regression",
+      "pcr",
+      "gram-schmidt",
+      "multicollinearity",
+      "deflation",
+      "latent variables",
+      "Partial Least Squares (PLS)",
+      "PCA",
+      "PCR",
+      "PLS",
+      "Yes",
+      "Central Idea",
+      "Multicollinearity (Redundant Features)",
+      "High-Dimensional Data (m > n)",
+      "PCR's Blind Spot",
+      "low-variance direction",
+      "Multiple Coupled Targets",
+      "mean-center",
+      "orthogonal",
+      "Orthogonal vs. Orthonormal",
+      "orthonormal",
+      "NIPALS",
+      "deflate",
+      "couples",
+      "single target column",
+      "high feature variance",
+      "strong target correlation",
+      "Choosing the Number of Components (l)",
+      "cross-validation",
+      "Prediction Convention Note",
+      "Interactive Lab",
+      "Verify Worked Examples 4–6",
+      "Snap to PCA (45°)",
+      "Snap to PLS (27°)",
+      "Expose PCR's Blind Spot",
+      "Low-Var Target",
+      "Snap to PLS",
+      "Inspect Deflation"
+    ]
+  },
   "polynomial-regression": {
     "title": "Polynomial Regression",
     "description": "Master Polynomial Regression: nonlinear feature transformations, Vandermonde design matrices, closed-form OLS derivation, interaction terms, Runge\\",
