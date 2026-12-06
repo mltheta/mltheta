@@ -1,0 +1,577 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { PartialLeastSquaresFigure } from '@/components/figures/PartialLeastSquaresFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Partial Least Squares (PLS)',
+  description: 'Learn Partial Least Squares (PLS) from scratch: collinearity, Gram-Schmidt, PCA vs. PCR, coupled NIPALS updates, deflation, and score-space regression.',
+  keywords: ['pls', 'nipals', 'principal component regression', 'pcr', 'gram-schmidt', 'multicollinearity', 'deflation', 'latent variables'],
+};
+
+<Section label="What is it?">
+
+**Partial Least Squares (PLS)** is a supervised dimensionality-reduction and regression method that builds a small number of new latent features (components) from the input feature matrix $\mathbf{X}$, while **using information from the target matrix $\mathbf{Y}$ during construction**.
+
+Instead of regressing directly on many correlated or noisy raw features, PLS extracts coupled directions in feature space and target space, projects the data onto those directions, and fits a regression model between the resulting score matrices.
+
+### A Motivating Comparison: PCA, PCR, and PLS
+
+Suppose we have $n$ observations, $m$ features in $\mathbf{X} \in \mathbb{R}^{n \times m}$, and $r$ targets in $\mathbf{Y} \in \mathbb{R}^{n \times r}$ (all mean-centered column by column). How do the three classic projection methods compare?
+
+| Method | How components are chosen | Uses target $\mathbf{Y}$ during construction? |
+| :--- | :--- | :---: |
+| **PCA** | Maximum-variance directions in $\mathbf{X}$ | No |
+| **PCR** | PCA directions, then OLS regression on selected scores | No |
+| **PLS** | Coupled directions balancing $\mathbf{X}$ variance and $\mathbf{Y}$ association | **Yes** |
+
+<Callout kind="info">
+  **Central Idea**
+  PCA asks: *"Which direction summarizes the feature data's variation best?"* PLS asks: *"Which direction gives a useful feature score that also connects strongly to the target?"*
+</Callout>
+
+</Section>
+
+<Section label="Why we need it">
+
+In Ordinary Least Squares (OLS), we estimate $\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$ whenever the inverse exists. In real datasets, this breaks down in three common situations:
+
+1. **Multicollinearity (Redundant Features)**: Imagine predicting exam performance from *weekly study hours* and *weekly practice hours*. Students who study more also tend to practice more. When two columns carry nearly identical information, $\mathbf{X}^T\mathbf{X}$ becomes singular or poorly conditioned, so tiny data perturbations cause wild swings in $\hat{\boldsymbol{\beta}}$.
+2. **High-Dimensional Data ($m > n$)**: In chemometrics (hundreds of spectral wavelengths), genomics (thousands of genes), or sensor arrays, you often have far more features than observations. Then $\mathbf{X}^T\mathbf{X}$ is strictly non-invertible.
+3. **PCR's Blind Spot**: Principal Component Regression (PCR) solves collinearity by running PCA on $\mathbf{X}$ first. However, because PCA ignores $\mathbf{Y}$, it can discard a **low-variance direction** in $\mathbf{X}$ that happens to be the strongest predictor of $\mathbf{Y}$.
+4. **Multiple Coupled Targets**: PLS naturally handles a multi-column target matrix $\mathbf{Y} \in \mathbb{R}^{n \times r}$, extracting shared latent patterns across both blocks simultaneously.
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+<PartialLeastSquaresFigure />
+
+### 1. Centering and Covariance
+
+Before running PCA or PLS, we **mean-center** every column of $\mathbf{X}$ and $\mathbf{Y}$ by subtracting its sample mean:
+
+$$
+x_{ij}^{(c)} = x_{ij} - \bar{x}_j, \qquad \bar{x}_j = \frac{1}{n}\sum_{i=1}^{n} x_{ij}
+$$
+
+For example, if $x = [2, 4, 6, 8]^T$, its mean is $\bar{x} = 5$, and the centered column is $x_c = [-3, -1, 1, 3]^T$, whose mean is $0$. Centering shifts the data cloud to the origin without changing its spread or relative order.
+
+For centered matrices $\mathbf{X} \in \mathbb{R}^{n \times m}$ and $\mathbf{Y} \in \mathbb{R}^{n \times r}$, the sample covariance matrices are:
+
+$$
+\operatorname{cov}(\mathbf{X}, \mathbf{Y}) = \frac{1}{n-1}\mathbf{X}^T\mathbf{Y}, \qquad S_X = \operatorname{var}(\mathbf{X}) = \frac{1}{n-1}\mathbf{X}^T\mathbf{X}
+$$
+
+The diagonal of $S_X$ holds each feature's sample variance, while off-diagonal entries measure how pairs of features move together.
+
+#### Example: Exact Multicollinearity Breaks OLS
+
+Suppose two centered feature columns are identical:
+
+$$
+\mathbf{X} = \begin{bmatrix} -1 & -1 \\ 0 & 0 \\ 1 & 1 \end{bmatrix} \implies \mathbf{X}^T\mathbf{X} = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}
+$$
+
+Since $\det(\mathbf{X}^T\mathbf{X}) = 2(2) - 2(2) = 0$, $(\mathbf{X}^T\mathbf{X})^{-1}$ does not exist. OLS cannot uniquely separate the two coefficients.
+
+---
+
+### 2. Gram--Schmidt: Making Feature Directions Orthogonal
+
+Vectors $u$ and $v$ are **orthogonal** if $u^T v = 0$. The projection of $v$ onto a nonzero vector $u$ is:
+
+$$
+\operatorname{proj}_u(v) = \frac{u^T v}{u^T u} u
+$$
+
+Gram--Schmidt removes the part of each new feature that already lies along earlier directions:
+
+$$
+u_1 = x_1, \qquad u_j = x_j - \sum_{k=1}^{j-1} \frac{u_k^T x_j}{u_k^T u_k} u_k
+$$
+
+![Gram-Schmidt subtracts the projection of x2 onto u1 so the residual u2 is perpendicular to u1](/images/partial-least-squares/gram_schmidt.png)
+
+For instance, with $x_1 = [1, 1, 0]^T$ and $x_2 = [1, 0, 1]^T$:
+- Set $u_1 = [1, 1, 0]^T$, so $u_1^T u_1 = 2$ and $u_1^T x_2 = 1$.
+- Subtract $\operatorname{proj}_{u_1}(x_2) = [0.5, 0.5, 0]^T$ to get $u_2 = [0.5, -0.5, 1]^T$.
+- Check: $u_1^T u_2 = 0.5 - 0.5 + 0 = 0$.
+
+When the columns of $\mathbf{U}$ are orthogonal, $\mathbf{U}^T\mathbf{U}$ is diagonal, so each regression coefficient reduces to an independent univariate projection $\hat{\alpha}_j = \frac{u_j^T y}{u_j^T u_j}$.
+
+<Callout kind="warning">
+  **Orthogonal vs. Orthonormal**
+  Orthogonal columns satisfy $u_i^T u_j = 0$ for $i \neq j$, but they do not need unit length. If they are also scaled to length $1$, they are **orthonormal** and satisfy $\mathbf{Q}^T\mathbf{Q} = \mathbf{I}$.
+</Callout>
+
+---
+
+### 3. PCA, PCR, and the NIPALS Loop
+
+**PCA** finds orthogonal unit directions (loadings) $p_j$ that solve $S_X p_j = \lambda_j p_j$. The eigenvalue $\lambda_j$ equals the variance of the data along $p_j$. Stacking the loadings into $\mathbf{P}$ gives uncorrelated scores $\mathbf{T} = \mathbf{X}\mathbf{P}$ with $\operatorname{cov}(\mathbf{T}, \mathbf{T}) = \operatorname{diag}(\lambda_1, \ldots, \lambda_m)$.
+
+Instead of computing a full eigendecomposition, **NIPALS** (Nonlinear Iterative Partial Least Squares) extracts one PCA component at a time by alternating two simple steps until the score vector $t$ stops changing:
+
+$$
+p \leftarrow \frac{\mathbf{X}^T t}{\|\mathbf{X}^T t\|}, \qquad t \leftarrow \mathbf{X} p
+$$
+
+![NIPALS alternates between a loading direction p and its score vector t until convergence](/images/partial-least-squares/nipals_flow.png)
+
+After convergence, we **deflate** $\mathbf{X} \leftarrow \mathbf{X} - t p^T$ and repeat to extract the next component. **PCR** simply takes the first $k$ PCA scores $\mathbf{T}_k = \mathbf{X}\mathbf{P}_k$ and fits $y \approx \mathbf{T}_k \gamma$.
+
+---
+
+### 4. PLS Decomposition & Coupled NIPALS
+
+PLS models both the feature block and the target block together:
+
+$$
+\mathbf{X} = \mathbf{T}\mathbf{P}^T, \qquad \mathbf{Y} = \mathbf{U}\mathbf{Q}^T
+$$
+
+Here $\mathbf{T}$ contains feature scores, $\mathbf{U}$ contains target scores, and $\mathbf{P}, \mathbf{Q}$ are the corresponding loading matrices. Instead of computing $p$ from $\mathbf{X}^T t$ alone, PLS **couples** the two blocks. Starting with $u$ equal to a column of $\mathbf{Y}$, it iterates until $t$ stabilizes:
+
+$$
+p = \frac{\mathbf{X}^T u}{\|\mathbf{X}^T u\|}, \quad t = \mathbf{X} p, \quad q = \frac{\mathbf{Y}^T t}{\|\mathbf{Y}^T t\|}, \quad u = \mathbf{Y} q
+$$
+
+![Coupled PLS loop: target score u guides feature direction p, and feature score t updates target direction q](/images/partial-least-squares/pls_coupled_loop.png)
+
+<Analogy title="Two-Way Walkie-Talkie Between X and Y">
+  In PCA, $\mathbf{X}$ talks only to itself ($p \propto \mathbf{X}^T t$). In PLS, $\mathbf{Y}$ sends a signal $u$ to steer the feature direction $p \propto \mathbf{X}^T u$, and $\mathbf{X}$ sends its score $t$ back to steer the target direction $q \propto \mathbf{Y}^T t$.
+</Analogy>
+
+For a **single target column** $\mathbf{y}$, you can set $q = 1$ and skip the last two updates, giving $p_{\text{PLS}} = \frac{\mathbf{X}^T \mathbf{y}}{\|\mathbf{X}^T \mathbf{y}\|}$ directly on the first step!
+
+#### Worked Comparison: Why PCA and PLS Pick Different Directions
+
+Take the centered data from the interactive figure's **Notes Ex. 4–6** preset:
+
+$$
+\mathbf{X} = \begin{bmatrix} -1 & -1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad \mathbf{y} = \begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}
+$$
+
+- **PCA** inspects $S_X = \begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}$ and picks $p_{\text{PCA}} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$ ($\lambda_1 = 1.5$).
+- **PLS** computes $\mathbf{X}^T \mathbf{y} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$ and picks $p_{\text{PLS}} = \frac{1}{\sqrt{5}}\begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+
+![For the same feature matrix X, PCA and PLS select different directions because their objectives differ](/images/partial-least-squares/pca_vs_pls_direction.png)
+
+Mathematically, for one target, the first PLS direction solves:
+
+$$
+\arg\max_{\|p\|=1} \; \operatorname{var}(\mathbf{X} p)\,\operatorname{corr}(\mathbf{y}, \mathbf{X} p)^2
+$$
+
+It balances **high feature variance** $\operatorname{var}(\mathbf{X} p)$ with **strong target correlation** $\operatorname{corr}(\mathbf{y}, \mathbf{X} p)^2$.
+
+---
+
+### 5. Deflation, Score Regression & Choosing Components
+
+Once a component $(t, p, u, q)$ converges, we **deflate** both matrices by subtracting the rank-one pattern just captured:
+
+$$
+\mathbf{X} \leftarrow \mathbf{X} - t p^T, \qquad \mathbf{Y} \leftarrow \mathbf{Y} - u q^T
+$$
+
+For our worked example, $t = \mathbf{X} p = \frac{1}{\sqrt{5}}[-3, 1, 2]^T$, so subtracting $t p^T$ leaves a residual matrix $\mathbf{X}_{\text{new}}$ from which the next component is extracted.
+
+After extracting $l$ components, PLS fits a least-squares regression between the score matrices $\mathbf{U} = \mathbf{T}\boldsymbol{\beta}$:
+
+$$
+\hat{\boldsymbol{\beta}} = (\mathbf{T}^T\mathbf{T})^{-1}\mathbf{T}^T\mathbf{U}, \qquad \widehat{\mathbf{Y}} = \mathbf{T}\hat{\boldsymbol{\beta}}\mathbf{Q}^T
+$$
+
+![Full PLS workflow: center matrices, extract coupled components, deflate, repeat, and fit score-space regression](/images/partial-least-squares/pls_pipeline.png)
+
+<Callout kind="tip">
+  **Choosing the Number of Components ($l$)**
+  Adding more components is not automatically better—too many components overfit noise. Just like PCR, use **cross-validation** across $l = 1, 2, 3, \ldots$ and pick the component count with the lowest average held-out prediction error.
+</Callout>
+
+<Callout kind="warning">
+  **Prediction Convention Note**
+  Because $\mathbf{X}$ is deflated after each component, do not assume $\mathbf{T} = \mathbf{X}\mathbf{P}$ holds on the original un-deflated $\mathbf{X}$ for every PLS variant. Always use the fitted score-space transformation $\widehat{\mathbf{Y}} = \mathbf{T}\hat{\boldsymbol{\beta}}\mathbf{Q}^T$ (or the library's learned weight/projection matrix).
+</Callout>
+
+</Section>
+
+<Section label="What to try">
+
+Use the **Interactive Lab** above to build intuition for every concept in the notes:
+
+1. **Verify Worked Examples 4–6**: Keep the default **Notes Ex. 4–6** preset. Click **Snap to PCA (45°)** and then **Snap to PLS (27°)**. Watch how `var(Xp)` is larger at 45° (PCA), while `corr²(y, Xp)` and the combined `PLS Obj` peak near 27° (PLS).
+2. **Expose PCR's Blind Spot**: Select the **Low-Var Target** preset. Notice that `x₁` has wide spread while `y` (red/blue colors) actually depends on `x₂`. PCA stays near 0° along `x₁`, giving near-zero `corr²(y, Xp)`. Click **Snap to PLS** to see PLS rotate toward `x₂`.
+3. **Inspect Deflation**: With any preset active, toggle **Deflate** on. The amber rings show $\mathbf{X}_{\text{new}} = \mathbf{X} - t p^T$. Notice how all amber rings collapse onto the line perpendicular to your blue probe direction $p(\theta)$—that is the rank-one removal in action!
+4. **Test Collinearity & Agreement**: Switch between **Collinear X** and **PCA = PLS**, and drag individual points in $(x_1, x_2)$ to see how both PCA and PLS directions adapt smoothly without any matrix-inversion breakdown.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="Sample Covariance & Variance">
+
+$$
+\begin{aligned}
+\operatorname{cov}(\mathbf{X}, \mathbf{Y}) &= \frac{1}{n-1}\mathbf{X}^T\mathbf{Y} \\
+S_X &= \frac{1}{n-1}\mathbf{X}^T\mathbf{X}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Gram-Schmidt Projection">
+
+$$
+\begin{aligned}
+\operatorname{proj}_u(v) &= \frac{u^T v}{u^T u} u \\
+u_j &= x_j - \sum_{k=1}^{j-1} \frac{u_k^T x_j}{u_k^T u_k} u_k
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Coupled PLS NIPALS Updates">
+
+$$
+\begin{aligned}
+p &= \frac{\mathbf{X}^T u}{\|\mathbf{X}^T u\|}, & t &= \mathbf{X} p \\
+q &= \frac{\mathbf{Y}^T t}{\|\mathbf{Y}^T t\|}, & u &= \mathbf{Y} q
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Single-Target PLS Objective">
+
+$$
+\arg\max_{\|p\|=1} \; \operatorname{var}(\mathbf{X} p)\,\operatorname{corr}(\mathbf{y}, \mathbf{X} p)^2
+$$
+
+</Formula>
+
+<Formula label="Deflation & Score-Space Regression">
+
+$$
+\begin{aligned}
+\mathbf{X} &\leftarrow \mathbf{X} - t p^T, & \mathbf{Y} &\leftarrow \mathbf{Y} - u q^T \\
+\hat{\boldsymbol{\beta}} &= (\mathbf{T}^T\mathbf{T})^{-1}\mathbf{T}^T\mathbf{U}, & \widehat{\mathbf{Y}} &= \mathbf{T}\hat{\boldsymbol{\beta}}\mathbf{Q}^T
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'X ∈ ℝⁿˣᵐ', meaning: 'Mean-centered feature matrix with n observations and m features' },
+    { symbol: 'Y ∈ ℝⁿˣʳ', meaning: 'Mean-centered target matrix with n observations and r target variables' },
+    { symbol: 'S_X', meaning: 'Sample covariance matrix of the centered features, (1/(n-1)) XᵀX' },
+    { symbol: 'p, q', meaning: 'Unit-norm loading (direction) vectors for features X and targets Y' },
+    { symbol: 't, u', meaning: 'Score vectors obtained by projecting X onto p and Y onto q' },
+    { symbol: 'T, U', meaning: 'Matrices of extracted feature scores and target scores across l components' },
+    { symbol: 'P, Q', meaning: 'Loading matrices such that X = TPᵀ and Y = UQᵀ' },
+    { symbol: 'β̂', meaning: 'Least-squares regression coefficients relating feature scores T to target scores U' },
+    { symbol: 'λⱼ', meaning: 'Eigenvalue of S_X representing variance along the j-th principal component' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'pls-q1',
+      kind: 'mcq',
+      text: 'What is the key difference between Partial Least Squares (PLS) and Principal Component Regression (PCR)?',
+      options: [
+        'PLS uses the target Y when constructing feature components, whereas PCR builds components from X alone.',
+        'PLS requires features to be uncorrelated, whereas PCR handles collinearity.',
+        'PCR uses NIPALS, whereas PLS cannot extract components iteratively.',
+        'PLS can only be used when there is a single feature.',
+      ],
+      correctIndex: 0,
+      explanation: 'PCA/PCR chooses directions using only the variance of X. PLS couples X and Y so that target information guides the feature directions.',
+      figureHint: 'Try the "Low-Var Target" preset in the interactive figure to see PCA and PLS diverge.',
+    },
+    {
+      id: 'pls-q2',
+      kind: 'mcq',
+      text: 'Why are feature and target columns mean-centered before running PCA or PLS?',
+      options: [
+        'To shift each column to mean zero so XᵀX/(n-1) and XᵀY/(n-1) equal sample variance and covariance.',
+        'To force every feature column to have a variance of exactly 1.',
+        'To make all feature columns mutually orthogonal.',
+        'To delete outlier observations automatically.',
+      ],
+      correctIndex: 0,
+      explanation: 'Subtracting the column mean centers the data at the origin without changing its spread, allowing inner products to represent covariances.',
+    },
+    {
+      id: 'pls-q3',
+      kind: 'mcq',
+      text: 'What happens to the OLS normal equation β̂ = (XᵀX)⁻¹Xᵀy when two feature columns in X are identical?',
+      options: [
+        'det(XᵀX) = 0, so (XᵀX)⁻¹ does not exist and OLS cannot uniquely determine both coefficients.',
+        'The coefficients automatically split 50/50 with zero variance.',
+        'The residual sum of squares becomes negative.',
+        'OLS automatically drops one of the columns before inverting.',
+      ],
+      correctIndex: 0,
+      explanation: 'Identical or linearly dependent columns make XᵀX singular (determinant zero), so its inverse does not exist.',
+    },
+    {
+      id: 'pls-q4',
+      kind: 'mcq',
+      text: 'In Gram–Schmidt orthogonalization, what does subtracting proj_u1(x2) from x2 accomplish?',
+      options: [
+        'It removes the component of x2 parallel to u1, leaving a residual u2 perpendicular to u1.',
+        'It scales x2 to have unit Euclidean norm.',
+        'It maximizes the correlation between x2 and y.',
+        'It replaces x2 with the sample mean of x1.',
+      ],
+      correctIndex: 0,
+      explanation: 'Subtracting the orthogonal projection removes the parallel part so that u1ᵀu2 = 0.',
+    },
+    {
+      id: 'pls-q5',
+      kind: 'mcq',
+      text: 'What is the difference between orthogonal vectors and orthonormal vectors?',
+      options: [
+        'Orthogonal vectors have zero dot product; orthonormal vectors are orthogonal AND have unit length.',
+        'Orthonormal vectors have zero dot product; orthogonal vectors have unit length.',
+        'Orthogonal vectors must all point in the same direction.',
+        'There is no difference; the terms are identical.',
+      ],
+      correctIndex: 0,
+      explanation: 'Orthogonality only requires uᵢᵀuⱼ = 0 (i ≠ j). Orthonormality additionally requires ||uᵢ|| = 1 so QᵀQ = I.',
+    },
+    {
+      id: 'pls-q6',
+      kind: 'mcq',
+      text: 'In PCA, what does the eigenvalue λ_j of S_X = (1/(n-1))XᵀX represent?',
+      options: [
+        'The sample variance of the data along the j-th principal component direction p_j.',
+        'The correlation between the j-th feature and the target y.',
+        'The number of components needed for cross-validation.',
+        'The mean of the j-th original feature.',
+      ],
+      correctIndex: 0,
+      explanation: 'S_X p_j = λ_j p_j implies that the variance of the projected scores t_j = X p_j equals λ_j.',
+    },
+    {
+      id: 'pls-q7',
+      kind: 'mcq',
+      text: 'Why can Principal Component Regression (PCR) still fail on some prediction tasks?',
+      options: [
+        'A low-variance direction in X that PCA discards may still contain strong predictive signal for y.',
+        'PCA scores are always highly correlated with each other.',
+        'PCR cannot be used with more than two features.',
+        'PCR requires Y to have more columns than X.',
+      ],
+      correctIndex: 0,
+      explanation: 'Because PCA ignores y, it ranks directions strictly by variance in X. A small-variance direction can still be crucial for predicting y.',
+      figureHint: 'Check the "Low-Var Target" preset where x2 has smaller variance than x1 but drives y.',
+    },
+    {
+      id: 'pls-q8',
+      kind: 'mcq',
+      text: 'How does the NIPALS loading update for PCA differ from the coupled PLS loading update?',
+      options: [
+        'PCA updates p ∝ Xᵀt using the feature score t, whereas PLS updates p ∝ Xᵀu using the target score u.',
+        'PCA updates p ∝ Xᵀu, whereas PLS updates p ∝ Xᵀt.',
+        'PCA normalizes t to unit length, whereas PLS normalizes X.',
+        'PLS never normalizes p.',
+      ],
+      correctIndex: 0,
+      explanation: 'Replacing t with u in p ∝ Xᵀu is the exact coupling step that lets the target Y steer the feature direction.',
+    },
+    {
+      id: 'pls-q9',
+      kind: 'mcq',
+      text: 'In the coupled PLS NIPALS loop, what are the four steps repeated until t stabilizes?',
+      options: [
+        'p = Xᵀu / ||Xᵀu||, t = Xp, q = Yᵀt / ||Yᵀt||, u = Yq',
+        'p = Xᵀt / ||Xᵀt||, t = Xp, q = Yᵀu / ||Yᵀu||, u = Yq',
+        'p = Xp, t = Xᵀu, q = Yq, u = Yᵀt',
+        'p = (XᵀX)⁻¹Xᵀy, t = Xp, q = 1, u = y',
+      ],
+      correctIndex: 0,
+      explanation: 'Y’s score u updates X’s loading p and score t; then X’s score t updates Y’s loading q and score u.',
+    },
+    {
+      id: 'pls-q10',
+      kind: 'mcq',
+      text: 'For a single target column y (r = 1), how does the PLS routine simplify?',
+      options: [
+        'We can set q = 1 and compute p_PLS = Xᵀy / ||Xᵀy|| directly without iterating q and u.',
+        'We must drop the target y and run standard PCA.',
+        'We set t = 0 and only deflate Y.',
+        'We cannot use PLS when r = 1.',
+      ],
+      correctIndex: 0,
+      explanation: 'With a single target column, q is a scalar (1), so u = y and the first loading is simply the normalized Xᵀy.',
+    },
+    {
+      id: 'pls-q11',
+      kind: 'mcq',
+      text: 'What is the distinction between a "loading" (p) and a "score" (t) in PLS?',
+      options: [
+        'A loading p is a direction vector in feature space; a score t = Xp is the observation-by-observation projection onto that direction.',
+        'A score p is a direction vector; a loading t is an observation.',
+        'Loadings are always scalar numbers, while scores are always matrices.',
+        'They are two names for the same vector.',
+      ],
+      correctIndex: 0,
+      explanation: 'Loadings define the linear combination (direction) of original features; scores are the coordinates of each observation along that direction.',
+    },
+    {
+      id: 'pls-q12',
+      kind: 'mcq',
+      text: 'What does deflation (X ← X - tpᵀ, Y ← Y - uqᵀ) do after extracting a PLS component?',
+      options: [
+        'It subtracts the rank-one pattern captured by the current component so the next component models what remains.',
+        'It deletes one original column from X and one column from Y.',
+        'It resets X and Y back to their un-centered raw values.',
+        'It divides every entry of X by the eigenvalue λ₁.',
+      ],
+      correctIndex: 0,
+      explanation: 'Deflation removes the rank-one outer product tpᵀ (and uqᵀ) from the residual matrices before extracting subsequent components.',
+      figureHint: 'Turn on the "Deflate" toggle in the interactive figure to see the amber residual points X - tpᵀ.',
+    },
+    {
+      id: 'pls-q13',
+      kind: 'mcq',
+      text: 'For a single target, what statistical objective does the first PLS direction p (with ||p|| = 1) maximize?',
+      options: [
+        'var(Xp) · corr(y, Xp)²',
+        'var(Xp) alone',
+        'corr(y, Xp)² alone',
+        '1 / var(Xp)',
+      ],
+      correctIndex: 0,
+      explanation: 'PLS maximizes the product of feature score variance and squared correlation with the target, balancing both criteria.',
+    },
+    {
+      id: 'pls-q14',
+      kind: 'mcq',
+      text: 'In the score-space regression U = Tβ, what is the least-squares estimate β̂ (assuming TᵀT is invertible)?',
+      options: [
+        'β̂ = (TᵀT)⁻¹TᵀU',
+        'β̂ = (UᵀU)⁻¹UᵀT',
+        'β̂ = PᵀQ',
+        'β̂ = Xᵀy',
+      ],
+      correctIndex: 0,
+      explanation: 'Fitting U = Tβ by least squares yields β̂ = (TᵀT)⁻¹TᵀU, and predicted targets are reconstructed as Ŷ = Tβ̂Qᵀ.',
+    },
+    {
+      id: 'pls-q15',
+      kind: 'mcq',
+      text: 'Suppose 1, 2, 3, and 4 PLS components yield average cross-validation errors of 12.4, 8.1, 7.6, and 9.3. Which component count should you select?',
+      options: [
+        '3 components, because it achieves the lowest held-out validation error (7.6).',
+        '4 components, because more components always improve generalization.',
+        '1 component, because it has the simplest model regardless of error.',
+        '2 components, because it is the median count.',
+      ],
+      correctIndex: 0,
+      explanation: 'Cross-validation selects the number of components that minimizes held-out prediction error; adding a 4th component here starts overfitting (error rises to 9.3).',
+    },
+    {
+      id: 'pls-q16',
+      kind: 'mcq',
+      text: 'Given centered X = [[-1, -1], [0, 1], [1, 0]] and y = [-1, 0, 1]ᵀ, what is the unnormalized PLS direction Xᵀy?',
+      options: [
+        '[2, 1]ᵀ',
+        '[1, 1]ᵀ',
+        '[0, 2]ᵀ',
+        '[-1, 1]ᵀ',
+      ],
+      correctIndex: 0,
+      explanation: 'The first column dot y is (-1)(-1) + 0(0) + 1(1) = 2; the second column dot y is (-1)(-1) + 1(0) + 0(1) = 1. Normalizing gives [2, 1]ᵀ / √5.',
+      figureHint: 'Check the "Notes Ex. 4–6" preset: Snap to PLS lands at ~27° (atan2(1, 2)).',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Partial Least Squares (PLS)"
+  oneLiner="PLS extracts coupled latent components from centered X and Y—balancing feature variance and target correlation—deflates both matrices step by step, and fits a regression between the resulting scores."
+  takeaways={[
+    'OLS fails or becomes unstable when features are collinear (XᵀX singular or ill-conditioned).',
+    'PCA/PCR builds components from X alone; PLS couples X and Y via p ∝ Xᵀu and q ∝ Yᵀt.',
+    'Deflation (X ← X - tpᵀ, Y ← Y - uqᵀ) removes each rank-one pattern before extracting the next component.',
+    'Cross-validation chooses the optimal number of components l to avoid overfitting.',
+  ]}
+  commonTrap="Confusing scores (t = Xp, observation coordinates) with loadings (p, feature-space directions), or assuming adding more PLS components always improves test accuracy."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="partial-least-squares"
+  topicTitle="Partial Least Squares (PLS)"
+  referenceChecklist={[
+    'Explained why collinearity breaks Ordinary Least Squares (XᵀX singular or unstable).',
+    'Contrasted PCA/PCR (uses X variance only) with PLS (couples X and Y).',
+    'Described the coupled NIPALS loop between p, t, q, and u.',
+    'Explained what deflation (X ← X - tpᵀ, Y ← Y - uqᵀ) does between components.',
+    'Mentioned using cross-validation to select the number of components l.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/supervised-regression/partial-least-squares"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Solutions',
+      type: 'github',
+      description: 'Direct link to LaTeX derivations, compiled PDFs, and notebooks in the official MLTheta resources repository.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/supervised-regression/partial-least-squares',
+    },
+    {
+      title: 'Partial Least Squares Beginner Notes (PDF)',
+      type: 'pdf',
+      description: 'Compiled LaTeX reference notes covering Gram-Schmidt, PCA/NIPALS, PLS decomposition, deflation, and worked numerical examples.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/supervised-regression/partial-least-squares/pls.pdf',
+    },
+    {
+      title: 'Kee Siong Ng: A Simple Explanation of Partial Least Squares',
+      type: 'paper',
+      description: 'Foundational tutorial paper on which these notes are based (2013).',
+      url: 'https://www.keesiong.com/',
+    },
+    {
+      title: 'scikit-learn PLSRegression Documentation',
+      type: 'cheatsheet',
+      description: 'Official Python API reference for fitting and cross-validating PLS models.',
+      url: 'https://scikit-learn.org/stable/modules/generated/sklearn.cross_decomposition.PLSRegression.html',
+    },
+  ]}
+/>
+
+</Section>
