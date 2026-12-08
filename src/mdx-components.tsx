@@ -43,7 +43,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       // Inline code pills (e.g. `learning_rate`, `self.weights_`)
       if (!className) {
         return (
-          <code className="px-1.5 py-0.5 rounded-md font-mono text-[13px] bg-stone-200/80 text-brand-900 border border-stone-300/60 font-semibold" {...props}>
+          <code className="px-1.5 py-0.5 rounded-md font-mono text-[13px] bg-stone-200/80 dark:bg-[#171c2b] text-brand-900 dark:text-[#9ee6b8] border border-stone-300/60 dark:border-[#262e45] font-semibold" {...props}>
             {children}
           </code>
         );
@@ -58,22 +58,22 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </ResponsiveTable>
     ),
     thead: ({ children, ...props }) => (
-      <thead className="bg-[#f8f4e6] border-b border-[#ded5bd] text-xs font-semibold text-stone-800 tracking-wider" {...props}>
+      <thead className="bg-[#f8f4e6] dark:bg-[#141926] border-b border-[#ded5bd] dark:border-[#1f2433] text-xs font-semibold text-stone-800 dark:text-[#e8ebf4] tracking-wider" {...props}>
         {children}
       </thead>
     ),
     th: ({ children, ...props }) => (
-      <th className="px-4 py-3 text-stone-900 font-semibold text-center whitespace-nowrap" {...props}>
+      <th className="px-4 py-3 text-stone-900 dark:text-[#e8ebf4] font-semibold text-center whitespace-nowrap" {...props}>
         {children}
       </th>
     ),
     td: ({ children, ...props }) => (
-      <td className="px-4 py-2.5 border-b border-[#eae2cc] text-stone-700 tabular-nums text-center" {...props}>
+      <td className="px-4 py-2.5 border-b border-[#eae2cc] dark:border-[#1a1f2e] text-stone-700 dark:text-[#c9d1e6] tabular-nums text-center" {...props}>
         {children}
       </td>
     ),
     tr: ({ children, ...props }) => (
-      <tr className="hover:bg-[#f6f0df]/80 transition-colors last:border-b-0" {...props}>
+      <tr className="hover:bg-[#f6f0df]/80 dark:hover:bg-[#151a28] transition-colors last:border-b-0" {...props}>
         {children}
       </tr>
     ),

@@ -17,7 +17,7 @@ export function Section({ id, label, className, children }: SectionProps) {
   return (
     <section id={id} className={cn('mb-10', className)}>
       {label && (
-        <p className="text-xs font-bold uppercase tracking-widest text-brand-500 mb-3">
+        <p className="text-xs font-bold uppercase tracking-widest text-brand-500 dark:text-[#7aa2ff] mb-3">
           {label}
         </p>
       )}
@@ -31,10 +31,10 @@ export function Section({ id, label, className, children }: SectionProps) {
 type CalloutKind = 'info' | 'tip' | 'warning' | 'formula';
 
 const calloutStyles: Record<CalloutKind, string> = {
-  info:    'bg-blue-50   border-blue-300  text-blue-900',
-  tip:     'bg-green-50  border-green-300 text-green-900',
-  warning: 'bg-amber-50  border-amber-300 text-amber-900',
-  formula: 'bg-slate-50  border-slate-300 text-slate-900 font-mono',
+  info:    'bg-blue-50   dark:bg-blue-950/35   border-blue-300  dark:border-blue-800/60   text-blue-900   dark:text-blue-200',
+  tip:     'bg-green-50  dark:bg-emerald-950/35 border-green-300 dark:border-emerald-800/60 text-green-900 dark:text-emerald-200',
+  warning: 'bg-amber-50  dark:bg-amber-950/35  border-amber-300 dark:border-amber-800/60  text-amber-900  dark:text-amber-200',
+  formula: 'bg-slate-50  dark:bg-[#131826]     border-slate-300 dark:border-[#242c42]     text-slate-900  dark:text-[#e8ebf4] font-mono',
 };
 const calloutIcons: Record<CalloutKind, string> = {
   info:    'ℹ️',
@@ -57,8 +57,8 @@ export function Callout({ kind = 'info', children }: { kind?: CalloutKind; child
 export function Analogy({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative pl-5 my-5">
-      <div className="absolute left-0 top-0 bottom-0 w-1 rounded-full bg-brand-400" />
-      <div className="text-stone-700 italic text-sm leading-relaxed [&>p]:mb-0 [&>p]:inline">
+      <div className="absolute left-0 top-0 bottom-0 w-1 rounded-full bg-brand-400 dark:bg-[#7aa2ff]" />
+      <div className="text-stone-700 dark:text-[#b3bdd6] italic text-sm leading-relaxed [&>p]:mb-0 [&>p]:inline">
         {children}
       </div>
     </div>
@@ -69,13 +69,13 @@ export function Analogy({ children }: { children: React.ReactNode }) {
 
 export function Formula({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <div className="my-6 rounded-xl bg-[#fcfaf2]/90 border border-[#ded5bd] overflow-x-auto shadow-2xs">
+    <div className="my-6 rounded-xl bg-[#fcfaf2]/90 dark:bg-[#10131d] border border-[#ded5bd] dark:border-[#1f2433] overflow-x-auto shadow-2xs">
       {label && (
-        <div className="px-4 pt-3 pb-1 text-xs font-semibold text-stone-500 uppercase tracking-wider border-b border-[#ded5bd]">
+        <div className="px-4 pt-3 pb-1 text-xs font-semibold text-stone-500 dark:text-[#8b93a8] uppercase tracking-wider border-b border-[#ded5bd] dark:border-[#1f2433]">
           {label}
         </div>
       )}
-      <div className="px-3 sm:px-6 py-3.5 sm:py-4 text-center text-base sm:text-lg leading-relaxed">{children}</div>
+      <div className="px-3 sm:px-6 py-3.5 sm:py-4 text-center text-base sm:text-lg leading-relaxed dark:text-[#e8ebf4]">{children}</div>
     </div>
   );
 }
@@ -87,16 +87,16 @@ export function SymbolTable({ rows }: { rows: { symbol: string; meaning: string 
     <ResponsiveTable>
       <table className="w-full text-sm min-w-[380px]">
         <thead>
-          <tr className="border-b border-[#ded5bd] bg-[#f8f4e6]">
-            <th className="text-left px-3.5 py-2.5 font-semibold text-stone-800 w-24 whitespace-nowrap">Symbol</th>
-            <th className="text-left px-3.5 py-2.5 font-semibold text-stone-800">Meaning</th>
+          <tr className="border-b border-[#ded5bd] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]">
+            <th className="text-left px-3.5 py-2.5 font-semibold text-stone-800 dark:text-[#e8ebf4] w-24 whitespace-nowrap">Symbol</th>
+            <th className="text-left px-3.5 py-2.5 font-semibold text-stone-800 dark:text-[#e8ebf4]">Meaning</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ symbol, meaning }) => (
-            <tr key={symbol} className="border-b border-[#eae2cc] last:border-b-0">
-              <td className="px-3.5 py-2 font-mono text-brand-700 font-medium whitespace-nowrap">{symbol}</td>
-              <td className="px-3.5 py-2 text-stone-700">{meaning}</td>
+            <tr key={symbol} className="border-b border-[#eae2cc] dark:border-[#1a1f2e] last:border-b-0">
+              <td className="px-3.5 py-2 font-mono text-brand-700 dark:text-[#7aa2ff] font-medium whitespace-nowrap">{symbol}</td>
+              <td className="px-3.5 py-2 text-stone-700 dark:text-[#c9d1e6]">{meaning}</td>
             </tr>
           ))}
         </tbody>

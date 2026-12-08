@@ -107,33 +107,37 @@ export function SiteHeader() {
           </nav>
 
           {/* Sidebar Focus Toggle on pages with desktop sidebar */}
-          {!isDark && (
-            <button
-              type="button"
-              onClick={toggleDesktopCollapsed}
-              title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-                         text-stone-700 border border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2] transition-colors cursor-pointer"
-            >
-              {isDesktopCollapsed ? (
-                <PanelLeftOpen className="w-3.5 h-3.5 text-brand-600" />
-              ) : (
-                <PanelLeftClose className="w-3.5 h-3.5 text-stone-500" />
-              )}
-              <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleDesktopCollapsed}
+            title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+              isDark
+                ? 'text-[#c9d1e6] border-[#1f2433] bg-[#10131d] hover:border-[#7aa2ff] hover:text-[#e8ebf4]'
+                : 'text-stone-700 border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2]'
+            }`}
+          >
+            {isDesktopCollapsed ? (
+              <PanelLeftOpen className={`w-3.5 h-3.5 ${isDark ? 'text-[#7aa2ff]' : 'text-brand-600'}`} />
+            ) : (
+              <PanelLeftClose className={`w-3.5 h-3.5 ${isDark ? 'text-[#8b93a8]' : 'text-stone-500'}`} />
+            )}
+            <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
+          </button>
 
           {/* Completion Progress Pill on /learn* */}
           {isLearningRoute && (
             <Link
               href="/learn"
               title="Topics completed"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
-                         bg-[#faf6eb] text-stone-800 border border-[#dbd1b5] hover:border-brand-300 transition-colors"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                isDark
+                  ? 'bg-[#10131d] text-[#e8ebf4] border-[#1f2433] hover:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] text-stone-800 border-[#dbd1b5] hover:border-brand-300'
+              }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <CheckCircle2 className={`w-3.5 h-3.5 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
               <span className="tabular-nums">
                 {completed.size}/{TOTAL_TOPICS}
               </span>

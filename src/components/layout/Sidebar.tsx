@@ -122,8 +122,8 @@ export function Sidebar() {
           title="Show sidebar"
           aria-label="Show sidebar"
           className="hidden md:inline-flex items-center gap-1.5 fixed left-3 top-[calc(var(--header-height)+12px)] z-30
-                     px-2.5 py-2 rounded-xl bg-[#fcfaf2]/95 backdrop-blur border border-[#d4c6a0]
-                     text-stone-700 hover:text-brand-700 hover:border-brand-300 shadow-sm transition-all cursor-pointer"
+                     px-2.5 py-2 rounded-xl bg-[#fcfaf2]/95 dark:bg-[#10131d]/95 backdrop-blur border border-[#d4c6a0] dark:border-[#1f2433]
+                     text-stone-700 dark:text-[#c9d1e6] hover:text-brand-700 dark:hover:text-[#7aa2ff] hover:border-brand-300 dark:hover:border-[#344060] shadow-sm transition-all cursor-pointer"
         >
           <PanelLeftOpen className="w-4 h-4" />
         </button>
@@ -197,7 +197,7 @@ export function Sidebar() {
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 p-0.5 rounded"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 dark:text-[#8b93a8] hover:text-stone-800 dark:hover:text-[#e8ebf4] p-0.5 rounded"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -210,8 +210,8 @@ export function Sidebar() {
                 onClick={toggleDesktopCollapsed}
                 title="Collapse sidebar"
                 aria-label="Collapse sidebar"
-                className="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg border border-[#cbbe99] bg-[#faf6eb]
-                           text-stone-600 hover:text-brand-700 hover:border-brand-300 transition-colors flex-shrink-0 cursor-pointer"
+                className="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg border border-[#cbbe99] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-[#141926]
+                           text-stone-600 dark:text-[#8b93a8] hover:text-brand-700 dark:hover:text-[#7aa2ff] hover:border-brand-300 dark:hover:border-[#344060] transition-colors flex-shrink-0 cursor-pointer"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -225,11 +225,11 @@ export function Sidebar() {
               onClick={close}
               className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors ${
                 pathname === '/learn'
-                  ? 'bg-brand-50 text-brand-700 border-brand-200'
-                  : 'text-stone-800 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+                  ? 'bg-brand-50 dark:bg-[#1a2238] text-brand-700 dark:text-[#7aa2ff] border-brand-200 dark:border-[#2c385c]'
+                  : 'text-stone-800 dark:text-[#c9d1e6] bg-[#f5eed7] dark:bg-[#141926] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] border-[#d2c49c] dark:border-[#1f2433]'
               }`}
             >
-              <Compass className="w-3 h-3 text-brand-600" />
+              <Compass className="w-3 h-3 text-brand-600 dark:text-[#7aa2ff]" />
               <span>Directory</span>
             </Link>
             <Link
@@ -237,11 +237,11 @@ export function Sidebar() {
               onClick={close}
               className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors ${
                 pathname === '/resources'
-                  ? 'bg-brand-50 text-brand-700 border-brand-200'
-                  : 'text-stone-800 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+                  ? 'bg-brand-50 dark:bg-[#1a2238] text-brand-700 dark:text-[#7aa2ff] border-brand-200 dark:border-[#2c385c]'
+                  : 'text-stone-800 dark:text-[#c9d1e6] bg-[#f5eed7] dark:bg-[#141926] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] border-[#d2c49c] dark:border-[#1f2433]'
               }`}
             >
-              <BookOpen className="w-3 h-3 text-brand-600" />
+              <BookOpen className="w-3 h-3 text-brand-600 dark:text-[#7aa2ff]" />
               <span>Resources</span>
             </Link>
             <button
@@ -251,7 +251,7 @@ export function Sidebar() {
               className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer ${
                 liveOnly
                   ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'text-stone-700 bg-[#f5eed7] hover:bg-[#ded1af] border-[#d2c49c]'
+                  : 'text-stone-700 dark:text-[#c9d1e6] bg-[#f5eed7] dark:bg-[#141926] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] border-[#d2c49c] dark:border-[#1f2433]'
               }`}
             >
               <Sparkles className="w-3 h-3" />
@@ -261,15 +261,15 @@ export function Sidebar() {
 
           {/* Mastery Progress Bar */}
           <div>
-            <div className="flex justify-between items-center text-[11px] text-stone-700 mb-1">
-              <span className="font-semibold text-stone-900">Progress</span>
-              <span className="font-mono text-brand-800 font-bold">
+            <div className="flex justify-between items-center text-[11px] text-stone-700 dark:text-[#8b93a8] mb-1">
+              <span className="font-semibold text-stone-900 dark:text-[#e8ebf4]">Progress</span>
+              <span className="font-mono text-brand-800 dark:text-[#7aa2ff] font-bold">
                 {doneCount}/{totalTopics} ({progressPct}%)
               </span>
             </div>
-            <div className="h-1.5 w-full bg-[#d2c49c] rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-[#d2c49c] dark:bg-[#1f2433] rounded-full overflow-hidden">
               <div
-                className="h-full bg-brand-600 transition-all duration-300"
+                className="h-full bg-brand-600 dark:bg-[#7aa2ff] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -280,7 +280,7 @@ export function Sidebar() {
         <nav aria-label="Curriculum navigation" className="p-2.5 flex-1 overflow-y-auto">
           {filteredParts.length === 0 ? (
             <div className="text-center py-8 px-3">
-              <p className="text-xs font-semibold text-stone-700">
+              <p className="text-xs font-semibold text-stone-700 dark:text-[#c9d1e6]">
                 No topics matched &ldquo;{search}&rdquo;
               </p>
               <button
@@ -289,7 +289,7 @@ export function Sidebar() {
                   setSearch('');
                   setLiveOnly(false);
                 }}
-                className="mt-2.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#f5eed7] text-brand-700 border border-[#d2c49c] hover:bg-[#ded1af] transition-colors cursor-pointer"
+                className="mt-2.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#f5eed7] dark:bg-[#141926] text-brand-700 dark:text-[#7aa2ff] border border-[#d2c49c] dark:border-[#1f2433] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] transition-colors cursor-pointer"
               >
                 Reset filters
               </button>
@@ -303,20 +303,20 @@ export function Sidebar() {
                 return (
                   <div
                     key={part.slug}
-                    className="rounded-xl border border-[#d4c6a0]/85 bg-[#f5eed7]/50 overflow-hidden"
+                    className="rounded-xl border border-[#d4c6a0]/85 dark:border-[#1f2433] bg-[#f5eed7]/50 dark:bg-[#10131d] overflow-hidden"
                   >
                     {/* Part Accordion Header */}
-                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-[#eae1c5]/75">
+                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 bg-[#eae1c5]/75 dark:bg-[#141926]">
                       <button
                         type="button"
                         onClick={() => togglePart(part.slug)}
                         aria-expanded={isPartExpanded}
-                        className="flex items-center gap-2 text-left flex-1 min-w-0 py-0.5 px-1 rounded hover:bg-[#ded1af]/60 transition-colors cursor-pointer"
+                        className="flex items-center gap-2 text-left flex-1 min-w-0 py-0.5 px-1 rounded hover:bg-[#ded1af]/60 dark:hover:bg-[#1c2334] transition-colors cursor-pointer"
                       >
-                        <span className="w-5 h-5 rounded-md bg-[#ded1af] text-stone-700 font-mono text-[10px] font-bold grid place-items-center flex-shrink-0">
+                        <span className="w-5 h-5 rounded-md bg-[#ded1af] dark:bg-[#1f2638] text-stone-700 dark:text-[#c9d1e6] font-mono text-[10px] font-bold grid place-items-center flex-shrink-0">
                           {part.number}
                         </span>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-800 truncate">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-800 dark:text-[#e8ebf4] truncate">
                           {part.title}
                         </span>
                       </button>
@@ -325,8 +325,8 @@ export function Sidebar() {
                         <span
                           className={`px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums ${
                             liveInPart > 0
-                              ? 'bg-emerald-100/85 text-emerald-800'
-                              : 'bg-stone-200/70 text-stone-500'
+                              ? 'bg-emerald-100/85 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                              : 'bg-stone-200/70 dark:bg-[#1c2233] text-stone-500 dark:text-[#8b93a8]'
                           }`}
                           title={`${liveInPart} of ${totalInPart} topics live`}
                         >
@@ -339,8 +339,8 @@ export function Sidebar() {
                           aria-label={`Open ${part.title}`}
                           className={`p-1 rounded transition-colors ${
                             isPartActive
-                              ? 'text-brand-700 bg-brand-100'
-                              : 'text-stone-500 hover:text-brand-700 hover:bg-[#ded1af]'
+                              ? 'text-brand-700 dark:text-[#7aa2ff] bg-brand-100 dark:bg-[#1d2642]'
+                              : 'text-stone-500 dark:text-[#8b93a8] hover:text-brand-700 dark:hover:text-[#7aa2ff] hover:bg-[#ded1af] dark:hover:bg-[#1c2334]'
                           }`}
                         >
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export function Sidebar() {
                           type="button"
                           onClick={() => togglePart(part.slug)}
                           aria-label={isPartExpanded ? `Collapse ${part.title}` : `Expand ${part.title}`}
-                          className="p-1 rounded text-stone-500 hover:text-stone-800 hover:bg-[#ded1af] transition-colors cursor-pointer"
+                          className="p-1 rounded text-stone-500 dark:text-[#8b93a8] hover:text-stone-800 dark:hover:text-[#e8ebf4] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] transition-colors cursor-pointer"
                         >
                           <ChevronDown
                             className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -362,7 +362,7 @@ export function Sidebar() {
 
                     {/* Collapsible Chapters */}
                     {isPartExpanded && (
-                      <div className="divide-y divide-[#d4c6a0]/50 border-t border-[#d4c6a0]/60">
+                      <div className="divide-y divide-[#d4c6a0]/50 dark:divide-[#1f2433] border-t border-[#d4c6a0]/60 dark:border-[#1f2433]">
                         {filteredChapters.map((chapter) => {
                           const isChapExpanded =
                             Boolean(query) || liveOnly || Boolean(expandedChapters[chapter.slug]);
@@ -377,12 +377,12 @@ export function Sidebar() {
                                   aria-expanded={isChapExpanded}
                                   className={`flex items-center gap-1.5 text-left flex-1 min-w-0 py-1 px-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                                     isChapActive
-                                      ? 'text-brand-700'
-                                      : 'text-stone-700 hover:text-brand-700'
+                                      ? 'text-brand-700 dark:text-[#7aa2ff]'
+                                      : 'text-stone-700 dark:text-[#c9d1e6] hover:text-brand-700 dark:hover:text-[#7aa2ff]'
                                   }`}
                                 >
                                   <ChevronDown
-                                    className={`w-3 h-3 text-stone-400 flex-shrink-0 transition-transform duration-150 ${
+                                    className={`w-3 h-3 text-stone-400 dark:text-[#5c6480] flex-shrink-0 transition-transform duration-150 ${
                                       isChapExpanded ? '' : '-rotate-90'
                                     }`}
                                   />
@@ -392,7 +392,7 @@ export function Sidebar() {
                                   href={`/learn/${part.slug}/${chapter.slug}`}
                                   onClick={close}
                                   title={`Open ${chapter.title}`}
-                                  className="p-1 text-stone-400 hover:text-brand-700 rounded flex-shrink-0"
+                                  className="p-1 text-stone-400 dark:text-[#5c6480] hover:text-brand-700 dark:hover:text-[#7aa2ff] rounded flex-shrink-0"
                                 >
                                   <ArrowUpRight className="w-3 h-3" />
                                 </Link>
@@ -415,24 +415,24 @@ export function Sidebar() {
                                         onClick={close}
                                         className={`flex items-start gap-2 px-2.5 py-1.5 text-xs rounded-lg transition-colors group ${
                                           isActive
-                                            ? 'bg-brand-50 text-brand-700 font-semibold border border-brand-200/90 shadow-2xs'
+                                            ? 'bg-brand-50 dark:bg-[#1a2238] text-brand-700 dark:text-[#7aa2ff] font-semibold border border-brand-200/90 dark:border-[#2c385c] shadow-2xs'
                                             : isUserDone
-                                            ? 'text-stone-900 font-medium hover:bg-emerald-100/70'
+                                            ? 'text-stone-900 dark:text-[#e8ebf4] font-medium hover:bg-emerald-100/70 dark:hover:bg-emerald-950/40'
                                             : isLive
-                                            ? 'text-stone-800 hover:text-brand-700 hover:bg-[#e5dcbf]'
-                                            : 'text-stone-500 hover:text-stone-700 hover:bg-[#e5dcbf]/60'
+                                            ? 'text-stone-800 dark:text-[#c9d1e6] hover:text-brand-700 dark:hover:text-[#7aa2ff] hover:bg-[#e5dcbf] dark:hover:bg-[#171d2c]'
+                                            : 'text-stone-500 dark:text-[#6f7891] hover:text-stone-700 dark:hover:text-[#9ba5bf] hover:bg-[#e5dcbf]/60 dark:hover:bg-[#141926]'
                                         }`}
                                       >
                                         {isUserDone ? (
-                                          <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" />
+                                          <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                                         ) : (
                                           <span
                                             className={`w-1.5 h-1.5 mt-1.5 rounded-full flex-shrink-0 ml-1 mr-1 ${
                                               isActive
-                                                ? 'bg-brand-600'
+                                                ? 'bg-brand-600 dark:bg-[#7aa2ff]'
                                                 : isLive
                                                 ? 'bg-emerald-500'
-                                                : 'bg-stone-300'
+                                                : 'bg-stone-300 dark:bg-[#384159]'
                                             }`}
                                           />
                                         )}
@@ -442,18 +442,18 @@ export function Sidebar() {
                                             <span className="truncate">{sub.title}</span>
                                             {isLive ? (
                                               sub.estimatedMinutes ? (
-                                                <span className="text-[10px] text-stone-400 tabular-nums flex-shrink-0">
+                                                <span className="text-[10px] text-stone-400 dark:text-[#5c6480] tabular-nums flex-shrink-0">
                                                   {sub.estimatedMinutes}m
                                                 </span>
                                               ) : null
                                             ) : (
-                                              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 rounded bg-stone-200/70 text-stone-500 flex-shrink-0">
+                                              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 rounded bg-stone-200/70 dark:bg-[#1a2030] text-stone-500 dark:text-[#6f7891] flex-shrink-0">
                                                 Soon
                                               </span>
                                             )}
                                           </div>
                                           {inner && (
-                                            <span className="block text-[10px] text-brand-700 truncate mt-0.5">
+                                            <span className="block text-[10px] text-brand-700 dark:text-[#7aa2ff] truncate mt-0.5">
                                               ↳{' '}
                                               {inner.type === 'section'
                                                 ? `Section: ${inner.label}`
@@ -481,12 +481,12 @@ export function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="px-3 py-2.5 border-t border-[#d4c6a0] bg-[#e5dcbf]/85 flex-shrink-0">
-          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl border border-[#d2c49c] bg-[#f5eed7] shadow-2xs">
+        <div className="px-3 py-2.5 border-t border-[#d4c6a0] dark:border-[#1f2433] bg-[#e5dcbf]/85 dark:bg-[#10131d] flex-shrink-0">
+          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl border border-[#d2c49c] dark:border-[#1f2433] bg-[#f5eed7] dark:bg-[#141926] shadow-2xs">
             <Link
               href="/about"
               onClick={close}
-              className="text-xs font-bold text-stone-900 hover:text-brand-700 transition-colors flex items-center gap-2 group"
+              className="text-xs font-bold text-stone-900 dark:text-[#e8ebf4] hover:text-brand-700 dark:hover:text-[#7aa2ff] transition-colors flex items-center gap-2 group"
             >
               <Image
                 src="/logo.png"
@@ -496,11 +496,11 @@ export function Sidebar() {
                 className="w-4.5 h-4.5 object-contain"
               />
               <span>
-                About ML<span className="text-brand-600">Theta</span>
+                About ML<span className="text-brand-600 dark:text-[#7aa2ff]">Theta</span>
               </span>
-              <ArrowRight className="w-3 h-3 text-stone-400 group-hover:text-brand-700" />
+              <ArrowRight className="w-3 h-3 text-stone-400 dark:text-[#5c6480] group-hover:text-brand-700 dark:group-hover:text-[#7aa2ff]" />
             </Link>
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ded1af] text-stone-900 border border-[#cbbe99] font-mono">
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ded1af] dark:bg-[#1f2638] text-stone-900 dark:text-[#c9d1e6] border border-[#cbbe99] dark:border-[#283044] font-mono">
               v{CURRENT_APP_VERSION}
             </span>
           </div>
