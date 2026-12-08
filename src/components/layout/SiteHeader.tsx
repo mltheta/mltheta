@@ -6,6 +6,7 @@ import { CheckCircle2, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { GITHUB_URL } from '@/lib/concepts';
+import { CommandSearch } from '@/components/layout/CommandSearch';
 import { useCompletedSlugs } from '@/lib/progress';
 import { toc } from '@/lib/toc';
 
@@ -22,9 +23,9 @@ export function SiteHeader() {
   const isDark = theme === 'dark';
   const isLearningRoute = pathname.startsWith('/learn');
 
-  const planHref = pathname === '/' ? '#plan' : '/plan';
-  const simHref = pathname === '/' ? '#simulate' : '/simulate';
-  const learnHref = pathname === '/' ? '#learn' : '/learn';
+  const planHref = '/plan';
+  const simHref = '/simulate';
+  const learnHref = '/learn';
 
   return (
     <header
@@ -105,26 +106,6 @@ export function SiteHeader() {
               GitHub ★
             </a>
           </nav>
-
-          {/* Sidebar Focus Toggle on pages with desktop sidebar */}
-          <button
-            type="button"
-            onClick={toggleDesktopCollapsed}
-            title={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-            aria-label={isDesktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-              isDark
-                ? 'text-[#c9d1e6] border-[#1f2433] bg-[#10131d] hover:border-[#7aa2ff] hover:text-[#e8ebf4]'
-                : 'text-stone-700 border-[#dbd1b5] bg-[#faf6eb] hover:bg-[#efe7d2]'
-            }`}
-          >
-            {isDesktopCollapsed ? (
-              <PanelLeftOpen className={`w-3.5 h-3.5 ${isDark ? 'text-[#7aa2ff]' : 'text-brand-600'}`} />
-            ) : (
-              <PanelLeftClose className={`w-3.5 h-3.5 ${isDark ? 'text-[#8b93a8]' : 'text-stone-500'}`} />
-            )}
-            <span className="hidden lg:inline">{isDesktopCollapsed ? 'Sidebar' : 'Focus'}</span>
-          </button>
 
           {/* Completion Progress Pill on /learn* */}
           {isLearningRoute && (

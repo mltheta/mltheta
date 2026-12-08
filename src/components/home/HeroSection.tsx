@@ -4,12 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { CONCEPTS } from '@/lib/concepts';
+import { CONCEPTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 export function HeroSection() {
-  const { t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [webglReady, setWebglReady] = useState(false);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const nextConceptId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0] ?? 'eig';
+  const todayConcept = getConceptById(nextConceptId) ?? getConceptById('eig')!;
+  const allPlanDone =
+    orderedPlan.length > 0 &&
+    orderedPlan.every((id) => {
+      const c = getConceptById(id);
+      return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+    });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -113,6 +129,7 @@ export function HeroSection() {
     let down = false;
     let lx = 0;
     let ly = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onDown = (e: PointerEvent) => {
       down = true;
@@ -156,20 +173,24 @@ export function HeroSection() {
     let animId = 0;
     const loop = () => {
       animId = requestAnimationFrame(loop);
-      ty += hover ? 0.002 : 0.004;
+      if (!reducedMotion) {
+        ty += hover ? 0.002 : 0.004;
+      }
       group.rotation.y += (ty + mx * 0.6 - group.rotation.y) * 0.06;
       group.rotation.x += (tx + my * 0.5 - group.rotation.x) * 0.06;
-      pulses.forEach((p) => {
-        p.t += p.v * (hover ? 2.4 : 1);
-        if (p.t >= 1) {
-          p.t = 0;
-          const nb = edges.filter((e) => e[0] === p.e[1]);
-          p.e = nb.length
-            ? nb[Math.floor(Math.random() * nb.length)]
-            : edges[Math.floor(Math.random() * edges.length)];
-        }
-        p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
-      });
+      if (!reducedMotion) {
+        pulses.forEach((p) => {
+          p.t += p.v * (hover ? 2.4 : 1);
+          if (p.t >= 1) {
+            p.t = 0;
+            const nb = edges.filter((e) => e[0] === p.e[1]);
+            p.e = nb.length
+              ? nb[Math.floor(Math.random() * nb.length)]
+              : edges[Math.floor(Math.random() * edges.length)];
+          }
+          p.m.position.lerpVectors(p.e[0], p.e[1], p.t);
+        });
+      }
       renderer.render(scene, camera);
     };
     loop();

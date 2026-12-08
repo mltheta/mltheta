@@ -281,6 +281,7 @@
       "Decision Boundary",
       "Memory Footprint",
       "High Dimensions (m 20)",
+      "3D sphere",
       "Store Data",
       "Choose Hyperparameters",
       "Compute Distances",
@@ -295,8 +296,7 @@
       "Euclidean Distance (L2 Norm)",
       "Manhattan Distance (L1 Norm / City Block)",
       "Minkowski Distance (Lp Metric)",
-      "Chebyshev distance",
-      "Hamming Distance"
+      "Chebyshev distance"
     ]
   },
   "logistic-regression": {
@@ -712,6 +712,7 @@
       "well-chosen",
       "too large",
       "Resulting Updated Model",
+      "2D plane",
       "Move the Slope (1) slider",
       "Adjust the Intercept (0) slider",
       "Click \"🎯 Auto-Fit OLS\"",
@@ -723,8 +724,7 @@
       "Residual Definition",
       "Mean Squared Error (MSE Cost Function)",
       "Gradient Descent Parameter Updates",
-      "Input feature (independent variable, e.g., study hours)",
-      "Actual ground-truth target observation (dependent variable)"
+      "Input feature (independent variable, e.g., study hours)"
     ]
   },
   "ordinary-least-squares": {
@@ -845,6 +845,86 @@
       "RSS Criterion",
       "Expanded RSS",
       "RSS Gradient"
+    ]
+  },
+  "partial-least-squares": {
+    "title": "Partial Least Squares (PLS)",
+    "description": "Learn Partial Least Squares (PLS) from scratch: collinearity, Gram-Schmidt, PCA vs. PCR, coupled NIPALS updates, deflation, and score-space regression.",
+    "headings": [
+      {
+        "text": "A Motivating Comparison: PCA, PCR, and PLS",
+        "id": "a-motivating-comparison-pca-pcr-and-pls"
+      },
+      {
+        "text": "1. Centering and Covariance",
+        "id": "1-centering-and-covariance"
+      },
+      {
+        "text": "Example: Exact Multicollinearity Breaks OLS",
+        "id": "example-exact-multicollinearity-breaks-ols"
+      },
+      {
+        "text": "2. Gram--Schmidt: Making Feature Directions Orthogonal",
+        "id": "2-gram-schmidt-making-feature-directions-orthogonal"
+      },
+      {
+        "text": "3. PCA, PCR, and the NIPALS Loop",
+        "id": "3-pca-pcr-and-the-nipals-loop"
+      },
+      {
+        "text": "4. PLS Decomposition & Coupled NIPALS",
+        "id": "4-pls-decomposition-coupled-nipals"
+      },
+      {
+        "text": "Worked Comparison: Why PCA and PLS Pick Different Directions",
+        "id": "worked-comparison-why-pca-and-pls-pick-different-directions"
+      },
+      {
+        "text": "5. Deflation, Score Regression & Choosing Components",
+        "id": "5-deflation-score-regression-choosing-components"
+      }
+    ],
+    "keywords": [
+      "pls",
+      "nipals",
+      "principal component regression",
+      "pcr",
+      "gram-schmidt",
+      "multicollinearity",
+      "deflation",
+      "latent variables",
+      "Partial Least Squares (PLS)",
+      "PCA",
+      "PCR",
+      "PLS",
+      "Yes",
+      "Central Idea",
+      "Multicollinearity (Redundant Features)",
+      "High-Dimensional Data (m > n)",
+      "PCR's Blind Spot",
+      "low-variance direction",
+      "Multiple Coupled Targets",
+      "mean-center",
+      "orthogonal",
+      "Orthogonal vs. Orthonormal",
+      "orthonormal",
+      "NIPALS",
+      "deflate",
+      "couples",
+      "single target column",
+      "high feature variance",
+      "strong target correlation",
+      "Choosing the Number of Components (l)",
+      "cross-validation",
+      "Prediction Convention Note",
+      "Interactive Lab",
+      "Verify Worked Examples 4–6",
+      "Snap to PCA (45°)",
+      "Snap to PLS (27°)",
+      "Expose PCR's Blind Spot",
+      "Low-Var Target",
+      "Snap to PLS",
+      "Inspect Deflation"
     ]
   },
   "polynomial-regression": {

@@ -8,8 +8,11 @@ import {
   CONCEPTS,
   CONCEPT_LINKS,
   SUBJECTS,
+  getConceptById,
+  orderWithPrerequisites,
   type SubjectId,
 } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 interface SelectedNodeInfo {
   id: string;
@@ -37,6 +40,13 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
   sp.scale.set(3, 0.6, 1);
   return { sp, tex, mat };
 }
+
+const SUBJECT_HREFS: Record<SubjectId, string> = {
+  Math: '/learn/math-foundations',
+  AI: '/learn/classical-ml',
+  CS: '/learn/programming-and-tools',
+  Physics: '/simulate',
+};
 
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
   const meta = SUBJECTS[subjectId];
@@ -133,10 +143,25 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
 }
 
 export function LearnSection() {
-  const { lang, t, isSignedIn } = useAppState();
+  const { lang, t, isSignedIn, selectedPlanIds } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const resetRef = useRef<() => void>(() => {});
+  const selectNodeRef = useRef<(id: string) => void>(() => {});
   const [selected, setSelected] = useState<SelectedNodeInfo | null>(null);
+
+  const orderedPlan = orderWithPrerequisites(selectedPlanIds);
+  const doneInPlan = orderedPlan.filter((id) => {
+    const c = getConceptById(id);
+    return c?.tocSlug ? completedSlugs.has(c.tocSlug) : false;
+  }).length;
+  const planPct = orderedPlan.length > 0 ? Math.round((doneInPlan / orderedPlan.length) * 100) : 0;
+  const nextId =
+    orderedPlan.find((id) => {
+      const c = getConceptById(id);
+      return !c?.tocSlug || !completedSlugs.has(c.tocSlug);
+    }) ?? orderedPlan[0];
+  const nextConcept = (nextId ? getConceptById(nextId) : null) ?? getConceptById('bp')!;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -273,7 +298,8 @@ export function LearnSection() {
       t: new THREE.Vector3(),
       gt: new THREE.Vector3(),
     };
-    let auto = true;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let auto = !reducedMotion;
 
     const selectNode = (id: string) => {
       const n = byId[id];
@@ -291,11 +317,12 @@ export function LearnSection() {
         href: n.href,
       });
     };
+    selectNodeRef.current = selectNode;
 
     resetRef.current = () => {
       cam.gt.set(0, 0, 0);
       cam.gr = 15;
-      auto = true;
+      auto = !reducedMotion;
       setSelected(null);
       Object.values(byId).forEach((v) => v.m.scale.setScalar(1));
     };
@@ -462,6 +489,33 @@ export function LearnSection() {
               </Link>
             </div>
           )}
+        </div>
+
+        {/* Accessible Concept Index for Keyboard & Mobile */}
+        <div
+          aria-label="Concept map index"
+          className="mt-3 flex flex-wrap gap-1.5 items-center"
+        >
+          <span className="text-xs text-[#8b93a8] mr-1">Jump to concept:</span>
+          {CONCEPTS.map((c) => {
+            const isSel = selected?.id === c.id;
+            const color = SUBJECTS[c.subject].css;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => selectNodeRef.current(c.id)}
+                style={{
+                  borderColor: isSel ? color : '#1f2433',
+                  backgroundColor: isSel ? `${color}22` : '#10131d',
+                  color: isSel ? color : '#8b93a8',
+                }}
+                className="px-2.5 py-1 rounded-full border text-xs hover:text-[#e8ebf4] transition-colors cursor-pointer"
+              >
+                {lang === 'bn' ? c.nameBn : c.name}
+              </button>
+            );
+          })}
         </div>
 
         {/* Subjects */}

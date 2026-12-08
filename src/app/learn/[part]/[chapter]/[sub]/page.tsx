@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { toc } from '@/lib/toc';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -13,6 +14,26 @@ interface Params {
   part: string;
   chapter: string;
   sub: string;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { part: partSlug, chapter: chapterSlug, sub: subSlug } = await params;
+  const part = toc.find((p) => p.slug === partSlug);
+  const chapter = part?.chapters.find((c) => c.slug === chapterSlug);
+  const subchapter = chapter?.subchapters.find((s) => s.slug === subSlug);
+
+  if (!part || !chapter || !subchapter) {
+    return { title: 'Lesson — MLTheta' };
+  }
+
+  return {
+    title: `${subchapter.title} — ${chapter.title} | MLTheta`,
+    description: `Interactive visual lesson on ${subchapter.title} in ${part.title} (${chapter.title}).`,
+  };
 }
 
 export async function generateStaticParams() {

@@ -6,19 +6,28 @@ import * as THREE from 'three';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { getConceptById } from '@/lib/concepts';
 
-interface SimDef {
+export interface SimBuildResult {
+  step: () => void;
+  reset?: () => void;
+}
+
+export interface SimDef {
   cid: string;
   name: string;
   sub: string;
-  build: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => () => void;
+  build: (
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    onFinish?: () => void
+  ) => (() => void) | SimBuildResult;
 }
 
-const SIM_DEFS: SimDef[] = [
+export const SIM_DEFS: SimDef[] = [
   {
     cid: 'gd',
     name: 'Gradient descent',
     sub: 'Roll a ball down the loss surface',
-    build(scene, camera) {
+    build(scene, camera, onFinish) {
       camera.position.set(0, 2.8, 4.6);
       camera.lookAt(0, 0.2, 0);
       const f = (x: number, z: number) =>
@@ -42,26 +51,30 @@ const SIM_DEFS: SimDef[] = [
       scene.add(ball);
       let x = 1.8;
       let z = 0;
-      let hold = 0;
+      let done = false;
       const reset = () => {
         const a = Math.random() * Math.PI * 2;
         x = Math.cos(a) * 1.8;
         z = Math.sin(a) * 1.8;
-        hold = 0;
+        done = false;
+        ball.position.set(x, f(x, z) + 0.12, z);
       };
       reset();
-      return () => {
+      const step = () => {
+        if (done) return;
         const e = 0.001;
         const gx = (f(x + e, z) - f(x - e, z)) / (2 * e);
         const gz = (f(x, z + e) - f(x, z - e)) / (2 * e);
         if (Math.hypot(gx, gz) < 0.02) {
-          if (++hold > 70) reset();
+          done = true;
+          onFinish?.();
         } else {
           x -= 0.09 * gx;
           z -= 0.09 * gz;
         }
         ball.position.set(x, f(x, z) + 0.12, z);
       };
+      return { step, reset };
     },
   },
   {
@@ -119,7 +132,7 @@ const SIM_DEFS: SimDef[] = [
     cid: 'sort',
     name: 'Sorting race',
     sub: 'Watch bubble sort work',
-    build(scene, camera) {
+    build(scene, camera, onFinish) {
       camera.position.set(0, 1.2, 5.2);
       camera.lookAt(0, 0.7, 0);
       const n = 14;
@@ -136,19 +149,30 @@ const SIM_DEFS: SimDef[] = [
       }
       let i = 0;
       let j = 0;
-      let hold = 0;
       let cur = -1;
       let fr = 0;
+      let done = false;
+      const syncBars = () => {
+        bars.forEach((m, k) => {
+          m.scale.y = vals[k];
+          m.position.y = vals[k] / 2;
+          (m.material as THREE.MeshBasicMaterial).color.setHex(
+            i >= n - 1 ? 0x9ee6b8 : k === cur || k === cur + 1 ? 0xff8fb1 : 0x7aa2ff
+          );
+        });
+      };
       const shuffle = () => {
         vals.length = 0;
         for (let k = 0; k < n; k++) vals.push(0.3 + Math.random() * 1.6);
         i = 0;
         j = 0;
-        hold = 0;
         cur = -1;
+        done = false;
+        syncBars();
       };
       shuffle();
-      return () => {
+      const step = () => {
+        if (done) return;
         fr++;
         if (fr % 3 === 0) {
           if (i < n - 1) {
@@ -163,18 +187,15 @@ const SIM_DEFS: SimDef[] = [
               j = 0;
               i++;
             }
-          } else if (++hold > 40) {
-            shuffle();
+          }
+          if (i >= n - 1) {
+            done = true;
+            onFinish?.();
           }
         }
-        bars.forEach((m, k) => {
-          m.scale.y = vals[k];
-          m.position.y = vals[k] / 2;
-          (m.material as THREE.MeshBasicMaterial).color.setHex(
-            i >= n - 1 ? 0x9ee6b8 : k === cur || k === cur + 1 ? 0xff8fb1 : 0x7aa2ff
-          );
-        });
+        syncBars();
       };
+      return { step, reset: shuffle };
     },
   },
   {
@@ -210,11 +231,13 @@ const SIM_DEFS: SimDef[] = [
   },
 ];
 
-function SimCard({ def }: { def: SimDef }) {
-  const { addToPlan, selectedPlanIds } = useAppState();
+export function SimCard({ def }: { def: SimDef }) {
+  const { t, addToPlan, selectedPlanIds } = useAppState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runningRef = useRef(true);
+  const resetRef = useRef<(() => void) | null>(null);
   const [running, setRunning] = useState(true);
+  const [finished, setFinished] = useState(false);
   const [inView, setInView] = useState(false);
 
   const concept = getConceptById(def.cid);
@@ -256,7 +279,13 @@ function SimCard({ def }: { def: SimDef }) {
     ro.observe(canvas);
     resize();
 
-    const step = def.build(scene, camera);
+    const built = def.build(scene, camera, () => {
+      runningRef.current = false;
+      setRunning(false);
+      setFinished(true);
+    });
+    const step = typeof built === 'function' ? built : built.step;
+    resetRef.current = typeof built === 'function' ? null : built.reset ?? null;
     let animId = 0;
     const loop = () => {
       animId = requestAnimationFrame(loop);
@@ -267,6 +296,7 @@ function SimCard({ def }: { def: SimDef }) {
 
     return () => {
       cancelAnimationFrame(animId);
+      resetRef.current = null;
       ro.disconnect();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
@@ -282,6 +312,13 @@ function SimCard({ def }: { def: SimDef }) {
   const toggleRun = () => {
     runningRef.current = !runningRef.current;
     setRunning(runningRef.current);
+  };
+
+  const restart = () => {
+    resetRef.current?.();
+    setFinished(false);
+    runningRef.current = true;
+    setRunning(true);
   };
 
   const handleAddToPlan = () => {
@@ -303,7 +340,7 @@ function SimCard({ def }: { def: SimDef }) {
             href={concept.learnHref}
             className="text-xs font-medium text-brand-700 dark:text-[#7aa2ff] hover:underline flex-shrink-0"
           >
-            Concept →
+            {t('sim_concept')}
           </Link>
         )}
       </div>
@@ -314,22 +351,31 @@ function SimCard({ def }: { def: SimDef }) {
           onClick={toggleRun}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer transition-colors"
         >
-          {running ? '⏸ Pause' : '▶ Run'}
+          {running ? t('sim_pause') : t('sim_run')}
         </button>
         <button
           type="button"
           onClick={handleAddToPlan}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:bg-[#efe7d2] dark:hover:border-[#7aa2ff] dark:hover:bg-transparent cursor-pointer transition-colors"
         >
-          {inPlan ? '✓ In plan' : '+ Add to plan'}
+          {inPlan ? t('sim_in_plan') : t('add_to_plan')}
         </button>
+        <Link
+          href={`/simulate/${def.cid}`}
+          className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] transition-colors"
+        >
+          Sandbox →
+        </Link>
       </div>
     </div>
   );
 }
 
 export function SimulateSection() {
-  const { t, isSignedIn } = useAppState();
+  const { t, isSignedIn, selectedPlanIds } = useAppState();
+  const activeSimConcept =
+    selectedPlanIds.map((id) => getConceptById(id)).find((c) => c?.hasSim) ??
+    getConceptById('gd')!;
 
   return (
     <section

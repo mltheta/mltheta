@@ -1,20 +1,109 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { CONTRIBUTING_URL, GITHUB_URL, ISSUES_URL } from '@/lib/concepts';
+
+interface GhContributor {
+  login: string;
+  avatar_url: string;
+  html_url: string;
+}
+
+interface GhIssue {
+  title: string;
+  html_url: string;
+  tag: string;
+}
 
 const AVATAR_COLS = ['#7aa2ff', '#ff8fb1', '#9ee6b8', '#ffc86b', '#b79cff', '#6fe0e0'];
 const AVATAR_INITIALS = 'SAKRMTNFHJLP'.split('');
 
-const SAMPLE_ISSUES = [
-  { title: 'Add "Eigenvectors" scene', tag: 'good first scene' },
-  { title: 'Bangla text for "Big-O"', tag: 'translation' },
-  { title: 'Keyboard controls for sliders', tag: 'accessibility' },
+const SAMPLE_ISSUES: GhIssue[] = [
+  { title: 'Add "Eigenvectors" scene', html_url: ISSUES_URL, tag: 'good first scene' },
+  { title: 'Bangla text for "Big-O"', html_url: ISSUES_URL, tag: 'translation' },
+  { title: 'Keyboard controls for sliders', html_url: ISSUES_URL, tag: 'accessibility' },
 ];
+
+const CACHE_KEY = 'mltheta_gh_community_v1';
 
 export function CommunityAndFooter() {
   const { t } = useAppState();
+  const [contributors, setContributors] = useState<GhContributor[] | null>(null);
+  const [issues, setIssues] = useState<GhIssue[]>(SAMPLE_ISSUES);
+  const [isLive, setIsLive] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Date.now() - parsed.ts < 10 * 60 * 1000) {
+          if (Array.isArray(parsed.contributors) && parsed.contributors.length) {
+            setContributors(parsed.contributors);
+          }
+          if (Array.isArray(parsed.issues) && parsed.issues.length) {
+            setIssues(parsed.issues);
+          }
+          setIsLive(true);
+          return;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    Promise.all([
+      fetch('https://api.github.com/repos/mltheta/mltheta/contributors?per_page=12').then((r) =>
+        r.ok ? r.json() : null
+      ),
+      fetch('https://api.github.com/repos/mltheta/mltheta/issues?state=open&per_page=5').then((r) =>
+        r.ok ? r.json() : null
+      ),
+    ])
+      .then(([contribsData, issuesData]) => {
+        if (cancelled) return;
+        const nextContribs: GhContributor[] = Array.isArray(contribsData)
+          ? contribsData
+              .filter((c: { login?: string; avatar_url?: string; html_url?: string }) => c.login && c.avatar_url)
+              .slice(0, 12)
+          : [];
+        const nextIssues: GhIssue[] = Array.isArray(issuesData)
+          ? issuesData
+              .filter((it: { pull_request?: unknown }) => !it.pull_request)
+              .slice(0, 3)
+              .map((it: { title: string; html_url: string; labels?: { name: string }[] }) => ({
+                title: it.title,
+                html_url: it.html_url,
+                tag: it.labels?.[0]?.name || 'issue',
+              }))
+          : [];
+
+        if (nextContribs.length) setContributors(nextContribs);
+        if (nextIssues.length) setIssues(nextIssues);
+        if (nextContribs.length || nextIssues.length) {
+          setIsLive(true);
+          try {
+            sessionStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({ ts: Date.now(), contributors: nextContribs, issues: nextIssues })
+            );
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // graceful fallback to static sample data
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <>
@@ -75,15 +164,34 @@ export function CommunityAndFooter() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
             <div>
               <div className="flex flex-wrap gap-2 mb-3.5">
-                {AVATAR_INITIALS.map((ch, i) => (
-                  <div
-                    key={`${ch}-${i}`}
-                    className="w-10 h-10 rounded-full grid place-items-center font-bold text-sm text-[#0a0c13]"
-                    style={{ backgroundColor: AVATAR_COLS[i % 6] }}
-                  >
-                    {ch}
-                  </div>
-                ))}
+                {contributors && contributors.length > 0
+                  ? contributors.map((c) => (
+                      <a
+                        key={c.login}
+                        href={c.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={c.login}
+                      >
+                        <Image
+                          src={c.avatar_url}
+                          alt={c.login}
+                          width={40}
+                          height={40}
+                          unoptimized
+                          className="w-10 h-10 rounded-full object-cover border border-[#1f2433] hover:border-[#7aa2ff] transition-colors"
+                        />
+                      </a>
+                    ))
+                  : AVATAR_INITIALS.map((ch, i) => (
+                      <div
+                        key={`${ch}-${i}`}
+                        className="w-10 h-10 rounded-full grid place-items-center font-bold text-sm text-[#0a0c13]"
+                        style={{ backgroundColor: AVATAR_COLS[i % 6] }}
+                      >
+                        {ch}
+                      </div>
+                    ))}
                 <a
                   href={CONTRIBUTING_URL}
                   target="_blank"
@@ -102,7 +210,7 @@ export function CommunityAndFooter() {
               {SAMPLE_ISSUES.map((issue) => (
                 <a
                   key={issue.title}
-                  href={ISSUES_URL}
+                  href={issue.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex justify-between items-center gap-3 px-3.5 py-3 bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-400 dark:hover:border-[#7aa2ff] rounded-xl mb-2 text-sm text-stone-900 dark:text-[#e8ebf4] transition-colors shadow-2xs"

@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { CONCEPTS, SUBJECTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import { useCompletedSlugs } from '@/lib/progress';
 
 const DAYS_MAP: Record<number, number[]> = {
   1: [1],
@@ -21,7 +23,7 @@ function todayYmd() {
 }
 
 export function PlanSection() {
-  const { lang, theme, t, isSignedIn, selectedPlanIds, togglePlanConcept } = useAppState();
+  const { lang, theme, t, isSignedIn, plans, activePlan, selectedPlanIds, togglePlanConcept } = useAppState();
   const [startDate, setStartDate] = useState(todayYmd);
   const [time, setTime] = useState('20:00');
   const [minutes, setMinutes] = useState('20');
@@ -72,7 +74,7 @@ export function PlanSection() {
         `DTSTAMP:${stamp}`,
         `DTSTART:${ds}`,
         `DURATION:PT${minutes}M`,
-        `SUMMARY:MLTheta: ${title}`,
+        `SUMMARY:${activePlan.name}: ${title}`,
         `DESCRIPTION:Study session: ${title}`,
         'BEGIN:VALARM',
         'TRIGGER:-PT10M',
@@ -106,8 +108,8 @@ export function PlanSection() {
         </h2>
         <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('plan_p')}</p>
 
-        {/* Signed-in demo plans & weekly strip */}
-        {isSignedIn && (
+        {/* Saved Plans & Signed-in Weekly Strip */}
+        {(isSignedIn || plans.length > 1) && (
           <div className="mb-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
               {[
@@ -258,7 +260,7 @@ export function PlanSection() {
                   </b>
                 </>
               ) : (
-                'Pick at least one topic.'
+                t('plan_pick_one')
               )}
             </div>
 

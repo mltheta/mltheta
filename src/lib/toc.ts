@@ -220,6 +220,7 @@ export const toc: Part[] = [
           { slug: 'polynomial-regression',         title: 'Polynomial Regression',             estimatedMinutes: 7,  done: true },
           { slug: 'ridge-regression',              title: 'Ridge Regression',                  estimatedMinutes: 7 },
           { slug: 'lasso-regression',              title: 'Lasso Regression',                  estimatedMinutes: 7 },
+          { slug: 'partial-least-squares',         title: 'Partial Least Squares (PLS)',       estimatedMinutes: 9,  done: true },
         ],
       },
       {
