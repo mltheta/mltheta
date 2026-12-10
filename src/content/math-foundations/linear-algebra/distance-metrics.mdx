@@ -1,0 +1,637 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { DistanceMetricsFigure } from '@/components/figures/DistanceMetricsFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Distance Metrics and Similarity',
+  description: 'Learn how machine learning measures similarity and distance: metric axioms, Lp distances, unit scaling, Mahalanobis, Cosine, Jaccard, Edit, distribution divergences, Graph hop, and Haversine.',
+  keywords: ['metric space', 'triangle inequality', 'minkowski', 'chebyshev', 'hamming', 'levenshtein', 'wasserstein', 'earth movers distance', 'hellinger', 'jensen shannon'],
+};
+
+<Section label="What is it?">
+
+A **distance** is a mathematical rule that takes two objects and returns a single non-negative number telling us how far apart (how different) they are:
+- **Small number** $\implies$ the two objects are **similar**.
+- **Big number** $\implies$ the two objects are **different**.
+- **Zero** $\implies$ the two objects are (usually) **identical**.
+
+In machine learning, the objects you compare do not have to be points on a flat map. They can be vectors, words, sets, documents, probability tables, GPS coordinates, or nodes in a social network:
+
+| Kind of Object | Example Question |
+| :--- | :--- |
+| **Points / Vectors** | How far is house $A$ from house $B$? |
+| **Words / Strings** | How many typing mistakes turn `"helo"` into `"hello"`? |
+| **Sets** | How many movies do two friends both like? |
+| **Documents** | Are two news articles written about the same topic? |
+| **Probability Tables** | Is a coin behaving like a fair $50/50$ coin? |
+| **Cities on Earth** | How far is Dhaka from Chattogram by air? |
+| **People in a Network** | How many "friends of friends" separate you from someone else? |
+
+### Three Ways to Travel: Same Points, Different Rulers
+
+Suppose you want to travel from $A = (0, 0)$ to $B = (3, 4)$ on a city grid:
+1. A **bird** flies straight: $\sqrt{3^2 + 4^2} = 5$ (**Euclidean $L_2$**).
+2. A **rickshaw** stays on perpendicular streets: $|3| + |4| = 7$ (**Manhattan $L_1$**).
+3. A **chess king** steps diagonally or straight, finishing when its slower axis finishes: $\max(|3|, |4|) = 4$ (**Chebyshev $L_\infty$**).
+
+![Same two points measured by Euclidean L2, Manhattan L1, and Chebyshev L-infinity alongside the triangle inequality](/images/distance-metrics/01_metric_rules_and_travel.svg)
+
+None of these three numbers is "wrong" — each ruler answers a different geometric question.
+
+### Similarity vs. Distance
+
+Sometimes we measure **similarity** $s$ instead (bigger number = more alike). When a similarity score $s$ lives between $0$ and $1$, we turn it directly into a distance using:
+
+$$
+d = 1 - s
+$$
+
+We use this exact flip for **Jaccard distance** and **Cosine distance**.
+
+</Section>
+
+<Section label="Why we need it">
+
+Choosing a distance formula is not a minor implementation detail—it is a core **modeling decision**. Different rulers produce completely different nearest neighbors, clusters, and loss behaviors on the exact same dataset:
+
+- **Nearest Neighbors & Clustering ($k$-NN, $k$-Means, DBSCAN)**: Algorithms like $k$-NN and $k$-Means rely directly on $d(\mathbf{a}, \mathbf{b})$ to decide which customers, images, or embeddings belong together.
+- **Fast Search Trees Depend on Metric Rules**: Space-partitioning trees (such as KD-trees and ball trees) rely on the **triangle inequality** to prune branches safely. If your distance breaks that rule, fast search can silently return wrong neighbors.
+- **Preventing the "Apples to Oranges" Scale Trap**: If one feature is measured in **centimeters** and another is measured in **yearly income in Taka**, raw Euclidean distance is completely hijacked by income—unless you standardize features or use **Mahalanobis distance**.
+- **Matching the Data Type**: Comparing text documents by raw word-count magnitude penalizes long articles, comparing sets requires overlap ratios, and comparing GPS coordinates with flat Euclidean geometry ignores Earth's curvature.
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+Explore how multiple distance rulers behave on the exact same two points $\mathbf{a}$ and $\mathbf{b}$ in the interactive canvas below before diving into each family:
+
+<DistanceMetricsFigure />
+
+### 1. The Rules of a Good Distance (Metrics)
+
+Not every formula deserves to be called a proper mathematical distance. A function $d(a, b)$ is a **metric** if it satisfies four common-sense axioms for all objects $a, b, c$:
+
+| Rule | Formula | Plain Meaning |
+| :--- | :--- | :--- |
+| **(M1) Non-negativity** | $d(a, b) \ge 0$ | Distance is never negative. |
+| **(M2) Identity** | $d(a, b) = 0 \iff a = b$ | Distance is zero *only* when identical. |
+| **(M3) Symmetry** | $d(a, b) = d(b, a)$ | Going $a \to b$ equals going $b \to a$. |
+| **(M4) Triangle inequality** | $d(a, b) \le d(a, c) + d(c, b)$ | Taking a detour through $c$ is never shorter. |
+
+#### "Almost" Metrics & Divergences
+Some useful ML measures intentionally relax one or more metric rules:
+- **Pseudometric**: Obeys (M1), (M3), (M4) but **not (M2)**. Two different objects can have distance $0$ (for instance, the angle between vectors $(1, 1)$ and $(2, 2)$ is $0$).
+- **Quasimetric**: Obeys (M1), (M2), (M4) but **not (M3)**. Going $a \to b$ can differ from $b \to a$ (walking uphill vs. downhill, or one-way streets in a directed graph).
+- **Divergence**: May break **both symmetry and the triangle inequality** (e.g., KL divergence between probability distributions).
+
+<Callout kind="warning">
+  **Why Squared Euclidean Distance $(x - y)^2$ Is Not a Metric:** On the number line, take $a = 0$, $c = 1$, and $b = 2$. Then $d(a, b) = (0 - 2)^2 = 4$, while $d(a, c) + d(c, b) = 1 + 1 = 2$. Since $4 > 2$, the triangle inequality **(M4)** fails! Taking the square root ($|x - y|$) restores it.
+</Callout>
+
+---
+
+### 2. Distances Between Vectors: The $L_p$ Family
+
+For two vectors $\mathbf{a} = (a_1, \dots, a_d)$ and $\mathbf{b} = (b_1, \dots, b_d)$ in $\mathbb{R}^d$, the **Minkowski ($L_p$) distance** unifies the geometric rulers with a single knob $p \ge 1$:
+
+$$
+d_p(\mathbf{a}, \mathbf{b}) = \|\mathbf{a} - \mathbf{b}\|_p = \left(\sum_{i=1}^{d} |a_i - b_i|^p\right)^{1/p}
+$$
+
+- **$L_2$ (Euclidean, $p = 2$)**: Straight-line distance $\sqrt{\sum (a_i - b_i)^2}$. It is the *only* $L_p$ distance invariant to rotating coordinate axes, though squaring gaps makes it sensitive to large outliers.
+- **$L_1$ (Manhattan / Taxicab, $p = 1$)**: Grid-street sum $\sum |a_i - b_i|$. More robust to outliers than $L_2$ and drives feature sparsity in Lasso regression.
+- **$L_\infty$ (Chebyshev / Max, $p \to \infty$)**: Reports only the largest single-coordinate gap $\max_i |a_i - b_i|$ (useful when axes move simultaneously, like a warehouse crane or tolerance checks).
+- **$L_0$ (Counting Differing Coordinates)**: Counts how many coordinates disagree: $d_0(\mathbf{a}, \mathbf{b}) = \sum_{i=1}^d \mathbf{1}(a_i \ne b_i)$. It is a metric, but not a true $L_p$ norm (not smooth or convex). For $0 < p < 1$, the Minkowski formula breaks (M4), so true $L_p$ metrics require $p \ge 1$.
+
+#### Worked Example: Comparing All Four on 3D Vectors
+Let $\mathbf{a} = (2, 0, 5)$ and $\mathbf{b} = (1, 3, 5)$. The coordinate gaps are $|2 - 1| = 1$, $|0 - 3| = 3$, and $|5 - 5| = 0$:
+- $d_1 = 1 + 3 + 0 = 4$
+- $d_2 = \sqrt{1^2 + 3^2 + 0^2} = \sqrt{10} \approx 3.16$
+- $d_\infty = \max(1, 3, 0) = 3$
+- $d_0 = 2$ (two coordinates differ)
+
+Notice the universal ordering always holds: $d_\infty \le d_2 \le d_1$. Geometrically, drawing every point at distance $1$ from the origin gives the nested **unit balls** below:
+
+![L1 diamond, L2 circle, and L-infinity square unit balls compared side by side with a tilted Mahalanobis ellipse](/images/distance-metrics/02_unit_balls_and_mahalanobis.svg)
+
+#### Big Warning: Mixing Units ("Comparing Apples to Oranges")
+Suppose a person is represented as $(\text{height in cm}, \text{weight in kg}, \text{yearly income in Taka})$:
+$$\text{Rahim} = (170, 65, 600000), \qquad \text{Karim} = (180, 90, 610000)$$
+Height differs by $10$, weight by $25$, and income by $10{,}000$. Raw $L_p$ distances are completely dominated by income—and changing height from cm to mm alters the answer even though the people did not change! Always scale features (Min–Max or z-score standardization) or use a scale-aware metric.
+
+---
+
+### 3. Fixing Units & Correlations: Standardised & Mahalanobis Distance
+
+Instead of letting arbitrary units distort $L_2$, **Standardised Euclidean Distance** divides each coordinate gap by that feature's standard deviation $\sigma_i$:
+
+$$
+d_{\text{std}}(\mathbf{a}, \mathbf{b}) = \sqrt{\sum_{i=1}^{d} \left(\frac{a_i - b_i}{\sigma_i}\right)^2}
+$$
+
+For example, if height varies with $\sigma_1 = 10\text{ cm}$ and weight with $\sigma_2 = 5\text{ kg}$, then $\mathbf{a}=(170, 65)$ and $\mathbf{b}=(180, 60)$ have raw $d_2 = \sqrt{10^2 + 5^2} \approx 11.18$, whereas $d_{\text{std}} = \sqrt{(10/10)^2 + (5/5)^2} = \sqrt{2} \approx 1.41$—both features contribute equally in units of standard deviations.
+
+#### Mahalanobis Distance (Handling Correlated Features)
+Writing the difference as column vector $\mathbf{a} - \mathbf{b}$ with a $d \times d$ matrix $M$ gives the **Mahalanobis distance**:
+
+$$
+d_M(\mathbf{a}, \mathbf{b}) = \sqrt{(\mathbf{a} - \mathbf{b})^T M (\mathbf{a} - \mathbf{b})}
+$$
+
+- When $M = I$, this reduces to ordinary **Euclidean ($L_2$)** distance.
+- When $M$ is diagonal with entries $1/\sigma_i^2$, this is **Standardised Euclidean** distance.
+- When $M = \Sigma^{-1}$ (inverse of the data covariance matrix), it accounts for **correlated features** (such as height and weight increasing together).
+
+<Analogy>
+  **Stretching the Ruler:** Think of $M$ as a lens that shrinks directions where the data naturally spreads widely and stretches directions where points are tightly packed. The Euclidean unit circle tilts into an ellipse aligned with the data's true shape. As long as $M$ is **symmetric positive definite** (all eigenvalues positive and real, so no direction is squashed to zero), $d_M$ is a true metric.
+</Analogy>
+
+---
+
+### 4. Directions, Sets, Strings & Graphs
+
+![Four specialized distances: Cosine angle, Jaccard Venn overlap, Levenshtein DP table, and Graph hop shortest path](/images/distance-metrics/03_cosine_jaccard_edit_graph.svg)
+
+#### Cosine & Correlation Distance (Directions Only)
+When comparing document word counts or embeddings, length reflects document size while **angle** reflects topic. With $\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|_2 \|\mathbf{b}\|_2}$, the **Cosine distance** is:
+
+$$
+d_{\cos}(\mathbf{a}, \mathbf{b}) = 1 - \cos\theta
+$$
+
+- **Cricket documents example**: $\text{Doc 1} = (2, 1, 0)$ and $\text{Doc 2} = (4, 2, 1)$ give $\cos\theta = 10 / (\sqrt{5}\sqrt{21}) \approx 0.976 \implies d_{\cos} \approx 0.024$ (nearly identical topic).
+- **Metric check**: $1 - \cos\theta$ fails **(M2)** since $(3,4)$ and $(6,8)$ give $d_{\cos}=0$, and can even fail **(M4)** (take $\mathbf{a}=(1,0), \mathbf{c}=(1,1), \mathbf{b}=(0,1)$: $1 \not\le 0.293 + 0.293$). Using the **angular distance** $\theta = \arccos(\cos\theta)$ restores (M4) and is a **pseudometric**.
+- **Correlation distance**: $d_{\text{corr}}(\mathbf{a}, \mathbf{b}) = 1 - r(\mathbf{a}, \mathbf{b})$ subtracts each vector's mean before taking cosine—ideal for comparing trends like daily temperatures in $^\circ\text{C}$ vs. $^\circ\text{F}$ or stock movements.
+
+#### Jaccard Distance (Sets)
+For two sets $A$ and $B$, **Jaccard distance** compares overlap relative to total combined items:
+
+$$
+d_J(A, B) = 1 - \frac{|A \cap B|}{|A \cup B|} = \frac{|A \triangle B|}{|A \cup B|}
+$$
+
+If Rina likes $A = \{\text{mango, banana, jackfruit}\}$ and Sumon likes $B = \{\text{banana, jackfruit, guava, lychee}\}$, then $|A \cap B| = 2$, $|A \cup B| = 5$, and $d_J = 1 - 2/5 = 0.6$. Dividing by the union ensures big and small sets are compared fairly, and $d_J$ is a **true metric** widely used for duplicate detection and MinHash LSH.
+
+#### Hamming & Edit (Levenshtein) Distance (Strings)
+- **Hamming distance**: Counts mismatched characters between **equal-length** strings or bit vectors (e.g., $d_H(\texttt{karolin}, \texttt{kathrin}) = 3$, $d_H(\texttt{1011101}, \texttt{1001001}) = 2$).
+- **Edit distance**: Minimum single-letter edits to transform string $a$ into $b$. Allowing insert and delete transforms `mines` $\to$ `smiles` in $3$ steps; **Levenshtein distance** adds `replace`, reducing `mines` $\to$ `smiles` to $2$ steps. Computers solve this efficiently via a **dynamic programming table** (e.g., `horse` $\to$ `ros` takes $3$ edits). Edit distance is a true metric and excels on short strings (spell-checkers, DNA), though its $O(|a|\cdot|b|)$ table makes it slow for long documents.
+
+#### Graph (Hop) & Great-Circle (Haversine) Distance
+- **Graph hop distance $d_G(u, v)$**: Fewest edges along a path between vertices $u$ and $v$, found with **Breadth-First Search (BFS)** on unweighted graphs (or **Dijkstra's algorithm** on weighted road networks). It is a metric on undirected graphs and a **quasimetric** on directed graphs with one-way edges.
+- **Great-circle (Haversine) distance**: Shortest path along Earth's curved surface ($R \approx 6371\text{ km}$). Between Dhaka ($23.81^\circ\text{N}, 90.41^\circ\text{E}$) and Chattogram ($22.36^\circ\text{N}, 91.78^\circ\text{E}$), Haversine gives $\approx 214\text{ km}$. Never compute raw Euclidean distance directly on latitude/longitude!
+
+---
+
+### 5. Distances Between Probability Distributions
+
+![Comparison of Earth Mover's Wasserstein distance, L1 distance, KL divergence, Jensen-Shannon, and Hellinger distance](/images/distance-metrics/04_distribution_distances_emd.svg)
+
+When comparing discrete probability distributions $P = (p_1, \dots, p_d)$ and $Q = (q_1, \dots, q_d)$:
+- **KL Divergence**: $D_{\text{KL}}(P \| Q) = \sum_{i=1}^d p_i \ln(p_i / q_i) = H(P, Q) - H(P)$ measures extra surprise/bits when assuming $Q$ while reality follows $P$. For a fair coin $P=(0.5, 0.5)$ vs. biased $Q=(0.9, 0.1)$, $D_{\text{KL}}(P\|Q) \approx 0.511$ while $D_{\text{KL}}(Q\|P) \approx 0.368$—so **KL is not symmetric**, can violate (M4), and blows up to $\infty$ when $q_i = 0$ while $p_i > 0$.
+- **Jensen–Shannon (JS) Divergence**: Symmetrizes KL by comparing both $P$ and $Q$ to their midpoint $M = \frac{1}{2}(P + Q)$. It stays finite ($\le \ln 2$), and $\sqrt{JS}$ is a **true metric**.
+- **Hellinger Distance**: $H(P, Q) = \frac{1}{\sqrt{2}}\sqrt{\sum_{i=1}^d (\sqrt{p_i} - \sqrt{q_i})^2}$ is Euclidean distance on square-root probabilities, always a **true metric** in $[0, 1]$.
+- **Earth Mover's (Wasserstein) Distance**: Treats $P$ and $Q$ as piles of sand and measures minimum `"sand × distance moved"`. For $P=(1,0,0)$, $Q=(0,1,0)$, and $R=(0,0,1)$, Wasserstein recognizes $Q$ is closer to $P$ than $R$ is ($W(P,Q)=1 < W(P,R)=2$), whereas $L_1$ gives $2$ for both and KL is $\infty$ for both!
+
+---
+
+### 6. Choosing the Right Distance: Summary & Decision Guide
+
+| Distance | Works On | Metric? | Typical ML Use |
+| :--- | :--- | :---: | :--- |
+| **Euclidean $L_2$** | Numeric vectors | Yes | Default geometry, $k$-Means, $k$-NN |
+| **Manhattan $L_1$** | Numeric vectors | Yes | Outlier-robust models, grid paths, Lasso |
+| **Chebyshev $L_\infty$** | Numeric vectors | Yes | Worst-case tolerance, simultaneous axes |
+| **$L_0$ / Hamming** | Vectors / equal strings | Yes | Bit errors, counting changed features |
+| **Mahalanobis** | Numeric vectors | Yes ($M$ SPD) | Mixed-unit & correlated features |
+| **Cosine** | Directions / vectors | No ($\theta$ is pseudo) | Text embeddings, semantic search |
+| **Correlation** | Sequences | No | Gene expression, stock co-movement |
+| **Jaccard** | Sets | Yes | Deduplication, recommendations, MinHash |
+| **Edit (Levenshtein)** | Strings | Yes | Spell-checkers, DNA alignment |
+| **KL Divergence** | Distributions | No | Classification losses, variational inference |
+| **Jensen–Shannon** | Distributions | $\sqrt{JS}$ Yes | Symmetric distribution comparison |
+| **Hellinger** | Distributions | Yes | Statistics, histogram comparison |
+| **Earth Mover's** | Distributions | Yes | Histograms, images, Wasserstein GANs |
+| **Graph Hop** | Graph vertices | Yes (undirected) | Social networks, routing (BFS/Dijkstra) |
+| **Haversine** | GPS coordinates | Yes | Ride-sharing, delivery, geospatial ML |
+
+#### 5-Question Decision Guide
+1. **What type of data do I have?** (Vectors, sets, strings, distributions, graphs, or GPS coordinates?)
+2. **Do features share the same units?** If not, standardize or use **Mahalanobis**.
+3. **Does size matter, or only direction/shape?** If only direction, use **Cosine** (or **Correlation**).
+4. **Are there outliers?** Prefer **$L_1$** over $L_2$.
+5. **Does my algorithm require a true metric?** (e.g., ball/KD-trees) Avoid KL divergence, plain cosine $1-\cos\theta$, and squared Euclidean.
+
+</Section>
+
+<Section label="What to try">
+
+- Click the **"Bird vs. Rickshaw (3,4)"** preset in the interactive figure above: verify that $d_\infty = 4.00 \le d_2 = 5.00 \le d_1 = 7.00$ between $\mathbf{a}=(0,0)$ and $\mathbf{b}=(3,4)$.
+- Click **"Same Direction (Cos=0)"**: watch $d_{\cos}$ drop to `0.000` even though $d_2 = 2.83$—demonstrating visually why cosine violates Identity **(M2)**!
+- Click **"Unit Scale Trap ($\sigma_x = 2.5$)"** and toggle **Mahalanobis**: see the circular $L_2$ boundary stretch horizontally into an ellipse so horizontal unit inflation no longer dominates $d_M$.
+- Click **"Correlated ($\rho = 0.75$)"** and drag $\mathbf{b}$ perpendicular to the diagonal vs. along the diagonal: notice $d_M$ penalizes surprising off-diagonal steps much more heavily than normal along-diagonal steps!
+- Slide **Minkowski $p$** from `1.0` up to `8.0`: watch the $L_p$ contour around $\mathbf{a}$ morph smoothly from a diamond through a circle toward a square.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="Minkowski Lp, Standardised & Mahalanobis">
+
+$$
+\begin{aligned}
+d_p(\mathbf{a}, \mathbf{b}) &= \left(\sum_{i=1}^{d} |a_i - b_i|^p\right)^{1/p} \\
+d_{\text{std}}(\mathbf{a}, \mathbf{b}) &= \sqrt{\sum_{i=1}^{d} \left(\frac{a_i - b_i}{\sigma_i}\right)^2} \\
+d_M(\mathbf{a}, \mathbf{b}) &= \sqrt{(\mathbf{a} - \mathbf{b})^T M (\mathbf{a} - \mathbf{b})}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Cosine, Jaccard & Distribution Distances">
+
+$$
+\begin{aligned}
+d_{\cos}(\mathbf{a}, \mathbf{b}) &= 1 - \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|_2 \|\mathbf{b}\|_2} \\
+d_J(A, B) &= 1 - \frac{|A \cap B|}{|A \cup B|} \\
+D_{\text{KL}}(P \| Q) &= \sum_{i=1}^{d} p_i \ln \frac{p_i}{q_i} \\
+H(P, Q) &= \frac{1}{\sqrt{2}} \sqrt{\sum_{i=1}^{d} (\sqrt{p_i} - \sqrt{q_i})^2}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Great-Circle (Haversine) Distance">
+
+$$
+\begin{aligned}
+d = 2R \arcsin \Big( &\sin^2(\Delta\varphi / 2) \\
+&+ \cos\varphi_1 \cos\varphi_2 \sin^2(\Delta\lambda / 2) \Big)^{1/2}
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'd(a, b)', meaning: 'Distance function mapping two objects a and b to a non-negative real number' },
+    { symbol: 'p', meaning: 'Minkowski exponent (p = 1 Manhattan, p = 2 Euclidean, p → ∞ Chebyshev)' },
+    { symbol: 'σᵢ', meaning: 'Standard deviation of the i-th feature used in Standardised Euclidean distance' },
+    { symbol: 'M', meaning: 'Symmetric positive definite d × d weight matrix (typically inverse covariance Σ⁻¹)' },
+    { symbol: 'θ', meaning: 'Angle between two vectors measured from the origin in Cosine / Angular distance' },
+    { symbol: 'A, B', meaning: 'Discrete sets compared by Jaccard overlap |A ∩ B| and union |A ∪ B|' },
+    { symbol: 'P, Q', meaning: 'Discrete probability distributions over d outcomes (∑ pᵢ = ∑ qᵢ = 1)' },
+    { symbol: 'R, φ, λ', meaning: 'Earth radius (~6371 km), latitude φ, and longitude λ in radians' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'distance-metrics-q1',
+      kind: 'mcq',
+      text: 'For a = (1, 2) and b = (4, 6), what are the Manhattan (d₁), Euclidean (d₂), and Chebyshev (d∞) distances?',
+      options: [
+        'd₁ = 7, d₂ = 5, d∞ = 4',
+        'd₁ = 5, d₂ = 7, d∞ = 4',
+        'd₁ = 7, d₂ = 4, d∞ = 5',
+        'd₁ = 4, d₂ = 5, d∞ = 7',
+      ],
+      correctIndex: 0,
+      explanation: 'The coordinate gaps are |1 − 4| = 3 and |2 − 6| = 4. Thus d₁ = 3 + 4 = 7, d₂ = √(3² + 4²) = 5, and d∞ = max(3, 4) = 4, obeying d∞ ≤ d₂ ≤ d₁.',
+      figureHint: 'Select the "Bird vs. Rickshaw (3,4)" preset in the interactive figure.',
+    },
+    {
+      id: 'distance-metrics-q2',
+      kind: 'mcq',
+      text: 'Why is the squared Euclidean distance d(x, y) = (x − y)² NOT a valid metric on the real line?',
+      options: [
+        'It can return negative values for negative numbers.',
+        'It violates symmetry because (x − y)² ≠ (y − x)².',
+        'It violates the triangle inequality (M4): for a=0, c=1, b=2, d(0,2) = 4 > d(0,1) + d(1,2) = 2.',
+        'It equals zero when x and y are identical.',
+      ],
+      correctIndex: 2,
+      explanation: 'Although (x − y)² satisfies non-negativity, identity, and symmetry, taking a detour through c = 1 gives 1² + 1² = 2, which is strictly smaller than the direct squared distance (0 − 2)² = 4.',
+      figureHint: 'Check the triangle inequality panel in the first diagram.',
+    },
+    {
+      id: 'distance-metrics-q3',
+      kind: 'mcq',
+      text: 'Two documents have word-count vectors a = (1, 2, 0) and b = (2, 4, 0). What is their cosine distance d_cos(a, b)?',
+      options: [
+        '0',
+        '0.5',
+        '1',
+        '√5',
+      ],
+      correctIndex: 0,
+      explanation: 'Vector b = 2a points in the exact same direction as a, so θ = 0°, cos θ = 1, and d_cos = 1 − 1 = 0 even though the second document is twice as long.',
+      figureHint: 'Try the "Same Direction (Cos=0)" preset in the interactive figure.',
+    },
+    {
+      id: 'distance-metrics-q4',
+      kind: 'mcq',
+      text: 'What is the Jaccard distance d_J(A, B) between sets A = {1, 2, 3, 4} and B = {3, 4, 5}?',
+      options: [
+        '0.4',
+        '0.6',
+        '0.5',
+        '0.2',
+      ],
+      correctIndex: 1,
+      explanation: 'The intersection is A ∩ B = {3, 4} (size 2) and the union is A ∪ B = {1, 2, 3, 4, 5} (size 5). Thus JS = 2/5 = 0.4, and d_J = 1 − 0.4 = 0.6.',
+    },
+    {
+      id: 'distance-metrics-q5',
+      kind: 'mcq',
+      text: 'Using Levenshtein edit distance (insert, delete, replace), what are the distances for cat → cut and kitten → sitting?',
+      options: [
+        '1 and 2',
+        '1 and 3',
+        '2 and 3',
+        '2 and 4',
+      ],
+      correctIndex: 1,
+      explanation: 'cat → cut needs 1 replacement (a → u). kitten → sitting needs 3 operations: replace k → s, replace e → i, and insert g at the end.',
+    },
+    {
+      id: 'distance-metrics-q6',
+      kind: 'mcq',
+      text: 'Which pair of reasons explains why KL divergence D_KL(P ‖ Q) is NOT a metric?',
+      options: [
+        'It can be negative and only works on integers.',
+        'It is not symmetric (D_KL(P‖Q) ≠ D_KL(Q‖P)) and can violate the triangle inequality (and even be ∞).',
+        'It always equals 0 when P = Q.',
+        'It only accepts binary vectors of equal length.',
+      ],
+      correctIndex: 1,
+      explanation: 'KL divergence obeys non-negativity and identity, but violates symmetry (M3) and the triangle inequality (M4), and becomes infinite if qᵢ = 0 where pᵢ > 0.',
+    },
+    {
+      id: 'distance-metrics-q7',
+      kind: 'mcq',
+      text: 'Why is including yearly income in Taka alongside height in cm and weight in kg problematic for raw Euclidean distance?',
+      options: [
+        'Income values vary by thousands while height and weight vary by tens, so income dominates the distance and unit changes alter results.',
+        'Euclidean distance cannot accept more than two coordinates.',
+        'Yearly income makes the triangle inequality fail.',
+        'Euclidean distance turns negative when features have different units.',
+      ],
+      correctIndex: 0,
+      explanation: 'Raw Lp distances are scale-dependent: a feature with large numeric spread drowns out smaller-scale features, and changing units (e.g. cm to mm) changes distances even though the people did not change.',
+      figureHint: 'Try the "Unit Scale Trap (σₓ=2.5)" preset and compare d₂ against d_M.',
+    },
+    {
+      id: 'distance-metrics-q8',
+      kind: 'mcq',
+      text: 'Which combination of distances is best for (1) two GPS coordinates, (2) two DNA strings of different lengths, and (3) two sets of liked movies?',
+      options: [
+        'Euclidean, Hamming, Cosine',
+        'Haversine, Edit distance, Jaccard',
+        'Manhattan, KL divergence, Graph hop',
+        'Haversine, Jaccard, Edit distance',
+      ],
+      correctIndex: 1,
+      explanation: 'GPS locations lie on a curved sphere (Haversine), variable-length DNA strings need insertions/deletions/replacements (Edit distance), and sets of liked movies are compared by overlap over union (Jaccard).',
+    },
+    {
+      id: 'distance-metrics-q9',
+      kind: 'mcq',
+      text: 'Which four axioms must a distance function d(a, b) satisfy to be called a metric?',
+      options: [
+        'Non-negativity, Identity, Symmetry, and Triangle Inequality',
+        'Linearity, Orthogonality, Symmetry, and Differentiability',
+        'Convexity, Normalization, Continuity, and Positivity',
+        'Non-negativity, Scale invariance, Rotation invariance, and Boundedness',
+      ],
+      correctIndex: 0,
+      explanation: 'A valid metric must obey (M1) d(a,b) ≥ 0, (M2) d(a,b) = 0 ⇔ a = b, (M3) d(a,b) = d(b,a), and (M4) d(a,b) ≤ d(a,c) + d(c,b).',
+    },
+    {
+      id: 'distance-metrics-q10',
+      kind: 'mcq',
+      text: 'What distinguishes a quasimetric from a pseudometric?',
+      options: [
+        'A quasimetric can violate symmetry (M3), while a pseudometric can assign distance 0 to distinct objects (violating M2).',
+        'A quasimetric can be negative, while a pseudometric cannot.',
+        'A pseudometric violates the triangle inequality, while a quasimetric obeys it.',
+        'They are identical terms for divergences.',
+      ],
+      correctIndex: 0,
+      explanation: 'Quasimetrics relax symmetry (e.g. one-way streets in a directed graph), whereas pseudometrics relax identity so distinct items like (1,1) and (2,2) can have angle distance 0.',
+    },
+    {
+      id: 'distance-metrics-q11',
+      kind: 'mcq',
+      text: 'Among the Lp distances (L₁, L₂, L∞), which one is invariant to rotating the coordinate axes?',
+      options: [
+        'Only Manhattan (L₁)',
+        'Only Euclidean (L₂)',
+        'Only Chebyshev (L∞)',
+        'All Lp distances for p ≥ 1',
+      ],
+      correctIndex: 1,
+      explanation: 'Rotating the axes preserves straight-line Euclidean length (L₂), whereas L₁ and L∞ depend on the orientation of the coordinate grid.',
+    },
+    {
+      id: 'distance-metrics-q12',
+      kind: 'mcq',
+      text: 'In the Minkowski distance formula, what happens if you set 0 < p < 1?',
+      options: [
+        'It becomes identical to Chebyshev distance.',
+        'It violates the triangle inequality (M4) and produces a non-convex ball.',
+        'It automatically normalizes different feature units.',
+        'It turns into Cosine distance.',
+      ],
+      correctIndex: 1,
+      explanation: 'Minkowski distance only satisfies the triangle inequality (Minkowski\'s inequality) for p ≥ 1. When 0 < p < 1, detours can appear shorter than direct paths.',
+    },
+    {
+      id: 'distance-metrics-q13',
+      kind: 'mcq',
+      text: 'When is Mahalanobis distance d_M(a, b) = √((a − b)ᵀ M (a − b)) guaranteed to be a true metric?',
+      options: [
+        'Whenever M is a symmetric positive definite matrix (all eigenvalues positive and real).',
+        'Whenever M is the zero matrix.',
+        'Only when M equals the identity matrix I.',
+        'Whenever M has at least one negative eigenvalue.',
+      ],
+      correctIndex: 0,
+      explanation: 'If M is symmetric positive definite, no non-zero direction is squashed to length 0, preserving (M2) identity alongside (M1), (M3), and (M4).',
+    },
+    {
+      id: 'distance-metrics-q14',
+      kind: 'mcq',
+      text: 'Why can tree-based nearest-neighbor search (such as ball trees or KD-trees) silently fail if you plug in a non-metric like plain cosine distance 1 − cos θ?',
+      options: [
+        'Because cosine distance is always negative.',
+        'Because fast search trees use the triangle inequality (M4) to prune distant branches, and 1 − cos θ can violate M4.',
+        'Because search trees only support integer coordinates.',
+        'Because cosine distance requires O(n²) dynamic programming.',
+      ],
+      correctIndex: 1,
+      explanation: 'Branch-and-bound pruning assumes d(a, b) ≤ d(a, c) + d(c, b). Using angular distance θ = arccos(cos θ) restores the triangle inequality on the unit sphere.',
+    },
+    {
+      id: 'distance-metrics-q15',
+      kind: 'mcq',
+      text: 'How does Correlation distance d_corr(a, b) = 1 − r(a, b) differ from plain Cosine distance?',
+      options: [
+        'Correlation distance subtracts each vector\'s mean first, making it invariant to shifts (like °C vs. °F).',
+        'Correlation distance only works on binary sets.',
+        'Correlation distance ignores angles and only compares vector lengths.',
+        'Correlation distance is always equal to Hamming distance.',
+      ],
+      correctIndex: 0,
+      explanation: 'Mean-centering each vector before computing cosine similarity removes additive offsets, so sequences that rise and fall together (even in different units like °C and °F) have d_corr = 0.',
+    },
+    {
+      id: 'distance-metrics-q16',
+      kind: 'mcq',
+      text: 'Why does Jaccard similarity divide |A ∩ B| by |A ∪ B| instead of just counting shared items |A ∩ B|?',
+      options: [
+        'Because without dividing by the union, large sets share many items by chance, biasing similarity toward large sets.',
+        'Because |A ∩ B| can be negative.',
+        'To ensure the score ranges from −∞ to +∞.',
+        'To convert set overlap into edit operations.',
+      ],
+      correctIndex: 0,
+      explanation: 'Dividing by |A ∪ B| normalizes overlap to a fraction in [0, 1], allowing fair comparison between small and large sets.',
+    },
+    {
+      id: 'distance-metrics-q17',
+      kind: 'mcq',
+      text: 'Consider three distributions over positions {1, 2, 3}: P = (1, 0, 0), Q = (0, 1, 0), and R = (0, 0, 1). Which distance correctly recognizes that Q is closer to P than R is?',
+      options: [
+        'L₁ distance',
+        'KL divergence',
+        'Earth Mover\'s (Wasserstein) distance',
+        'L₀ distance',
+      ],
+      correctIndex: 2,
+      explanation: 'Both L₁ (equal to 2 for both pairs) and KL divergence (infinite for both) ignore bin ordering. Earth Mover\'s distance gives W(P, Q) = 1 step vs. W(P, R) = 2 steps.',
+    },
+    {
+      id: 'distance-metrics-q18',
+      kind: 'mcq',
+      text: 'How does Jensen–Shannon divergence JS(P, Q) fix the main flaw of KL divergence?',
+      options: [
+        'By comparing both P and Q to their midpoint M = ½(P + Q), making it symmetric, finite, and making √JS a true metric.',
+        'By squaring the logarithms so negative numbers become positive.',
+        'By replacing probabilities with string edit counts.',
+        'By dividing every term by zero.',
+      ],
+      correctIndex: 0,
+      explanation: 'Because M = ½(P + Q) is positive wherever either P or Q is positive, JS never divides by zero, is symmetric, is bounded by ln 2, and √JS obeys all four metric axioms.',
+    },
+    {
+      id: 'distance-metrics-q19',
+      kind: 'mcq',
+      text: 'Which algorithm computes unweighted Graph (Hop) distance between vertices, and what happens if edges become one-way (directed)?',
+      options: [
+        'Dynamic programming; directed edges make it a pseudometric.',
+        'Breadth-First Search (BFS); directed edges make it a quasimetric (d(A, B) may differ from d(B, A)).',
+        'Gradient descent; directed edges make it Euclidean.',
+        'MinHash; directed edges break non-negativity.',
+      ],
+      correctIndex: 1,
+      explanation: 'BFS finds shortest unweighted hop paths in graphs (Dijkstra handles weighted edges). In directed graphs, symmetry (M3) can fail, yielding a quasimetric.',
+    },
+    {
+      id: 'distance-metrics-q20',
+      kind: 'mcq',
+      text: 'You want to cluster sensor vectors where outliers are common and all features already share the exact same unit. Which distance is usually safer than L₂?',
+      options: [
+        'Manhattan (L₁) distance, because it does not square large outlier gaps.',
+        'Squared Euclidean distance, because it removes square roots.',
+        'KL divergence, because sensor readings are vectors.',
+        'Edit distance, because numbers can be treated as characters.',
+      ],
+      correctIndex: 0,
+      explanation: 'L₂ squares every coordinate difference, allowing a single outlier to dominate. L₁ adds absolute differences linearly, making it far more robust to outliers.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Distance Metrics and Similarity"
+  oneLiner="A distance is a ruler for your data—match the ruler (Lp, Mahalanobis, Cosine, Jaccard, Edit, Wasserstein, Graph, Haversine) to your data type and verify whether your algorithm relies on the four metric axioms."
+  takeaways={[
+    'A true metric obeys (M1) Non-negativity, (M2) Identity, (M3) Symmetry, and (M4) Triangle Inequality; relaxing M2 gives a pseudometric, relaxing M3 gives a quasimetric.',
+    'Never feed mixed-unit features directly into raw Lp distances—standardize features or use Mahalanobis distance (M = Σ⁻¹) to account for scale and correlation.',
+    'Use Cosine/Correlation when only vector direction matters, Jaccard for sets, Edit/Hamming for short strings, and JS/Hellinger/Wasserstein when KL divergence is too asymmetric or infinite.',
+    'Tree-based nearest-neighbor algorithms rely on the triangle inequality (M4)—non-metrics like squared Euclidean or 1 − cos θ can break them.',
+  ]}
+  commonTrap="Treating Euclidean (L₂) distance as a universal default on unscaled tabular data, raw GPS coordinates, or long text vectors—always ask what 'close' actually means for your features first."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="distance-metrics"
+  topicTitle="Distance Metrics and Similarity"
+  referenceChecklist={[
+    'Named and explained all four metric rules (Non-negativity, Identity, Symmetry, Triangle Inequality).',
+    'Contrasted L₁ (Manhattan), L₂ (Euclidean), and L∞ (Chebyshev) on the same two points.',
+    'Explained why mixed feature units break raw Lp distance and how Standardised / Mahalanobis distance fixes it.',
+    'Distinguished Cosine distance (direction only), Jaccard (sets), and Edit distance (strings).',
+    'Explained why KL divergence is not a metric and why Earth Mover\'s distance cares about bin positions.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/math-foundations/linear-algebra/distance-metrics"
+  items={[
+    {
+      title: 'GitHub Resource Folder & Notes',
+      type: 'github',
+      description: 'Official MLTheta resources folder for Distance Metrics and Similarity notes and derivations.',
+      url: 'https://github.com/mltheta/resources/tree/main/math-foundations/linear-algebra/distance-metrics',
+    },
+    {
+      title: 'Distances: How Far Apart Are Two Things? (PDF)',
+      type: 'pdf',
+      description: 'Complete beginner-friendly lecture notes by Md. Inzamamul Lohani covering metrics, Lp, Mahalanobis, Cosine, Jaccard, Edit, KL/JS/Hellinger/EMD, Graph, and Haversine distances.',
+      url: 'https://github.com/mltheta/resources/blob/main/math-foundations/linear-algebra/distance-metrics/Distances.pdf',
+    },
+    {
+      title: 'SciPy Spatial Distance Documentation',
+      type: 'cheatsheet',
+      description: 'Reference guide for computing Euclidean, Manhattan, Chebyshev, Cosine, Jaccard, Hamming, and Mahalanobis distances in Python.',
+      url: 'https://docs.scipy.org/doc/scipy/reference/spatial.distance.html',
+    },
+    {
+      title: 'StatQuest: Cosine Similarity & Distance Metrics',
+      type: 'video',
+      description: 'Visual explanation of Euclidean vs. Cosine distance and choosing similarity metrics in machine learning.',
+      url: 'https://www.youtube.com/watch?v=e9U0QAFbfLI',
+    },
+  ]}
+/>
+
+</Section>
