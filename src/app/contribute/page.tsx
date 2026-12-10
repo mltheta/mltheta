@@ -120,6 +120,68 @@ const COMMIT_CONVENTIONS = [
   { prefix: 'chore:', usage: 'Build scripts, CI workflows, or tooling maintenance' },
 ];
 
+const TOPIC_SECTIONS = [
+  {
+    num: '1',
+    label: '<Section label="What is it?">',
+    detail: 'Beginner-friendly definition plus a motivating real-world table or everyday analogy.',
+  },
+  {
+    num: '2',
+    label: '<Section label="Why we need it">',
+    detail: '3–4 concrete applications and why simpler baselines fail without this method.',
+  },
+  {
+    num: '3',
+    label: '<Section label="Explained in detail">',
+    detail: 'Embed <YourTopicFigure />, build geometric intuition first, add <Analogy>, <Callout>, diagrams, and derivations.',
+  },
+  {
+    num: '4',
+    label: '<Section label="What to try">',
+    detail: '4–5 hands-on experiments referencing your figure presets, sliders, toggles, or draggable points.',
+  },
+  {
+    num: '5',
+    label: '<Section label="Notes & Formula">',
+    detail: 'Summarize equations in <Formula label="..."> (using \\begin{aligned} for multi-line math) + <SymbolTable>.',
+  },
+  {
+    num: '6',
+    label: '<Section label="Quiz">',
+    detail: '15–25 interactive MCQs via <Quiz questions={[...]} /> with explanations and optional figureHint.',
+  },
+  {
+    num: '7',
+    label: '<Section label="Teach & Solidify">',
+    detail: '<TeachThisCard ... /> and <ExplainInOwnWords subchapterSlug="<topic-slug>" ... />.',
+  },
+  {
+    num: '8',
+    label: '<Section label="Resources & GitHub">',
+    detail: '<ResourcesSection githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>" items={[...]} />.',
+  },
+];
+
+const TOPIC_MDX_STARTER = `import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { YourTopicFigure } from '@/components/figures/YourTopicFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Your Topic Title',
+  description: 'One-sentence summary of what the learner will master.',
+  keywords: ['alias 1', 'alias 2', 'abbreviation'],
+};`;
+
+const REGISTRY_SNIPPET = `// src/lib/contentRegistry.ts
+'<part-slug>/<chapter-slug>/<topic-slug>': () =>
+  import('@/content/<part-slug>/<chapter-slug>/<topic-slug>.mdx'),`;
+
 export default function ContributePage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
@@ -371,6 +433,174 @@ export default function ContributePage() {
               {item.command && <CopyCommandBlock label={item.label} command={item.command} />}
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Detailed Guide: How to Add a New Topic */}
+      <section id="add-topic" className="mb-12 space-y-6 scroll-mt-[calc(var(--header-height)+16px)]">
+        <div>
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mb-2">
+            Topic Authoring Blueprint
+          </span>
+          <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-[#e8ebf4] mb-1.5">
+            How to Add a New Topic (Detailed Guide)
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-[#8b93a8] leading-relaxed">
+            Every syllabus topic is already listed in{' '}
+            <code className="px-1 py-0.5 rounded bg-[#efe7d2] dark:bg-[#161b29] font-mono text-[11px]">
+              src/lib/toc.ts
+            </code>
+            . Use{' '}
+            <code className="px-1 py-0.5 rounded bg-[#efe7d2] dark:bg-[#161b29] font-mono text-[11px]">
+              src/content/classical-ml/supervised-regression/linear-regression.mdx
+            </code>{' '}
+            and{' '}
+            <code className="px-1 py-0.5 rounded bg-[#efe7d2] dark:bg-[#161b29] font-mono text-[11px]">
+              LinearRegressionFigure.tsx
+            </code>{' '}
+            as your canonical reference templates.
+          </p>
+        </div>
+
+        {/* 1. Find slug & create files */}
+        <div className="rounded-2xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2] dark:bg-[#10131d] p-5 sm:p-6 space-y-4">
+          <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">
+            A. Locate Your Topic Slug &amp; Create Your Files
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-[#b3bdd6] leading-relaxed">
+            Find your exact <code className="font-mono text-[11px]">partSlug</code>,{' '}
+            <code className="font-mono text-[11px]">chapterSlug</code>, and{' '}
+            <code className="font-mono text-[11px]">topicSlug</code> in{' '}
+            <code className="font-mono text-[11px]">src/lib/toc.ts</code>, then create:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4] mb-1">1. Lesson MDX File</p>
+              <code className="font-mono text-[11px] text-brand-700 dark:text-[#7aa2ff] break-all">
+                src/content/&lt;part&gt;/&lt;chapter&gt;/&lt;topic-slug&gt;.mdx
+              </code>
+            </div>
+            <div className="p-3.5 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4] mb-1">2. Interactive Figure</p>
+              <code className="font-mono text-[11px] text-brand-700 dark:text-[#7aa2ff] break-all">
+                src/components/figures/&lt;TopicName&gt;Figure.tsx
+              </code>
+            </div>
+            <div className="p-3.5 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4] mb-1">3. Static Diagrams</p>
+              <code className="font-mono text-[11px] text-brand-700 dark:text-[#7aa2ff] break-all">
+                public/images/&lt;topic-slug&gt;/01_diagram.svg
+              </code>
+            </div>
+            <div className="p-3.5 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4] mb-1">4. Study Notes (Separate Repo)</p>
+              <code className="font-mono text-[11px] text-brand-700 dark:text-[#7aa2ff] break-all">
+                mltheta/resources/&lt;part&gt;/&lt;chapter&gt;/&lt;topic-slug&gt;/
+              </code>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Starter MDX & 8-Section Structure */}
+        <div className="rounded-2xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2] dark:bg-[#10131d] p-5 sm:p-6 space-y-4">
+          <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">
+            B. Required MDX Header &amp; 8-Section Structure
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-[#b3bdd6] leading-relaxed">
+            Start your <code className="font-mono text-[11px]">.mdx</code> file with these shared
+            component imports and <code className="font-mono text-[11px]">metadata</code> (add 3–10
+            lowercase <code className="font-mono text-[11px]">keywords</code> that do not duplicate
+            headings or bold terms—they power curriculum search):
+          </p>
+
+          <CopyCommandBlock label="Starter MDX Imports & Metadata" command={TOPIC_MDX_STARTER} />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            {TOPIC_SECTIONS.map((sec) => (
+              <div
+                key={sec.num}
+                className="p-3.5 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926]"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-5 h-5 rounded-full bg-brand-600 dark:bg-[#7aa2ff] text-white dark:text-[#0a0c13] text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {sec.num}
+                  </span>
+                  <code className="text-[11px] font-mono font-bold text-stone-900 dark:text-[#e8ebf4] truncate">
+                    {sec.label}
+                  </code>
+                </div>
+                <p className="text-[11.5px] text-stone-700 dark:text-[#8b93a8] leading-relaxed">
+                  {sec.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Interactive Figure, KaTeX & Quiz Rules */}
+        <div className="rounded-2xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2] dark:bg-[#10131d] p-5 sm:p-6 space-y-4">
+          <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">
+            C. Interactive Figure, Mobile KaTeX &amp; Quiz Checklist
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div className="p-4 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926] space-y-1.5">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4]">Interactive Figure</p>
+              <p className="text-stone-700 dark:text-[#8b93a8] leading-relaxed">
+                Wrap in <code className="font-mono text-[11px]">&lt;FigureBox&gt;</code> with{' '}
+                <code className="font-mono text-[11px]">title</code>,{' '}
+                <code className="font-mono text-[11px]">caption</code>,{' '}
+                <code className="font-mono text-[11px]">controls</code> (4{' '}
+                <code className="font-mono text-[11px]">Presets</code>,{' '}
+                <code className="font-mono text-[11px]">Slider</code>,{' '}
+                <code className="font-mono text-[11px]">Toggle</code>, Reset), and dark{' '}
+                <code className="font-mono text-[11px]">liveValues</code> telemetry. Use responsive
+                D3 <code className="font-mono text-[11px]">viewBox</code> SVG or{' '}
+                <code className="font-mono text-[11px]">ThreeCanvas</code> for 3D.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926] space-y-1.5">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4]">Mobile-First LaTeX</p>
+              <p className="text-stone-700 dark:text-[#8b93a8] leading-relaxed">
+                Wrap multi-line equations in{' '}
+                <code className="font-mono text-[11px]">\begin{'{aligned}'} ... \end{'{aligned}'}</code>,
+                keep lines around 30–35 visible chars so they fit mobile screens, and never put JSX
+                template literals inside <code className="font-mono text-[11px]">&lt;Formula&gt;</code>.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#141926] space-y-1.5">
+              <p className="font-bold text-stone-900 dark:text-[#e8ebf4]">Quiz Bank (15–25 MCQs)</p>
+              <p className="text-stone-700 dark:text-[#8b93a8] leading-relaxed">
+                Provide <code className="font-mono text-[11px]">id</code>,{' '}
+                <code className="font-mono text-[11px]">kind: &apos;mcq&apos;</code>,{' '}
+                <code className="font-mono text-[11px]">text</code>,{' '}
+                <code className="font-mono text-[11px]">options</code>,{' '}
+                <code className="font-mono text-[11px]">correctIndex</code>, clear{' '}
+                <code className="font-mono text-[11px]">explanation</code>, and optional{' '}
+                <code className="font-mono text-[11px]">figureHint</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Wire up & verify */}
+        <div className="rounded-2xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2] dark:bg-[#10131d] p-5 sm:p-6 space-y-4">
+          <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">
+            D. Wire Up Your Lesson &amp; Sync Automatic Live Status
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-[#b3bdd6] leading-relaxed">
+            Creating the <code className="font-mono text-[11px]">.mdx</code> file alone is not
+            enough—register it in{' '}
+            <code className="font-mono text-[11px]">src/lib/contentRegistry.ts</code> (and if it
+            includes a 3D <code className="font-mono text-[11px]">ThreeCanvas</code> figure, add
+            your slug to <code className="font-mono text-[11px]">THREE_D_SLUGS</code> in{' '}
+            <code className="font-mono text-[11px]">src/app/learn/CurriculumView.tsx</code>). Do
+            not edit <code className="font-mono text-[11px]">src/lib/toc.ts</code>—running{' '}
+            <code className="font-mono text-[11px]">npm run sync:search</code> or{' '}
+            <code className="font-mono text-[11px]">npm run build</code> automatically marks your
+            topic as <strong>Live</strong>.
+          </p>
+
+          <CopyCommandBlock label="Register in src/lib/contentRegistry.ts" command={REGISTRY_SNIPPET} />
         </div>
       </section>
 
