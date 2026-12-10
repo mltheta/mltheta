@@ -1,4 +1,28 @@
 {
+  "bagging-and-random-forests": {
+    "part": "classical-ml",
+    "chapter": "ensemble-methods",
+    "sub": "bagging-and-random-forests",
+    "files": [
+      {
+        "name": "random_forest.pdf",
+        "size": "695.1 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
+  "gradient-boosting": {
+    "part": "classical-ml",
+    "chapter": "ensemble-methods",
+    "sub": "gradient-boosting",
+    "files": [
+      {
+        "name": "gradient_boosting_notes.pdf",
+        "size": "560.6 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
   "decision-trees": {
     "part": "classical-ml",
     "chapter": "supervised-classification",
@@ -20,11 +44,6 @@
         "name": "knn.pdf",
         "size": "566.3 KB",
         "extension": "pdf"
-      },
-      {
-        "name": "knn.tex",
-        "size": "41.5 KB",
-        "extension": "tex"
       }
     ]
   },
@@ -37,11 +56,6 @@
         "name": "logistic_regression.pdf",
         "size": "527.4 KB",
         "extension": "pdf"
-      },
-      {
-        "name": "logistic_regression.tex",
-        "size": "34.8 KB",
-        "extension": "tex"
       }
     ]
   },
@@ -63,19 +77,14 @@
     "sub": "lasso-regression",
     "files": [
       {
-        "name": "Lasso_Regression_Notes.tex",
-        "size": "26.4 KB",
-        "extension": "tex"
+        "name": "Lasso_Regression.pdf",
+        "size": "537.3 KB",
+        "extension": "pdf"
       },
       {
         "name": "Lasso_Regression_Summary.md",
         "size": "2.0 KB",
         "extension": "md"
-      },
-      {
-        "name": "Lasso_Regression.pdf",
-        "size": "537.3 KB",
-        "extension": "pdf"
       }
     ]
   },
@@ -85,14 +94,14 @@
     "sub": "linear-regression",
     "files": [
       {
-        "name": "Linear_Regression_Summary.md",
-        "size": "1.2 KB",
-        "extension": "md"
-      },
-      {
         "name": "Linear_Regression.pdf",
         "size": "17.0 KB",
         "extension": "pdf"
+      },
+      {
+        "name": "Linear_Regression_Summary.md",
+        "size": "1.2 KB",
+        "extension": "md"
       }
     ]
   },
@@ -102,19 +111,26 @@
     "sub": "ordinary-least-squares",
     "files": [
       {
-        "name": "OLS_matrix_notes.tex",
-        "size": "16.2 KB",
-        "extension": "tex"
-      },
-      {
-        "name": "OLS.pdf",
-        "size": "279.3 KB",
-        "extension": "pdf"
-      },
-      {
         "name": "Ordinary_Least_Squares_Summary.md",
         "size": "2.0 KB",
         "extension": "md"
+      },
+      {
+        "name": "ols_matrix_notes.pdf",
+        "size": "292.7 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
+  "partial-least-squares": {
+    "part": "classical-ml",
+    "chapter": "supervised-regression",
+    "sub": "partial-least-squares",
+    "files": [
+      {
+        "name": "pls.pdf",
+        "size": "657.5 KB",
+        "extension": "pdf"
       }
     ]
   },
@@ -127,11 +143,6 @@
         "name": "Polynomial_Regression.pdf",
         "size": "1.7 MB",
         "extension": "pdf"
-      },
-      {
-        "name": "Polynomial_Regression.tex",
-        "size": "38.8 KB",
-        "extension": "tex"
       }
     ]
   },
@@ -140,11 +151,6 @@
     "chapter": "supervised-regression",
     "sub": "ridge-regression",
     "files": [
-      {
-        "name": "Ridge_Regression_Notes.tex",
-        "size": "34.5 KB",
-        "extension": "tex"
-      },
       {
         "name": "Ridge_Regression_Summary.md",
         "size": "1.7 KB",
@@ -521,13 +527,13 @@
     "sub": "seaborn-statistical-graphics",
     "files": [
       {
-        "name": "Seaborn_Statistical_Plots_Case_Study_Solutions.ipynb",
-        "size": "1.0 MB",
+        "name": "Seaborn_Statistical_Plots_Case_Study.ipynb",
+        "size": "1.2 MB",
         "extension": "ipynb"
       },
       {
-        "name": "Seaborn_Statistical_Plots_Case_Study.ipynb",
-        "size": "1.2 MB",
+        "name": "Seaborn_Statistical_Plots_Case_Study_Solutions.ipynb",
+        "size": "1.0 MB",
         "extension": "ipynb"
       }
     ]
