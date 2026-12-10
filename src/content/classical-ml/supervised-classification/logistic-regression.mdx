@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { LogisticRegressionFigure } from '@/components/figures/LogisticRegressionFigure';
+import { LogisticRegression3DFigure } from '@/components/figures/LogisticRegression3DFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
 import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
@@ -340,14 +341,17 @@ The **Precision-Recall** and **ROC** curves help choose the optimal threshold by
 
 <LogisticRegressionFigure />
 
+<LogisticRegression3DFigure />
+
 <Section label="What to try">
 
 - **Move the Weight ($w$) slider**: Increase from $1.4$ to $5.0$ and watch the S-curve become a nearly vertical step-function. The decision boundary becomes sharper.
-- **Move the Bias ($b$) slider**: Slide $b$ to $-2.0$. The entire S-curve shifts right, moving the decision boundary boundary to around $x \approx 1.4$. Notice how the **Boundary** value in the live panel updates.
+- **Move the Bias ($b$) slider**: Slide $b$ to $-2.0$. The entire S-curve shifts right, moving the decision boundary to around $x \approx 1.4$. Notice how the **Boundary** value in the live panel updates.
 - **Lower the Threshold ($t$)**: Drop from $0.5$ to $0.3$ and observe how the vertical decision boundary marker shifts right, classifying more points as Class $1$ (higher Recall).
 - **Click "Steep Boundary"**: Applies $w = 4.0$, showing near-binary probabilities.
 - **Switch to "+ Decision Regions"**: Visualizes the Class 0 (blue) and Class 1 (red) half-planes separated by the decision boundary.
 - **Drag a data point** across the boundary and watch accuracy and BCE loss update instantly.
+- **Explore the 3D Sigmoid Surface**: Compare **Sharp Boundary** vs. **Soft Margin** and **Tilted** in 3D, and watch the emerald $P = 0.5$ decision boundary line $w_1 x_1 + w_2 x_2 + b = 0$ rotate and shift as you adjust $w_1$, $w_2$, and $b$.
 
 </Section>
 
