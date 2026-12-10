@@ -3,6 +3,7 @@ import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
 import { DistanceMetricsFigure } from '@/components/figures/DistanceMetricsFigure';
+import { LpUnitBallFigure } from '@/components/figures/LpUnitBallFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
 import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
@@ -121,6 +122,10 @@ Notice the universal ordering always holds: $d_\infty \le d_2 \le d_1$. Geometri
 
 ![L1 diamond, L2 circle, and L-infinity square unit balls compared side by side with a tilted Mahalanobis ellipse](/images/distance-metrics/02_unit_balls_and_mahalanobis.svg)
 
+Sweep $p$ from $0$ all the way to $1000$ below to watch the $L_p$ unit ball transform from the $L_0$ coordinate axes, through non-convex star shapes ($0 < p < 1$), into the $L_1$ diamond, $L_2$ circle, and $L_\infty$ square:
+
+<LpUnitBallFigure />
+
 #### Big Warning: Mixing Units ("Comparing Apples to Oranges")
 Suppose a person is represented as $(\text{height in cm}, \text{weight in kg}, \text{yearly income in Taka})$:
 $$\text{Rahim} = (170, 65, 600000), \qquad \text{Karim} = (180, 90, 610000)$$
@@ -237,6 +242,7 @@ When comparing discrete probability distributions $P = (p_1, \dots, p_d)$ and $Q
 - Click **"Unit Scale Trap ($\sigma_x = 2.5$)"** and toggle **Mahalanobis**: see the circular $L_2$ boundary stretch horizontally into an ellipse so horizontal unit inflation no longer dominates $d_M$.
 - Click **"Correlated ($\rho = 0.75$)"** and drag $\mathbf{b}$ perpendicular to the diagonal vs. along the diagonal: notice $d_M$ penalizes surprising off-diagonal steps much more heavily than normal along-diagonal steps!
 - Slide **Minkowski $p$** from `1.0` up to `8.0`: watch the $L_p$ contour around $\mathbf{a}$ morph smoothly from a diamond through a circle toward a square.
+- In the **$L_p$ Unit Ball Explorer ($p = 0 \to 1000$)**, sweep $p$ down to `0.5` and `0` to see the midpoint chord poke outside the non-convex star (breaking the triangle inequality), then sweep up to `1000` to see it converge onto the $L_\infty$ square while test point $\mathbf{v}=(0.7, 0.7)$ moves from outside to inside!
 
 </Section>
 
