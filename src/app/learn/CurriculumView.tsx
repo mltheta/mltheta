@@ -27,6 +27,7 @@ const THREE_D_SLUGS = new Set([
   'linear-regression',
   'knn',
   'gradient-boosting',
+  'kmeans',
 ]);
 
 const PART_ACCENTS: Record<number, string> = {

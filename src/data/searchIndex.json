@@ -1343,6 +1343,86 @@
       "Coefficient Shrinkage Paths View"
     ]
   },
+  "kmeans": {
+    "title": "k-Means Clustering",
+    "description": "Master k-Means Clustering from scratch: WCSS / inertia objective, Lloyd’s algorithm, Voronoi partitions, k-means++ initialization, the Elbow Method, and Silhouette score.",
+    "headings": [
+      {
+        "text": "Supervised Classification vs. Unsupervised k-Means",
+        "id": "supervised-classification-vs-unsupervised-k-means"
+      },
+      {
+        "text": "1. Interactive 3D Simulation: Lloyd's Algorithm in Action",
+        "id": "1-interactive-3d-simulation-lloyds-algorithm-in-action"
+      },
+      {
+        "text": "2. The Objective Function: Inertia (WCSS)",
+        "id": "2-the-objective-function-inertia-wcss"
+      },
+      {
+        "text": "3. Lloyd's Algorithm (Step-by-Step)",
+        "id": "3-lloyds-algorithm-step-by-step"
+      },
+      {
+        "text": "Worked 1D Example (k = 2)",
+        "id": "worked-1d-example-k-2"
+      },
+      {
+        "text": "4. Local Optima & k-means++ Initialization",
+        "id": "4-local-optima-k-means-initialization"
+      },
+      {
+        "text": "5. Choosing k: Elbow Method & Silhouette Score",
+        "id": "5-choosing-k-elbow-method-silhouette-score"
+      },
+      {
+        "text": "6. Practical Scaling, Limitations & scikit-learn",
+        "id": "6-practical-scaling-limitations-scikit-learn"
+      }
+    ],
+    "keywords": [
+      "lloyd algorithm",
+      "wcss",
+      "inertia",
+      "voronoi",
+      "centroids",
+      "kmeans++",
+      "elbow method",
+      "silhouette score",
+      "unsupervised clustering",
+      "k-Means Clustering",
+      "unsupervised",
+      "k distinct, non-overlapping clusters",
+      "centroid",
+      "Training labels",
+      "Goal",
+      "Cluster shape",
+      "Evaluation",
+      "Customer & User Segmentation",
+      "Image Compression & Color Quantization",
+      "Anomaly & Prototype Discovery",
+      "Feature Engineering",
+      "Step",
+      "Play",
+      "Assigning Points",
+      "Moving Centroids",
+      "Inertia (WCSS)",
+      "Within-Cluster Sum of Squares (WCSS)",
+      "Inertia",
+      "Initialize",
+      "Assignment Step (E-step)",
+      "Voronoi cells",
+      "Update Step (M-step)",
+      "Repeat",
+      "Round 1 Assign",
+      "Round 1 Update",
+      "Round 2 Assign",
+      "Round 2 Update",
+      "Round 3 Assign",
+      "Converged",
+      "non-convex"
+    ]
+  },
   "gradient-descent": {
     "title": "Gradient Descent",
     "description": "How machines learn by following the slope of a loss curve downhill.",
