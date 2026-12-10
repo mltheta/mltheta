@@ -378,10 +378,8 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={(e) => {
-                                              if (Capacitor.isNativePlatform()) {
-                                                e.preventDefault();
-                                                handleDownload(file, topic.slug);
-                                              }
+                                              e.preventDefault();
+                                              handleDownload(file, topic.slug);
                                             }}
                                             className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 active:scale-95 transition-all shadow-2xs text-center cursor-pointer flex items-center justify-center gap-1"
                                           >
