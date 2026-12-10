@@ -152,10 +152,8 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => {
-                        if (Capacitor.isNativePlatform()) {
-                          e.preventDefault();
-                          handleDownload(file);
-                        }
+                        e.preventDefault();
+                        handleDownload(file);
                       }}
                       className="px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 active:scale-95 transition-all shadow-2xs text-center flex items-center justify-center gap-1 cursor-pointer"
                     >

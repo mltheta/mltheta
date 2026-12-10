@@ -104,6 +104,7 @@ const rawToc: Part[] = [
           { slug: 'dot-product-matrix-multiply',   title: 'Dot Product and Matrix Multiplication', estimatedMinutes: 7 },
           { slug: 'transpose-inverse-determinant', title: 'Transpose, Inverse and Determinant', estimatedMinutes: 7 },
           { slug: 'norms',                         title: 'Norms — L1 and L2',                 estimatedMinutes: 6 },
+          { slug: 'distance-metrics',              title: 'Distance Metrics and Similarity',   estimatedMinutes: 8 },
           { slug: 'eigenvalues-eigenvectors',      title: 'Eigenvalues and Eigenvectors',      estimatedMinutes: 8 },
           { slug: 'svd',                           title: 'Singular Value Decomposition',       estimatedMinutes: 8 },
         ],

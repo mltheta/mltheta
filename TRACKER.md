@@ -117,6 +117,7 @@
 | Dot Product and Matrix Multiplication | 🔲 | 🔲 | 🔲 | 🔲 Not started |
 | Transpose, Inverse and Determinant | 🔲 | 🔲 | 🔲 | 🔲 Not started |
 | Norms — L1 and L2 | 🔲 | 🔲 | 🔲 | 🔲 Not started |
+| **Distance Metrics and Similarity** | ✅ | ✅ DistanceMetricsFigure | ✅ 20 Qs | ✅ Done |
 | Eigenvalues and Eigenvectors | 🔲 | 🔲 | 🔲 | 🔲 Not started |
 | Singular Value Decomposition (SVD) | 🔲 | 🔲 | 🔲 | 🔲 Not started |
 

@@ -1,0 +1,514 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { KMeans3DFigure } from '@/components/figures/KMeans3DFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'k-Means Clustering',
+  description: 'Master k-Means Clustering from scratch: WCSS / inertia objective, Lloyd’s algorithm, Voronoi partitions, k-means++ initialization, the Elbow Method, and Silhouette score.',
+  keywords: ['lloyd algorithm', 'wcss', 'inertia', 'voronoi', 'centroids', 'kmeans++', 'elbow method', 'silhouette score', 'unsupervised clustering'],
+};
+
+<Section label="What is it?">
+
+**$k$-Means Clustering** is an **unsupervised** machine learning algorithm that partitions $n$ unlabeled data points into **$k$ distinct, non-overlapping clusters** so that points within the same cluster are as close to one another as possible.
+
+Because there are no ground-truth labels $y_i$, $k$-Means discovers structure directly from distances in feature space. Each cluster $C_j$ is summarized by a single representative center point called its **centroid** $\mu_j$ (the mean of all points assigned to that cluster).
+
+<Analogy>
+  <strong>Opening New Coffee Shops:</strong> Suppose a city has 500 office workers and you want to open $k = 3$ coffee kiosks so total walking distance is minimized. First you place 3 kiosks at rough starting spots. Next, every worker walks to their closest kiosk (<strong>Assignment</strong>). Then you move each kiosk to the average location of its customers (<strong>Centroid Update</strong>), and repeat until no worker switches kiosks.
+</Analogy>
+
+### Supervised Classification vs. Unsupervised $k$-Means
+
+| Aspect | Supervised Classification | $k$-Means Clustering |
+| :--- | :--- | :--- |
+| **Training labels** | Requires known labels $y_i$ | Unlabeled features $x_i$ only |
+| **Goal** | Predict class for new inputs | Discover $k$ compact groups & centroids |
+| **Cluster shape** | Flexible decision boundaries | Convex (Voronoi) cells around means |
+| **Evaluation** | Accuracy, F1, ROC-AUC | Inertia (WCSS), Silhouette score |
+
+</Section>
+
+<Section label="Why we need it">
+
+In real-world analytics, labeled targets are often expensive, missing, or unknown beforehand. $k$-Means is one of the fastest and most widely used tools for exploratory grouping:
+
+- **Customer & User Segmentation**: Grouping shoppers or learners by engagement frequency, spend, and preferences without manual rules.
+- **Image Compression & Color Quantization**: Representing millions of RGB pixel colors using just $k = 16$ or $64$ centroid colors.
+- **Anomaly & Prototype Discovery**: Summarizing large datasets by $k$ prototypes or spotting distant points far from every centroid.
+- **Feature Engineering**: Adding distances to cluster centroids as compact nonlinear features for downstream supervised models.
+
+<Callout kind="info">
+  <strong>Why Not Just Try Every Partition?</strong> Even for $n = 100$ points and $k = 3$ clusters, the number of possible partitions exceeds $10^{46}$ (exact WCSS minimization is NP-hard). Lloyd's iterative algorithm finds a strong solution in milliseconds!
+</Callout>
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+### 1. Interactive 3D Simulation: Lloyd's Algorithm in Action
+
+Orbit the 3D feature space below and press **Step** or **Play** to watch $k$-Means alternate between **Assigning Points** to their nearest centroid (diamonds) and **Moving Centroids** to the cluster means. Watch **Inertia (WCSS)** drop until assignments stop changing!
+
+<KMeans3DFigure />
+
+![Lloyd's algorithm two-step loop](/images/kmeans/01_kmeans_lloyd_loop.svg)
+
+---
+
+### 2. The Objective Function: Inertia (WCSS)
+
+$k$-Means chooses clusters $\{C_1, \dots, C_k\}$ and centroids $\{\mu_1, \dots, \mu_k\}$ to minimize the **Within-Cluster Sum of Squares (WCSS)**, often called **Inertia**:
+
+$$
+J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2
+$$
+
+where $\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$ is the mean vector of cluster $C_j$. Smaller inertia means tighter, more compact clusters around their centers.
+
+---
+
+### 3. Lloyd's Algorithm (Step-by-Step)
+
+Because minimizing $J$ over assignments and centroids jointly is hard, Lloyd's algorithm alternates between two clean steps—each guaranteed not to increase $J$:
+
+1. **Initialize** $k$ centroids $\mu_1, \dots, \mu_k$ (randomly or using `k-means++`).
+2. **Assignment Step (E-step)**: Hold centroids fixed and assign each point $x_i$ to its closest centroid by squared Euclidean distance:
+   $$
+   c_i = \arg\min_{j \in \{1,\dots,k\}} \|x_i - \mu_j\|_2^2
+   $$
+   Geometrically, this divides space into convex **Voronoi cells** separated by perpendicular bisectors between centroids.
+3. **Update Step (M-step)**: Hold assignments fixed and move each centroid to the arithmetic mean of its assigned points:
+   $$
+   \mu_j = \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+   $$
+   The mean is the unique point minimizing the sum of squared distances inside cluster $C_j$.
+4. **Repeat** Steps 2 and 3 until cluster assignments no longer change (or centroid movement falls below tolerance $\varepsilon$).
+
+#### Worked 1D Example ($k = 2$)
+Suppose we have four 1D points $x = \{2, 4, 10, 12\}$ and initialize $\mu_1 = 2$, $\mu_2 = 4$:
+- **Round 1 Assign**: $2 \to C_1$; $4, 10, 12$ are closer to $4 \to C_2 = \{4, 10, 12\}$.
+- **Round 1 Update**: $\mu_1 = 2$, $\mu_2 = \frac{4 + 10 + 12}{3} = 8.67$.
+- **Round 2 Assign**: $2, 4$ are closer to $2 \to C_1 = \{2, 4\}$; $10, 12$ are closer to $8.67 \to C_2 = \{10, 12\}$.
+- **Round 2 Update**: $\mu_1 = \frac{2 + 4}{2} = 3$, $\mu_2 = \frac{10 + 12}{2} = 11$.
+- **Round 3 Assign**: Assignments stay $\{2, 4\}$ and $\{10, 12\}$ — **Converged!** Final WCSS $= (2-3)^2 + (4-3)^2 + (10-11)^2 + (12-11)^2 = 4$.
+
+---
+
+### 4. Local Optima & `k-means++` Initialization
+
+Because WCSS is **non-convex**, Lloyd's algorithm converges to a **local minimum**, not necessarily the global best clustering. If two initial centroids start inside the same dense blob, they can split that blob while merging two distant clusters together.
+
+**How `k-means++` Fixes Initialization:**
+1. Pick the first centroid $\mu_1$ uniformly at random from the data points.
+2. For each remaining point $x_i$, compute $D(x_i)$, its distance to the **closest already-chosen centroid**.
+3. Sample the next centroid with probability proportional to **$D(x_i)^2$** (faraway points are much more likely to be picked!).
+4. Repeat until $k$ spread-out centroids are chosen, then run standard Lloyd's iterations (and repeat across `n_init` restarts, keeping the run with lowest WCSS).
+
+![Poor initialization vs. k-means++ and non-spherical limitations](/images/kmeans/03_local_optima_failure_modes.svg)
+
+---
+
+### 5. Choosing $k$: Elbow Method & Silhouette Score
+
+Unlike supervised learning, we cannot simply pick $k$ by minimizing training WCSS—increasing $k$ **always** lowers WCSS until $k = n$ gives $J = 0$ (every point is its own centroid).
+
+![Elbow method WCSS curve and Silhouette score](/images/kmeans/02_elbow_method_wcss.svg)
+
+- **The Elbow Method**: Plot WCSS against $k = 1, 2, 3, \dots$ and look for the "elbow" where adding another cluster yields sharply diminishing returns.
+- **Silhouette Score**: For each point $i$, compare its average distance to points in its own cluster ($a(i)$) against its average distance to the nearest neighboring cluster ($b(i)$):
+  $$
+  s(i) = \frac{b(i) - a(i)}{\max\big(a(i), b(i)\big)} \in [-1, +1]
+  $$
+  Values near $+1$ indicate dense, well-separated clusters; values near $0$ sit on boundaries; negative values suggest misassignment.
+
+---
+
+### 6. Practical Scaling, Limitations & `scikit-learn`
+
+<Callout kind="warning">
+  <strong>Always Scale Features First!</strong> $k$-Means uses Euclidean distance $\|x_i - \mu_j\|_2^2$. If one feature is income in dollars ($0\text{–}150{,}000$) and another is age ($18\text{–}80$), income will completely dominate the distance calculation. Standardize features with `StandardScaler` before fitting!
+</Callout>
+
+**Key Limitations to Know:**
+- **Assumes spherical, equal-variance blobs**: Struggles on elongated strips, concentric rings, or crescents (use **DBSCAN** or **Gaussian Mixture Models** instead).
+- **Sensitive to outliers**: Because centroids use the arithmetic mean, a single extreme outlier pulls its centroid away from the core cluster.
+- **Requires choosing $k$ up front**: Must be paired with domain knowledge, Elbow curves, or Silhouette analysis.
+
+```python
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+X_scaled = StandardScaler().fit_transform(X)
+
+model = KMeans(
+    n_clusters=3,
+    init='k-means++',   # smart spread-out initialization
+    n_init='auto',      # multiple restarts, keeps lowest inertia
+    random_state=42,
+)
+labels = model.fit_predict(X_scaled)
+print("Inertia (WCSS):", model.inertia_)
+print("Silhouette:", silhouette_score(X_scaled, labels))
+```
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+Run these four experiments in the **3D k-Means Simulation** above:
+
+1. **Watch the 2-Phase Dance (`3 Clusters` preset)**:
+   - Click **Step** once to observe **Points Assigned** (color changes + Voronoi links to nearest diamond), then click **Step** again to see **Centroids Moved** and watch **Inertia (WCSS)** drop until **Converged**.
+2. **See Local-Optima Trapping (`Bad Init (Local Opt)` preset)**:
+   - Run `Bad Init` to convergence and record the final **Inertia (WCSS)**. Then click **🎲 Randomize Init** or switch to **3 Clusters** and converge again—compare the lower global WCSS against the trapped local optimum.
+3. **Why WCSS Drops with $k$**:
+   - On the `3 Clusters` preset, sweep **Number of Clusters ($k$)** from `2` $\to$ `3` $\to$ `4` $\to$ `5` and press **Play** each time. Notice that WCSS drops dramatically from $k=2$ to $k=3$ (the elbow!), then drops only slightly for $k=4, 5$ as real clusters get split artificially.
+4. **Inspect Voronoi Limits (`Elongated Blobs` preset)**:
+   - Converge `k = 3` on `Elongated Blobs` and toggle **Assignment Lines**. Orbit the 3D scene to see how Euclidean nearest-centroid boundaries slice diagonally across long, thin clusters rather than following each streak.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="k-Means Objective (Within-Cluster Sum of Squares / Inertia)">
+
+$$
+\begin{aligned}
+J &= \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2 \\
+\mu_j &= \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Lloyd's Alternating Assignment & Update Rules">
+
+$$
+\begin{aligned}
+c_i^{(t)} &= \arg\min_{j \in \{1,\dots,k\}} \|x_i - \mu_j^{(t)}\|_2^2 \\
+\mu_j^{(t+1)} &= \frac{1}{|C_j^{(t)}|} \sum_{x_i \in C_j^{(t)}} x_i
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="k-means++ Sampling Probability & Silhouette Score">
+
+$$
+\begin{aligned}
+P(x_i) &= \frac{D(x_i)^2}{\sum_{m=1}^{n} D(x_m)^2} \\
+s(i) &= \frac{b(i) - a(i)}{\max\big(a(i), b(i)\big)}
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'k', meaning: 'Number of clusters chosen beforehand' },
+    { symbol: 'C_j', meaning: 'Set of data points currently assigned to cluster j' },
+    { symbol: 'μ_j', meaning: 'Centroid (mean feature vector) of cluster j' },
+    { symbol: 'J / WCSS', meaning: 'Inertia: total squared Euclidean distance from points to their assigned centroids' },
+    { symbol: 'D(x_i)', meaning: 'Shortest distance from point x_i to any already-selected k-means++ centroid' },
+    { symbol: 'a(i)', meaning: 'Mean intra-cluster distance from point i to other points in its own cluster' },
+    { symbol: 'b(i)', meaning: 'Mean distance from point i to points in the nearest neighboring cluster' },
+    { symbol: 's(i)', meaning: 'Silhouette coefficient in [-1, +1] measuring cluster cohesion vs. separation' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'kmeans-q1',
+      kind: 'mcq',
+      text: 'What type of machine learning task is $k$-Means Clustering?',
+      options: [
+        'Supervised classification requiring class labels $y_i$',
+        'Unsupervised learning that partitions unlabeled points into $k$ groups',
+        'Reinforcement learning using reward signals',
+        'Dimensionality reduction via singular vectors',
+      ],
+      correctIndex: 1,
+      explanation: '$k$-Means operates purely on unlabeled feature vectors $x_i$ to group similar observations into $k$ clusters without target labels.',
+    },
+    {
+      id: 'kmeans-q2',
+      kind: 'mcq',
+      text: 'What quantity does $k$-Means seek to minimize?',
+      options: [
+        'Classification cross-entropy loss',
+        'Within-Cluster Sum of Squares (WCSS / Inertia) $\\sum_{j=1}^k \\sum_{x_i \\in C_j} \\|x_i - \\mu_j\\|_2^2$',
+        'Between-cluster variance',
+        'The number of empty clusters',
+      ],
+      correctIndex: 1,
+      explanation: 'Inertia (WCSS) sums the squared Euclidean distances from every point to its assigned cluster centroid $\\mu_j$.',
+    },
+    {
+      id: 'kmeans-q3',
+      kind: 'mcq',
+      text: 'What are the two alternating steps of Lloyd’s algorithm after initialization?',
+      options: [
+        'Compute PCA projections, then fit a decision tree',
+        'Assign each point to its nearest centroid, then update each centroid to the mean of its assigned points',
+        'Standardize features, then compute covariance eigenvalues',
+        'Drop outliers, then average all centroids together',
+      ],
+      correctIndex: 1,
+      explanation: 'Lloyd’s algorithm alternates between nearest-centroid assignment (E-step) and centroid mean recalculation (M-step) until convergence.',
+      figureHint: 'Press Step repeatedly in the 3D simulation to watch Points Assigned alternate with Centroids Moved.',
+    },
+    {
+      id: 'kmeans-q4',
+      kind: 'mcq',
+      text: 'Why is the arithmetic mean used to update each centroid $\\mu_j$ during the update step?',
+      options: [
+        'Because the mean ignores outliers completely',
+        'Because the sample mean uniquely minimizes the sum of squared Euclidean distances inside cluster $C_j$',
+        'Because the mean guarantees all clusters have equal point counts',
+        'Because the median cannot be computed in 3D',
+      ],
+      correctIndex: 1,
+      explanation: 'Setting $\\nabla_\\mu \\sum_{x_i \\in C_j} \\|x_i - \\mu\\|_2^2 = 0$ solves directly to $\\mu_j = \\frac{1}{|C_j|}\\sum_{x_i \\in C_j} x_i$.',
+    },
+    {
+      id: 'kmeans-q5',
+      kind: 'mcq',
+      text: 'Why can’t we choose the optimal $k$ simply by picking the $k$ with the lowest WCSS?',
+      options: [
+        'Because WCSS fluctuates randomly as $k$ grows',
+        'Because WCSS decreases monotonically as $k$ increases and reaches $0$ when $k = n$',
+        'Because WCSS is undefined for $k > 3$',
+        'Because WCSS increases when clusters become tighter',
+      ],
+      correctIndex: 1,
+      explanation: 'Adding more centroids can never worsen nearest-centroid squared distance; when every point is its own centroid ($k = n$), WCSS is trivially $0$.',
+      figureHint: 'Sweep the k slider from 2 to 5 on the 3 Clusters preset and compare the converged Inertia values.',
+    },
+    {
+      id: 'kmeans-q6',
+      kind: 'mcq',
+      text: 'What problem does `k-means++` initialization solve compared to pure random initialization?',
+      options: [
+        'It eliminates the need to pick $k$',
+        'It spreads initial centroids apart proportional to $D(x)^2$, reducing poor local optima and speeding convergence',
+        'It converts non-spherical rings into linear clusters',
+        'It removes the need for feature scaling',
+      ],
+      correctIndex: 1,
+      explanation: '`k-means++` samples each subsequent center with probability proportional to squared distance $D(x)^2$ from existing centers, avoiding clustered bad starts.',
+      figureHint: 'Compare the Bad Init (Local Opt) preset against 3 Clusters in the 3D simulation.',
+    },
+    {
+      id: 'kmeans-q7',
+      kind: 'mcq',
+      text: 'Why should numerical features usually be scaled (e.g., with `StandardScaler`) before running $k$-Means?',
+      options: [
+        'Because $k$-Means crashes on negative numbers',
+        'Because Euclidean distance is scale-sensitive, so features with larger numeric ranges dominate cluster assignments',
+        'Because scaling makes clusters non-convex',
+        'Because `k-means++` requires integers',
+      ],
+      correctIndex: 1,
+      explanation: 'If feature A ranges from $0$ to $100{,}000$ while feature B ranges from $0$ to $1$, squared differences on feature A overwhelm feature B unless scaled.',
+    },
+    {
+      id: 'kmeans-q8',
+      kind: 'mcq',
+      text: 'What geometric partition of feature space do fixed $k$-Means centroids induce?',
+      options: [
+        'Concentric hyperspheres around the origin',
+        'Convex Voronoi cells bounded by hyperplanes equidistant between centroids',
+        'Axis-aligned decision tree boxes only',
+        'Non-linear spiral manifolds',
+      ],
+      correctIndex: 1,
+      explanation: 'Assigning each point to its nearest centroid under Euclidean distance partitions space into convex Voronoi cells.',
+    },
+    {
+      id: 'kmeans-q9',
+      kind: 'mcq',
+      text: 'A point $i$ has Silhouette score $s(i) = 0.82$. What does this indicate?',
+      options: [
+        'The point is likely assigned to the wrong cluster',
+        'The point lies right on the boundary between two clusters',
+        'The point is tightly matched to its own cluster ($a(i) \\ll b(i)$) and well separated from neighboring clusters',
+        'The model failed to converge',
+      ],
+      correctIndex: 2,
+      explanation: 'In $s(i) = \\frac{b(i) - a(i)}{\\max(a(i), b(i))}$, values close to $+1$ mean intra-cluster distance $a(i)$ is much smaller than nearest-neighbor cluster distance $b(i)$.',
+    },
+    {
+      id: 'kmeans-q10',
+      kind: 'mcq',
+      text: 'In the 1D worked example with $x = \\{2, 4, 10, 12\\}$ and $k = 2$, what are the converged centroids and WCSS?',
+      options: [
+        '$\\mu_1 = 2, \\mu_2 = 12$, WCSS $= 8$',
+        '$\\mu_1 = 3, \\mu_2 = 11$, WCSS $= 4$',
+        '$\\mu_1 = 4, \\mu_2 = 10$, WCSS $= 8$',
+        '$\\mu_1 = 7, \\mu_2 = 7$, WCSS $= 68$',
+      ],
+      correctIndex: 1,
+      explanation: 'The two clusters converge to $\\{2, 4\\}$ (mean $3$, SSE $= 1 + 1 = 2$) and $\\{10, 12\\}$ (mean $11$, SSE $= 1 + 1 = 2$), giving total WCSS $= 4$.',
+    },
+    {
+      id: 'kmeans-q11',
+      kind: 'mcq',
+      text: 'Which dataset geometry is a classic failure mode for standard $k$-Means?',
+      options: [
+        'Well-separated spherical Gaussian clouds of similar size',
+        'Concentric rings or intertwined crescent moons',
+        'Three compact clusters in 3D space',
+        'Standardized tabular segments with globular density',
+      ],
+      correctIndex: 1,
+      explanation: 'Because $k$-Means relies on linear Voronoi boundaries around cluster means, it cannot separate non-convex shapes like concentric rings or moons.',
+    },
+    {
+      id: 'kmeans-q12',
+      kind: 'mcq',
+      text: 'Is $k$-Means guaranteed to stop in a finite number of iterations?',
+      options: [
+        'No, inertia can increase and oscillate forever',
+        'Yes—there are finitely many partitions of $n$ points into $k$ clusters and each step strictly reduces (or preserves) WCSS',
+        'Only if $k = 2$',
+        'Only if `n_init=1`',
+      ],
+      correctIndex: 1,
+      explanation: 'Both assignment and mean-update steps never increase WCSS, and since the set of possible partitions is finite, Lloyd’s algorithm must terminate.',
+    },
+    {
+      id: 'kmeans-q13',
+      kind: 'mcq',
+      text: 'How do outliers affect $k$-Means clustering?',
+      options: [
+        'Outliers are automatically discarded before updates',
+        'Because WCSS squares distances and centroids use the mean, extreme outliers strongly pull centroids toward themselves',
+        'Outliers reduce WCSS to zero',
+        'Outliers only affect `k-means++`, not standard Lloyd updates',
+      ],
+      correctIndex: 1,
+      explanation: 'Squared Euclidean error gives disproportionately high weight to distant points, pulling cluster means toward outliers (k-medoids / DBSCAN are more robust).',
+    },
+    {
+      id: 'kmeans-q14',
+      kind: 'mcq',
+      text: 'In `scikit-learn` `KMeans`, what does `n_init` control?',
+      options: [
+        'The number of features sampled at each split',
+        'How many independent centroid initializations are run, returning the clustering with lowest final inertia',
+        'The maximum depth of each cluster tree',
+        'The number of Elbow plot points',
+      ],
+      correctIndex: 1,
+      explanation: 'Running multiple restarts (`n_init`) helps overcome local minima by keeping whichever initialization achieved the lowest WCSS.',
+    },
+    {
+      id: 'kmeans-q15',
+      kind: 'mcq',
+      text: 'What happens in the Elbow Method when $k$ passes the true number of well-separated clusters?',
+      options: [
+        'WCSS suddenly jumps upward',
+        'The rate of decrease in WCSS flattens noticeably, forming an "elbow" bend',
+        'The Silhouette score always reaches $+1.0$',
+        'Centroids stop moving at iteration 0',
+      ],
+      correctIndex: 1,
+      explanation: 'Before the true $k$, new centroids separate distinct groups and drop WCSS sharply; beyond it, extra centroids merely split compact clusters for small gains.',
+    },
+    {
+      id: 'kmeans-q16',
+      kind: 'mcq',
+      text: 'Suppose in one assignment step, no point switches its assigned cluster. What happens next?',
+      options: [
+        'Centroids jump randomly to escape convergence',
+        'The cluster means remain unchanged and the algorithm has converged',
+        'All clusters merge into $k = 1$',
+        'WCSS doubles on the next step',
+      ],
+      correctIndex: 1,
+      explanation: 'If cluster memberships $C_1, \\dots, C_k$ do not change, the means $\\mu_j$ are identical to the previous step, signaling convergence.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="k-Means Clustering"
+  oneLiner="Pick k starting centers, repeatedly assign every point to its nearest center and slide each center to the average of its assigned points, and stop when nobody switches clusters—minimizing within-cluster squared distance."
+  takeaways={[
+    'k-Means is unsupervised: it minimizes Within-Cluster Sum of Squares (Inertia) without target labels.',
+    'Lloyd’s algorithm alternates between Voronoi nearest-centroid assignment and mean-update steps, monotonically reducing WCSS.',
+    'Because WCSS is non-convex, poor initialization gets trapped in local optima—use k-means++ and multiple restarts (n_init).',
+    'Always scale features before clustering, and pair the Elbow Method with Silhouette score to choose k.',
+  ]}
+  commonTrap="Choosing k by picking the lowest WCSS alone (which trivially picks k = n), forgetting to standardize features with different scales, or applying k-Means to non-spherical/ring-shaped clusters where DBSCAN or GMMs belong."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="kmeans"
+  topicTitle="k-Means Clustering"
+  referenceChecklist={[
+    'WCSS / Inertia objective function and what centroids represent',
+    'Two alternating steps of Lloyd’s algorithm (assignment + mean update)',
+    'Why k-Means can get stuck in local optima and how k-means++ helps',
+    'How to select k using the Elbow Method and Silhouette score',
+    'Why feature scaling and spherical cluster assumptions matter',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/unsupervised-learning/kmeans"
+  items={[
+    {
+      title: 'GitHub Resource Folder',
+      type: 'github',
+      description: 'Official MLTheta resources folder for k-Means Clustering study notes and notebooks.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/unsupervised-learning/kmeans',
+    },
+    {
+      title: 'StatQuest: K-means clustering',
+      type: 'video',
+      description: 'Intuitive step-by-step visual explanation of centroid updates, restarts, and picking k.',
+      url: 'https://www.youtube.com/watch?v=4b5d3muPQmA',
+    },
+    {
+      title: 'scikit-learn KMeans & Clustering Guide',
+      type: 'cheatsheet',
+      description: 'Official API reference for KMeans, k-means++, inertia_, and silhouette_score.',
+      url: 'https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html',
+    },
+  ]}
+/>
+
+</Section>

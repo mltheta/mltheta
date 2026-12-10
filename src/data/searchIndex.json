@@ -1343,6 +1343,86 @@
       "Coefficient Shrinkage Paths View"
     ]
   },
+  "kmeans": {
+    "title": "k-Means Clustering",
+    "description": "Master k-Means Clustering from scratch: WCSS / inertia objective, Lloyd’s algorithm, Voronoi partitions, k-means++ initialization, the Elbow Method, and Silhouette score.",
+    "headings": [
+      {
+        "text": "Supervised Classification vs. Unsupervised k-Means",
+        "id": "supervised-classification-vs-unsupervised-k-means"
+      },
+      {
+        "text": "1. Interactive 3D Simulation: Lloyd's Algorithm in Action",
+        "id": "1-interactive-3d-simulation-lloyds-algorithm-in-action"
+      },
+      {
+        "text": "2. The Objective Function: Inertia (WCSS)",
+        "id": "2-the-objective-function-inertia-wcss"
+      },
+      {
+        "text": "3. Lloyd's Algorithm (Step-by-Step)",
+        "id": "3-lloyds-algorithm-step-by-step"
+      },
+      {
+        "text": "Worked 1D Example (k = 2)",
+        "id": "worked-1d-example-k-2"
+      },
+      {
+        "text": "4. Local Optima & k-means++ Initialization",
+        "id": "4-local-optima-k-means-initialization"
+      },
+      {
+        "text": "5. Choosing k: Elbow Method & Silhouette Score",
+        "id": "5-choosing-k-elbow-method-silhouette-score"
+      },
+      {
+        "text": "6. Practical Scaling, Limitations & scikit-learn",
+        "id": "6-practical-scaling-limitations-scikit-learn"
+      }
+    ],
+    "keywords": [
+      "lloyd algorithm",
+      "wcss",
+      "inertia",
+      "voronoi",
+      "centroids",
+      "kmeans++",
+      "elbow method",
+      "silhouette score",
+      "unsupervised clustering",
+      "k-Means Clustering",
+      "unsupervised",
+      "k distinct, non-overlapping clusters",
+      "centroid",
+      "Training labels",
+      "Goal",
+      "Cluster shape",
+      "Evaluation",
+      "Customer & User Segmentation",
+      "Image Compression & Color Quantization",
+      "Anomaly & Prototype Discovery",
+      "Feature Engineering",
+      "Step",
+      "Play",
+      "Assigning Points",
+      "Moving Centroids",
+      "Inertia (WCSS)",
+      "Within-Cluster Sum of Squares (WCSS)",
+      "Inertia",
+      "Initialize",
+      "Assignment Step (E-step)",
+      "Voronoi cells",
+      "Update Step (M-step)",
+      "Repeat",
+      "Round 1 Assign",
+      "Round 1 Update",
+      "Round 2 Assign",
+      "Round 2 Update",
+      "Round 3 Assign",
+      "Converged",
+      "non-convex"
+    ]
+  },
   "gradient-descent": {
     "title": "Gradient Descent",
     "description": "How machines learn by following the slope of a loss curve downhill.",
@@ -1476,6 +1556,122 @@
       "The loss function — measures how wrong the model is at parameter value w",
       "The optimal parameter — the one that minimizes L",
       "Short for"
+    ]
+  },
+  "distance-metrics": {
+    "title": "Distance Metrics and Similarity",
+    "description": "Learn how machine learning measures similarity and distance: metric axioms, Lp distances, unit scaling, Mahalanobis, Cosine, Jaccard, Edit, distribution divergences, Graph hop, and Haversine.",
+    "headings": [
+      {
+        "text": "Three Ways to Travel: Same Points, Different Rulers",
+        "id": "three-ways-to-travel-same-points-different-rulers"
+      },
+      {
+        "text": "Similarity vs. Distance",
+        "id": "similarity-vs-distance"
+      },
+      {
+        "text": "1. The Rules of a Good Distance (Metrics)",
+        "id": "1-the-rules-of-a-good-distance-metrics"
+      },
+      {
+        "text": "\"Almost\" Metrics & Divergences",
+        "id": "almost-metrics-divergences"
+      },
+      {
+        "text": "2. Distances Between Vectors: The Lp Family",
+        "id": "2-distances-between-vectors-the-lp-family"
+      },
+      {
+        "text": "Worked Example: Comparing All Four on 3D Vectors",
+        "id": "worked-example-comparing-all-four-on-3d-vectors"
+      },
+      {
+        "text": "Big Warning: Mixing Units (\"Comparing Apples to Oranges\")",
+        "id": "big-warning-mixing-units-comparing-apples-to-oranges"
+      },
+      {
+        "text": "3. Fixing Units & Correlations: Standardised & Mahalanobis Distance",
+        "id": "3-fixing-units-correlations-standardised-mahalanobis-distance"
+      },
+      {
+        "text": "Mahalanobis Distance (Handling Correlated Features)",
+        "id": "mahalanobis-distance-handling-correlated-features"
+      },
+      {
+        "text": "4. Directions, Sets, Strings & Graphs",
+        "id": "4-directions-sets-strings-graphs"
+      },
+      {
+        "text": "Cosine & Correlation Distance (Directions Only)",
+        "id": "cosine-correlation-distance-directions-only"
+      },
+      {
+        "text": "Jaccard Distance (Sets)",
+        "id": "jaccard-distance-sets"
+      },
+      {
+        "text": "Hamming & Edit (Levenshtein) Distance (Strings)",
+        "id": "hamming-edit-levenshtein-distance-strings"
+      },
+      {
+        "text": "Graph (Hop) & Great-Circle (Haversine) Distance",
+        "id": "graph-hop-great-circle-haversine-distance"
+      },
+      {
+        "text": "5. Distances Between Probability Distributions",
+        "id": "5-distances-between-probability-distributions"
+      },
+      {
+        "text": "6. Choosing the Right Distance: Summary & Decision Guide",
+        "id": "6-choosing-the-right-distance-summary-decision-guide"
+      },
+      {
+        "text": "5-Question Decision Guide",
+        "id": "5-question-decision-guide"
+      }
+    ],
+    "keywords": [
+      "metric space",
+      "triangle inequality",
+      "minkowski",
+      "chebyshev",
+      "hamming",
+      "levenshtein",
+      "wasserstein",
+      "earth movers distance",
+      "hellinger",
+      "jensen shannon",
+      "distance",
+      "Small number",
+      "similar",
+      "Big number",
+      "different",
+      "Zero",
+      "identical",
+      "Points / Vectors",
+      "Words / Strings",
+      "Sets",
+      "Documents",
+      "Probability Tables",
+      "Cities on Earth",
+      "People in a Network",
+      "bird",
+      "Euclidean L2",
+      "rickshaw",
+      "Manhattan L1",
+      "chess king",
+      "Chebyshev L",
+      "similarity",
+      "Jaccard distance",
+      "Cosine distance",
+      "modeling decision",
+      "Fast Search Trees Depend on Metric Rules",
+      "Preventing the \"Apples to Oranges\" Scale Trap",
+      "centimeters",
+      "yearly income in Taka",
+      "Mahalanobis distance",
+      "Matching the Data Type"
     ]
   },
   "dot-product-matrix-multiply": {

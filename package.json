@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/build-search-index.mjs",
     "dev": "NODE_OPTIONS='--max-old-space-size=8192' next dev",
-    "prebuild": "node scripts/build-search-index.mjs",
+    "prebuild": "node scripts/sync-resources-manifest.mjs && node scripts/build-search-index.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
