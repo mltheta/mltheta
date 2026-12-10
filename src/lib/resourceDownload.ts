@@ -29,11 +29,23 @@ function getMimeType(filename: string): string {
       return 'application/x-ipynb+json';
     case 'py':
       return 'text/x-python';
+    case 'sh':
+      return 'application/x-sh';
+    case 'sql':
+      return 'application/sql';
+    case 'csv':
+      return 'text/csv';
+    case 'json':
+      return 'application/json';
+    case 'txt':
+      return 'text/plain';
     case 'png':
       return 'image/png';
     case 'jpg':
     case 'jpeg':
       return 'image/jpeg';
+    case 'svg':
+      return 'image/svg+xml';
     case 'zip':
       return 'application/zip';
     default:
@@ -88,17 +100,17 @@ export async function downloadStudyResource(
   topicSlug: string,
   onOffline: () => void
 ): Promise<boolean> {
+  const online = await isDeviceOnline();
+  if (!online) {
+    onOffline();
+    return false;
+  }
+
   const isNative = Capacitor.isNativePlatform();
   const remoteDownloadUrl = getOnlineDownloadUrl(topicSlug, file.name);
 
   // In native Android/iOS app:
   if (isNative) {
-    const online = await isDeviceOnline();
-    if (!online) {
-      onOffline();
-      return false;
-    }
-
     // 1. Android Native Downloader via system DownloadManager
     if (typeof window !== 'undefined' && (window as unknown as { AndroidDownloader?: { downloadFile: (url: string, filename: string, mime: string) => void } }).AndroidDownloader?.downloadFile) {
       try {
@@ -122,19 +134,41 @@ export async function downloadStudyResource(
     }
   }
 
-  // Web platform: trigger direct same-origin download from /resources/...
+  // Web platform: raw.githubusercontent.com is cross-origin, so browsers ignore the
+  // `download` attribute and serve text files (.md, .ipynb, .py, .sh, .sql …) as
+  // text/plain, which opens them in a tab instead of downloading. Fetch the file
+  // as a blob (GitHub sends CORS `*`) and save it via a same-origin object URL.
   if (typeof window !== 'undefined') {
     const targetUrl = file.href || remoteDownloadUrl;
-    const anchor = document.createElement('a');
-    anchor.href = targetUrl;
-    anchor.download = file.name;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    return true;
+
+    try {
+      const res = await fetch(targetUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.arrayBuffer();
+      const blob = new Blob([data], { type: getMimeType(file.name) });
+      const objectUrl = URL.createObjectURL(blob);
+      triggerAnchorDownload(objectUrl, file.name);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+      return true;
+    } catch (err) {
+      console.warn('[ResourceDownload] Blob download failed, opening URL directly:', err);
+      triggerAnchorDownload(targetUrl, file.name, true);
+      return true;
+    }
   }
 
   return false;
+}
+
+function triggerAnchorDownload(url: string, filename: string, newTab = false): void {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  if (newTab) {
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+  }
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
 }
