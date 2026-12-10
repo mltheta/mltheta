@@ -1,9 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Calendar, CheckCircle2, Loader2 } from 'lucide-react';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { CONCEPTS, SUBJECTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import {
+  buildIcsCalendar,
+  requestCalendarAccessToken,
+  syncScheduleToGoogleCalendar,
+  type ScheduledSession,
+} from '@/lib/googleCalendar';
+import { openExternalUrl } from '@/lib/externalLinks';
 import { useCompletedSlugs } from '@/lib/progress';
 
 const DAYS_MAP: Record<number, number[]> = {
@@ -23,11 +31,29 @@ function todayYmd() {
 }
 
 export function PlanSection() {
-  const { lang, theme, t, isSignedIn, plans, activePlan, selectedPlanIds, togglePlanConcept } = useAppState();
+  const {
+    lang,
+    theme,
+    t,
+    isSignedIn,
+    plans,
+    activePlan,
+    selectedPlanIds,
+    togglePlanConcept,
+    googleCalendarToken,
+    setGoogleCalendarToken,
+  } = useAppState();
   const [startDate, setStartDate] = useState(todayYmd);
   const [time, setTime] = useState('20:00');
   const [minutes, setMinutes] = useState('20');
   const [sessionsPerWeek, setSessionsPerWeek] = useState(3);
+  const [isSyncingGcal, setIsSyncingGcal] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<{ done: number; total: number } | null>(null);
+  const [syncStatus, setSyncStatus] = useState<{
+    kind: 'success' | 'denied' | 'info' | 'error';
+    message: string;
+    link?: string;
+  } | null>(null);
 
   const schedule = useMemo(() => {
     const orderedIds = orderWithPrerequisites(selectedPlanIds);
@@ -51,42 +77,33 @@ export function PlanSection() {
     return out;
   }, [selectedPlanIds, startDate, sessionsPerWeek]);
 
+  useEffect(() => {
+    setSyncStatus(null);
+  }, [schedule, time, minutes, activePlan.id, isSignedIn]);
+
+  const scheduledSessions: ScheduledSession[] = useMemo(
+    () =>
+      schedule.map((item) => {
+        const concept = getConceptById(item.id);
+        return {
+          id: item.id,
+          title: concept?.name ?? item.id,
+          date: item.date,
+          learnHref: concept?.learnHref,
+        };
+      }),
+    [schedule]
+  );
+
   const downloadIcs = () => {
-    if (!schedule.length) return;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const tm = `${time.replace(':', '')}00`;
-
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//MLTheta//Study Plan//EN',
-      'CALSCALE:GREGORIAN',
-    ];
-
-    schedule.forEach((item, i) => {
-      const concept = getConceptById(item.id);
-      const title = concept?.name ?? item.id;
-      const ds = `${item.date.getFullYear()}${pad(item.date.getMonth() + 1)}${pad(item.date.getDate())}T${tm}`;
-      lines.push(
-        'BEGIN:VEVENT',
-        `UID:mltheta-${Date.now()}-${i}@mltheta`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${ds}`,
-        `DURATION:PT${minutes}M`,
-        `SUMMARY:${activePlan.name}: ${title}`,
-        `DESCRIPTION:Study session: ${title}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-PT10M',
-        'ACTION:DISPLAY',
-        'DESCRIPTION:Study time',
-        'END:VALARM',
-        'END:VEVENT'
-      );
-    });
-
-    lines.push('END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+    if (!scheduledSessions.length) return;
+    const icsText = buildIcsCalendar(
+      scheduledSessions,
+      activePlan.name,
+      time,
+      parseInt(minutes, 10) || 20
+    );
+    const blob = new Blob([icsText], { type: 'text/calendar' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -95,6 +112,83 @@ export function PlanSection() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleSyncGoogleCalendar = async () => {
+    if (!isSignedIn || !scheduledSessions.length || isSyncingGcal) return;
+    setIsSyncingGcal(true);
+    setSyncStatus(null);
+    setSyncProgress(null);
+
+    try {
+      let token = googleCalendarToken;
+      if (!token) {
+        const perm = await requestCalendarAccessToken();
+        if (!perm.ok) {
+          if (
+            perm.reason === 'permission_denied' ||
+            perm.reason === 'popup_closed' ||
+            perm.reason === 'popup_blocked'
+          ) {
+            setSyncStatus({ kind: 'denied', message: t('sync_gcal_denied') });
+          } else if (perm.reason === 'not_configured') {
+            setSyncStatus({ kind: 'info', message: t('sync_gcal_unconfigured') });
+          } else if (perm.reason === 'unsupported_platform') {
+            setSyncStatus({ kind: 'info', message: t('sync_gcal_native') });
+          } else if (perm.reason === 'offline') {
+            setSyncStatus({ kind: 'error', message: t('sync_gcal_offline') });
+          } else {
+            setSyncStatus({ kind: 'error', message: perm.message || t('sync_gcal_error') });
+          }
+          return;
+        }
+        token = perm.accessToken;
+        setGoogleCalendarToken(token);
+      }
+
+      setSyncProgress({ done: 0, total: scheduledSessions.length });
+      const result = await syncScheduleToGoogleCalendar({
+        accessToken: token,
+        sessions: scheduledSessions,
+        planName: activePlan.name,
+        time,
+        durationMinutes: parseInt(minutes, 10) || 20,
+        onProgress: (done, total) => setSyncProgress({ done, total }),
+      });
+
+      if (result.errorReason === 'unauthorized') {
+        setGoogleCalendarToken(null);
+        setSyncStatus({ kind: 'denied', message: t('sync_gcal_denied') });
+        return;
+      }
+
+      if (result.errorReason === 'offline') {
+        setSyncStatus({ kind: 'error', message: t('sync_gcal_offline') });
+        return;
+      }
+
+      if (result.ok) {
+        setSyncStatus({
+          kind: 'success',
+          message: `${t('sync_gcal_success')} (${result.createdCount}/${scheduledSessions.length}).`,
+          link: result.eventLinks[0] || 'https://calendar.google.com',
+        });
+      } else if (result.createdCount > 0) {
+        setSyncStatus({
+          kind: 'info',
+          message: `${result.createdCount}/${scheduledSessions.length} — ${t('sync_gcal_partial')}`,
+          link: result.eventLinks[0] || 'https://calendar.google.com',
+        });
+      } else {
+        setSyncStatus({
+          kind: 'error',
+          message: result.errorMessage || t('sync_gcal_error'),
+        });
+      }
+    } finally {
+      setIsSyncingGcal(false);
+      setSyncProgress(null);
+    }
   };
 
   const locale = lang === 'bn' ? 'bn-BD' : 'en-US';
@@ -289,14 +383,73 @@ export function PlanSection() {
               })}
             </ol>
 
-            <button
-              type="button"
-              disabled={!schedule.length}
-              onClick={downloadIcs}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] disabled:opacity-50 transition-all cursor-pointer"
-            >
-              {t('dl')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                disabled={!schedule.length}
+                onClick={downloadIcs}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#7aa2ff] dark:text-[#0a0c13] disabled:opacity-50 transition-all cursor-pointer"
+              >
+                {t('dl')}
+              </button>
+
+              {isSignedIn && (
+                <button
+                  type="button"
+                  disabled={!schedule.length || isSyncingGcal}
+                  onClick={handleSyncGoogleCalendar}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border border-[#dbd1b5] dark:border-[#2a334d] bg-white dark:bg-[#161b29] text-stone-800 dark:text-[#e8ebf4] hover:border-brand-500 dark:hover:border-[#7aa2ff] hover:text-brand-700 dark:hover:text-[#7aa2ff] disabled:opacity-50 transition-all cursor-pointer"
+                >
+                  {isSyncingGcal ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : syncStatus?.kind === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Calendar className="w-4 h-4" />
+                  )}
+                  <span>
+                    {isSyncingGcal
+                      ? syncProgress
+                        ? `${t('syncing_gcal')} (${syncProgress.done}/${syncProgress.total})`
+                        : t('syncing_gcal')
+                      : t('sync_gcal')}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {syncStatus && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                  syncStatus.kind === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/35 dark:border-emerald-800/60 dark:text-emerald-200'
+                    : syncStatus.kind === 'denied'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/35 dark:border-amber-800/60 dark:text-amber-200'
+                    : syncStatus.kind === 'error'
+                    ? 'bg-red-50 border-red-200 text-red-900 dark:bg-red-950/35 dark:border-red-800/60 dark:text-red-200'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-[#141926] dark:border-[#242c42] dark:text-[#c9d1e6]'
+                }`}
+              >
+                <span>{syncStatus.message}</span>
+                {syncStatus.link && (
+                  <a
+                    href={syncStatus.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (syncStatus.link) openExternalUrl(syncStatus.link);
+                    }}
+                    className="font-semibold underline whitespace-nowrap"
+                  >
+                    {t('open_gcal')}
+                  </a>
+                )}
+              </div>
+            )}
+
             <p className="text-xs text-stone-500 dark:text-[#8b93a8] mt-2.5 leading-relaxed">{t('ics_note')}</p>
           </div>
         </div>

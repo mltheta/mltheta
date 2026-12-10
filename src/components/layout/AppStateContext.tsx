@@ -30,6 +30,8 @@ interface AppStateContextType {
   selectedPlanIds: string[];
   togglePlanConcept: (id: string) => void;
   addToPlan: (id: string) => void;
+  googleCalendarToken: string | null;
+  setGoogleCalendarToken: (token: string | null) => void;
 }
 
 const DEFAULT_PLANS: StudyPlan[] = [
@@ -54,6 +56,8 @@ const AppStateContext = createContext<AppStateContextType>({
   selectedPlanIds: ['gd'],
   togglePlanConcept: () => {},
   addToPlan: () => {},
+  googleCalendarToken: null,
+  setGoogleCalendarToken: () => {},
 });
 
 const LANG_KEY = 'mltheta_lang';
@@ -68,6 +72,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [viewMode, setViewMode] = useState<ViewMode>('guest');
   const [plans, setPlans] = useState<StudyPlan[]>(DEFAULT_PLANS);
   const [activePlanId, setActivePlanId] = useState<string>('default');
+  const [googleCalendarToken, setGoogleCalendarToken] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -154,7 +159,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleViewMode = () => {
-    setViewMode((prev) => (prev === 'guest' ? 'signed-in' : 'guest'));
+    setViewMode((prev) => {
+      const next: ViewMode = prev === 'guest' ? 'signed-in' : 'guest';
+      if (next === 'guest') {
+        setGoogleCalendarToken(null);
+      }
+      return next;
+    });
   };
 
   const createPlan = (name: string, conceptIds: string[] = ['gd']) => {
@@ -230,6 +241,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         selectedPlanIds: activePlan.conceptIds,
         togglePlanConcept,
         addToPlan,
+        googleCalendarToken,
+        setGoogleCalendarToken,
       }}
     >
       {children}
