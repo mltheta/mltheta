@@ -108,6 +108,8 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/classical-ml/ensemble-methods/bagging-and-random-forests.mdx'),
   'classical-ml/ensemble-methods/gradient-boosting': () =>
     import('@/content/classical-ml/ensemble-methods/gradient-boosting.mdx'),
+  'classical-ml/unsupervised-learning/kmeans': () =>
+    import('@/content/classical-ml/unsupervised-learning/kmeans.mdx'),
 };
 
 export async function getSubchapterContent(part: string, chapter: string, sub: string): Promise<ComponentType | null> {

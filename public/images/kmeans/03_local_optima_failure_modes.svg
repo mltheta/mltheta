@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="100%" height="auto" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="840" height="310" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="420" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Initialization Sensitivity &amp; Geometry Assumptions in k-Means</text>
+
+  <!-- Panel 1: Bad Init Local Optimum -->
+  <g transform="translate(24, 48)">
+    <rect width="248" height="222" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+    <text x="124" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Poor Random Init (Local Trap)</text>
+    <!-- Top-left cluster split into two -->
+    <circle cx="58" cy="74" r="5" fill="#4f46e5"/>
+    <circle cx="72" cy="64" r="5" fill="#4f46e5"/>
+    <circle cx="64" cy="92" r="5" fill="#f97316"/>
+    <circle cx="80" cy="88" r="5" fill="#f97316"/>
+    <!-- Two bottom/right clusters merged into one -->
+    <circle cx="176" cy="76" r="5" fill="#10b981"/>
+    <circle cx="192" cy="84" r="5" fill="#10b981"/>
+    <circle cx="182" cy="96" r="5" fill="#10b981"/>
+    <circle cx="156" cy="156" r="5" fill="#10b981"/>
+    <circle cx="172" cy="168" r="5" fill="#10b981"/>
+    <circle cx="144" cy="170" r="5" fill="#10b981"/>
+    <!-- Centroids -->
+    <polygon points="65,62 72,69 65,76 58,69" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+    <polygon points="72,83 79,90 72,97 65,90" fill="#f97316" stroke="#fff" stroke-width="1.5"/>
+    <polygon points="170,118 177,125 170,132 163,125" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+    <text x="124" y="204" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">High WCSS: merges distinct blobs</text>
+  </g>
+
+  <!-- Panel 2: k-means++ Global Solution -->
+  <g transform="translate(296, 48)">
+    <rect width="248" height="222" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+    <text x="124" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">k-means++ Spread Init (Global)</text>
+    <circle cx="58" cy="74" r="5" fill="#4f46e5"/>
+    <circle cx="72" cy="64" r="5" fill="#4f46e5"/>
+    <circle cx="64" cy="92" r="5" fill="#4f46e5"/>
+    <circle cx="80" cy="88" r="5" fill="#4f46e5"/>
+    <circle cx="176" cy="76" r="5" fill="#f97316"/>
+    <circle cx="192" cy="84" r="5" fill="#f97316"/>
+    <circle cx="182" cy="96" r="5" fill="#f97316"/>
+    <circle cx="156" cy="156" r="5" fill="#10b981"/>
+    <circle cx="172" cy="168" r="5" fill="#10b981"/>
+    <circle cx="144" cy="170" r="5" fill="#10b981"/>
+    <polygon points="68,72 75,79 68,86 61,79" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+    <polygon points="183,78 190,85 183,92 176,85" fill="#f97316" stroke="#fff" stroke-width="1.5"/>
+    <polygon points="157,157 164,164 157,171 150,164" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+    <text x="124" y="204" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">D²(x) sampling spreads centers</text>
+  </g>
+
+  <!-- Panel 3: Non-convex failure mode -->
+  <g transform="translate(568, 48)">
+    <rect width="248" height="222" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+    <text x="124" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Limitation: Non-Spherical Shapes</text>
+    <!-- Concentric rings split cleanly down the middle by linear Voronoi boundary -->
+    <line x1="124" y1="42" x2="124" y2="184" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <!-- Left half blue, right half orange across both rings -->
+    <circle cx="80" cy="112" r="4.5" fill="#4f46e5"/>
+    <circle cx="92" cy="84" r="4.5" fill="#4f46e5"/>
+    <circle cx="92" cy="140" r="4.5" fill="#4f46e5"/>
+    <circle cx="62" cy="112" r="4.5" fill="#4f46e5"/>
+    <circle cx="72" cy="70" r="4.5" fill="#4f46e5"/>
+    <circle cx="72" cy="154" r="4.5" fill="#4f46e5"/>
+    <circle cx="168" cy="112" r="4.5" fill="#f97316"/>
+    <circle cx="156" cy="84" r="4.5" fill="#f97316"/>
+    <circle cx="156" cy="140" r="4.5" fill="#f97316"/>
+    <circle cx="186" cy="112" r="4.5" fill="#f97316"/>
+    <circle cx="176" cy="70" r="4.5" fill="#f97316"/>
+    <circle cx="176" cy="154" r="4.5" fill="#f97316"/>
+    <text x="124" y="204" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b45309">Linear Voronoi boundaries slice rings</text>
+  </g>
+
+  <text x="420" y="294" text-anchor="middle" font-size="11.5" fill="#475569">Use k-means++ with multiple restarts (n_init) for better optima, and DBSCAN/GMM when clusters are non-spherical.</text>
+</svg>
