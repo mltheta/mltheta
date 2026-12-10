@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { CONTRIBUTING_URL, GITHUB_URL, ISSUES_URL } from '@/lib/concepts';
+import { GITHUB_URL, ISSUES_URL } from '@/lib/concepts';
 
 interface GhContributor {
   login: string;
@@ -192,15 +192,13 @@ export function CommunityAndFooter() {
                         {ch}
                       </div>
                     ))}
-                <a
-                  href={CONTRIBUTING_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/contribute"
                   title="Become a contributor"
                   className="w-10 h-10 rounded-full grid place-items-center font-bold text-sm border border-dashed border-brand-600 dark:border-[#7aa2ff] text-brand-700 dark:text-[#7aa2ff] hover:bg-brand-50 dark:hover:bg-[#7aa2ff]/10 transition-colors"
                 >
                   +
-                </a>
+                </Link>
               </div>
               <p className="text-xs text-stone-500 dark:text-[#8b93a8]">{t('av_note')}</p>
             </div>
@@ -268,14 +266,12 @@ export function CommunityAndFooter() {
               >
                 {t('explore')}
               </a>
-              <a
-                href={CONTRIBUTING_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/contribute"
                 className="px-6 py-3 rounded-full font-semibold text-sm border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-all"
               >
                 {t('contribute')}
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -297,14 +293,12 @@ export function CommunityAndFooter() {
             >
               GitHub
             </a>
-            <a
-              href={CONTRIBUTING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/contribute"
               className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors"
             >
               Contributor guide
-            </a>
+            </Link>
             <Link href="/about" className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors">
               License
             </Link>

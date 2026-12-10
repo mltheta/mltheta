@@ -95,6 +95,20 @@ export function SiteHeader() {
             >
               {t('nav_learn')}
             </Link>
+            <Link
+              href="/contribute"
+              className={`transition-colors ${
+                pathname === '/contribute'
+                  ? isDark
+                    ? 'text-[#7aa2ff] font-semibold'
+                    : 'text-brand-700 font-semibold'
+                  : isDark
+                  ? 'text-[#8b93a8] hover:text-[#e8ebf4]'
+                  : 'text-stone-700 hover:text-brand-700'
+              }`}
+            >
+              {t('contribute')}
+            </Link>
             <a
               href={GITHUB_URL}
               target="_blank"
