@@ -175,6 +175,18 @@
       }
     ]
   },
+  "distance-metrics": {
+    "part": "math-foundations",
+    "chapter": "linear-algebra",
+    "sub": "distance-metrics",
+    "files": [
+      {
+        "name": "Distances.pdf",
+        "size": "430.6 KB",
+        "extension": "pdf"
+      }
+    ]
+  },
   "vectors-and-matrices": {
     "part": "math-foundations",
     "chapter": "linear-algebra",

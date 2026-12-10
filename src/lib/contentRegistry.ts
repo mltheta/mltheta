@@ -70,6 +70,8 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/math-foundations/linear-algebra/transpose-inverse-determinant.mdx'),
   'math-foundations/linear-algebra/norms': () =>
     import('@/content/math-foundations/linear-algebra/norms.mdx'),
+  'math-foundations/linear-algebra/distance-metrics': () =>
+    import('@/content/math-foundations/linear-algebra/distance-metrics.mdx'),
   'math-foundations/linear-algebra/eigenvalues-eigenvectors': () =>
     import('@/content/math-foundations/linear-algebra/eigenvalues-eigenvectors.mdx'),
   'math-foundations/linear-algebra/svd': () =>
