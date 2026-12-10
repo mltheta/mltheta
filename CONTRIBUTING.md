@@ -59,7 +59,7 @@ git checkout -b content/deep-learning/backpropagation
 - The web app automatically syncs files from `mltheta/resources` on GitHub (both live in the browser and at build time via `npm run sync:resources`), so they immediately appear on your concept webpage's **Topic Resources** panel and in the `/resources` vault.
 
 #### Files NOT to Touch (Unless Coordinated):
-- ❌ `src/lib/toc.ts` — Maintainers mark `done: true` when merging your PR to avoid merge conflicts (if testing locally, revert or coordinate before PR).
+- ❌ `src/lib/toc.ts` — Live status and counts are derived automatically from registered `.mdx` lessons via `src/data/searchIndex.json` (`npm run sync:search` / `prebuild`), so you do not need to mark `done: true` manually.
 - ❌ `package.json` / `package-lock.json` — Do not install new dependencies without prior approval.
 - ❌ `android/*`, `src/app/layout.tsx`, `src/app/globals.css` — Core infrastructure files.
 
@@ -279,7 +279,7 @@ Creating the `.mdx` and `.tsx` files alone is not enough — you must wire them 
    ```
    This maps `/learn/<part>/<chapter>/<topic-slug>` to your MDX content.
 3. **Navigation Badge (`src/lib/toc.ts`)**:
-   Your topic slug is already listed in `src/lib/toc.ts`. Maintainers add `done: true` to your subchapter entry when merging your PR (you can test it locally before opening the PR).
+   Your topic slug is already listed in `src/lib/toc.ts`, and its `Live` badge/count updates automatically once your `.mdx` file is registered in `src/lib/contentRegistry.ts` and indexed (`npm run sync:search` / `prebuild` / `predev`).
 
 ---
 

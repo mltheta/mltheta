@@ -13,7 +13,18 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const contentDir = path.join(rootDir, 'src', 'content');
+const registryPath = path.join(rootDir, 'src', 'lib', 'contentRegistry.ts');
 const outPath = path.join(rootDir, 'src', 'data', 'searchIndex.json');
+
+function getRegisteredLessonKeys() {
+  if (!fs.existsSync(registryPath)) return null;
+  const src = fs.readFileSync(registryPath, 'utf8');
+  const keys = new Set();
+  for (const m of src.matchAll(/['"]([^'"]+\/[^'"]+\/[^'"]+)['"]\s*:\s*\(\)\s*=>/g)) {
+    keys.add(m[1]);
+  }
+  return keys;
+}
 
 export function slugifyHeading(text) {
   return text
@@ -138,13 +149,19 @@ function walkMdx(dir, results = []) {
 }
 
 const files = walkMdx(contentDir).sort();
+const registeredKeys = getRegisteredLessonKeys();
 const index = {};
 
 for (const file of files) {
+  const relKey = path.relative(contentDir, file).split(path.sep).join('/').replace(/\.mdx$/, '');
+  if (registeredKeys && !registeredKeys.has(relKey)) {
+    console.warn(`⚠️ Skipping unregistered MDX lesson (missing from src/lib/contentRegistry.ts): ${relKey}`);
+    continue;
+  }
   const slug = path.basename(file, '.mdx');
   const src = fs.readFileSync(file, 'utf8');
   index[slug] = extractFromMdx(src);
 }
 
 fs.writeFileSync(outPath, JSON.stringify(index, null, 2) + '\n', 'utf8');
-console.log(`✅ Built search index: ${Object.keys(index).length} lessons indexed -> src/data/searchIndex.json`);
+console.log(`✅ Built search index & live lesson registry: ${Object.keys(index).length} lessons -> src/data/searchIndex.json`);

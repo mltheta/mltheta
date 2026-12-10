@@ -2,11 +2,13 @@
 // Structure: Part → Chapter (checklist section) → Sub-chapter (checklist bullet).
 // Sections excluded: 1 (Programming), 7 (TinyML/IoT), 9 (Courses), 10 (Projects), 11 (Research)
 
+import rawSearchIndex from '@/data/searchIndex.json';
+
 export interface SubChapter {
   slug: string;
   title: string;
   estimatedMinutes?: number;
-  done?: boolean; // content file exists
+  done?: boolean; // derived automatically from indexed, registered content
 }
 
 export interface Chapter {
@@ -23,7 +25,7 @@ export interface Part {
   chapters: Chapter[];
 }
 
-export const toc: Part[] = [
+const rawToc: Part[] = [
   // ── Part 0: Programming and Tools (Checklist §1) ──────────────────────────
   {
     number: 0,
@@ -35,54 +37,54 @@ export const toc: Part[] = [
         slug: 'python-fundamentals',
         title: 'Python Fundamentals',
         subchapters: [
-          { slug: 'variables-loops-functions',     title: 'Variables, Loops and Functions',           estimatedMinutes: 6, done: true },
-          { slug: 'python-data-structures',        title: 'Lists, Dictionaries, Sets and Tuples',      estimatedMinutes: 7, done: true },
-          { slug: 'comprehensions-generators',     title: 'List Comprehensions and Generators',        estimatedMinutes: 6, done: true },
-          { slug: 'classes-and-objects',           title: 'Classes and Objects',                       estimatedMinutes: 7, done: true },
-          { slug: 'file-io-json-csv',              title: 'File I/O, JSON and CSV',                   estimatedMinutes: 6, done: true },
-          { slug: 'error-handling-virtualenv',     title: 'Error Handling and Virtual Environments',   estimatedMinutes: 6, done: true },
+          { slug: 'variables-loops-functions',     title: 'Variables, Loops and Functions',           estimatedMinutes: 6 },
+          { slug: 'python-data-structures',        title: 'Lists, Dictionaries, Sets and Tuples',      estimatedMinutes: 7 },
+          { slug: 'comprehensions-generators',     title: 'List Comprehensions and Generators',        estimatedMinutes: 6 },
+          { slug: 'classes-and-objects',           title: 'Classes and Objects',                       estimatedMinutes: 7 },
+          { slug: 'file-io-json-csv',              title: 'File I/O, JSON and CSV',                   estimatedMinutes: 6 },
+          { slug: 'error-handling-virtualenv',     title: 'Error Handling and Virtual Environments',   estimatedMinutes: 6 },
         ],
       },
       {
         slug: 'numpy',
         title: 'NumPy Array Programming',
         subchapters: [
-          { slug: 'numpy-arrays-and-shapes',       title: 'Arrays, Shapes and Data Types',             estimatedMinutes: 7, done: true },
-          { slug: 'numpy-indexing-and-slicing',    title: 'Indexing, Slicing and Strides',             estimatedMinutes: 7, done: true },
-          { slug: 'numpy-broadcasting',            title: 'Array Broadcasting Rules',                  estimatedMinutes: 7, done: true },
-          { slug: 'numpy-vectorization',           title: 'Vectorized Operations Without Loops',       estimatedMinutes: 7, done: true },
-          { slug: 'numpy-linear-algebra',          title: 'Linear Algebra Operations in NumPy',        estimatedMinutes: 7, done: true },
+          { slug: 'numpy-arrays-and-shapes',       title: 'Arrays, Shapes and Data Types',             estimatedMinutes: 7 },
+          { slug: 'numpy-indexing-and-slicing',    title: 'Indexing, Slicing and Strides',             estimatedMinutes: 7 },
+          { slug: 'numpy-broadcasting',            title: 'Array Broadcasting Rules',                  estimatedMinutes: 7 },
+          { slug: 'numpy-vectorization',           title: 'Vectorized Operations Without Loops',       estimatedMinutes: 7 },
+          { slug: 'numpy-linear-algebra',          title: 'Linear Algebra Operations in NumPy',        estimatedMinutes: 7 },
         ],
       },
       {
         slug: 'pandas',
         title: 'Data Analysis with pandas',
         subchapters: [
-          { slug: 'pandas-series-and-dataframes',  title: 'Series and DataFrames',                     estimatedMinutes: 7, done: true },
-          { slug: 'pandas-data-ingestion',         title: 'Loading CSV, Excel and JSON',               estimatedMinutes: 6, done: true },
-          { slug: 'pandas-filtering-and-sorting',  title: 'Selecting, Filtering and Sorting',          estimatedMinutes: 7, done: true },
-          { slug: 'pandas-groupby-and-aggregations', title: 'groupby and Aggregations',                estimatedMinutes: 7, done: true },
-          { slug: 'pandas-joins-and-merges',       title: 'Merging, Joining and Concatenating',        estimatedMinutes: 7, done: true },
-          { slug: 'pandas-time-series',            title: 'Handling Dates and Time Series',            estimatedMinutes: 7, done: true },
+          { slug: 'pandas-series-and-dataframes',  title: 'Series and DataFrames',                     estimatedMinutes: 7 },
+          { slug: 'pandas-data-ingestion',         title: 'Loading CSV, Excel and JSON',               estimatedMinutes: 6 },
+          { slug: 'pandas-filtering-and-sorting',  title: 'Selecting, Filtering and Sorting',          estimatedMinutes: 7 },
+          { slug: 'pandas-groupby-and-aggregations', title: 'groupby and Aggregations',                estimatedMinutes: 7 },
+          { slug: 'pandas-joins-and-merges',       title: 'Merging, Joining and Concatenating',        estimatedMinutes: 7 },
+          { slug: 'pandas-time-series',            title: 'Handling Dates and Time Series',            estimatedMinutes: 7 },
         ],
       },
       {
         slug: 'visualization',
         title: 'Data Visualization',
         subchapters: [
-          { slug: 'matplotlib-fundamentals',       title: 'Matplotlib Fundamentals',                   estimatedMinutes: 7, done: true },
-          { slug: 'seaborn-statistical-graphics',  title: 'Statistical Plots with Seaborn',            estimatedMinutes: 7, done: true },
-          { slug: 'diagnostic-charts',             title: 'Histograms, Scatter, Box and Heatmaps',     estimatedMinutes: 7, done: true },
-          { slug: 'model-evaluation-plots',        title: 'Plotting Model Results & Diagnostics',      estimatedMinutes: 7, done: true },
+          { slug: 'matplotlib-fundamentals',       title: 'Matplotlib Fundamentals',                   estimatedMinutes: 7 },
+          { slug: 'seaborn-statistical-graphics',  title: 'Statistical Plots with Seaborn',            estimatedMinutes: 7 },
+          { slug: 'diagnostic-charts',             title: 'Histograms, Scatter, Box and Heatmaps',     estimatedMinutes: 7 },
+          { slug: 'model-evaluation-plots',        title: 'Plotting Model Results & Diagnostics',      estimatedMinutes: 7 },
         ],
       },
       {
         slug: 'git-and-sql',
         title: 'Git and SQL for ML',
         subchapters: [
-          { slug: 'git-version-control',           title: 'Git: Commits, Branches and Pull Requests',  estimatedMinutes: 7, done: true },
-          { slug: 'ml-project-repository-structure', title: 'Structuring ML Project Repositories',     estimatedMinutes: 6, done: true },
-          { slug: 'sql-queries-joins-aggregations', title: 'SQL: SELECT, WHERE, JOIN and GROUP BY',    estimatedMinutes: 7, done: true },
+          { slug: 'git-version-control',           title: 'Git: Commits, Branches and Pull Requests',  estimatedMinutes: 7 },
+          { slug: 'ml-project-repository-structure', title: 'Structuring ML Project Repositories',     estimatedMinutes: 6 },
+          { slug: 'sql-queries-joins-aggregations', title: 'SQL: SELECT, WHERE, JOIN and GROUP BY',    estimatedMinutes: 7 },
         ],
       },
     ],
@@ -98,12 +100,12 @@ export const toc: Part[] = [
         slug: 'linear-algebra',
         title: 'Linear Algebra',
         subchapters: [
-          { slug: 'vectors-and-matrices',          title: 'Vectors and Matrices',              estimatedMinutes: 7, done: true },
-          { slug: 'dot-product-matrix-multiply',   title: 'Dot Product and Matrix Multiplication', estimatedMinutes: 7, done: true },
-          { slug: 'transpose-inverse-determinant', title: 'Transpose, Inverse and Determinant', estimatedMinutes: 7, done: true },
-          { slug: 'norms',                         title: 'Norms — L1 and L2',                 estimatedMinutes: 6, done: true },
-          { slug: 'eigenvalues-eigenvectors',      title: 'Eigenvalues and Eigenvectors',      estimatedMinutes: 8, done: true },
-          { slug: 'svd',                           title: 'Singular Value Decomposition',       estimatedMinutes: 8, done: true },
+          { slug: 'vectors-and-matrices',          title: 'Vectors and Matrices',              estimatedMinutes: 7 },
+          { slug: 'dot-product-matrix-multiply',   title: 'Dot Product and Matrix Multiplication', estimatedMinutes: 7 },
+          { slug: 'transpose-inverse-determinant', title: 'Transpose, Inverse and Determinant', estimatedMinutes: 7 },
+          { slug: 'norms',                         title: 'Norms — L1 and L2',                 estimatedMinutes: 6 },
+          { slug: 'eigenvalues-eigenvectors',      title: 'Eigenvalues and Eigenvectors',      estimatedMinutes: 8 },
+          { slug: 'svd',                           title: 'Singular Value Decomposition',       estimatedMinutes: 8 },
         ],
       },
       {
@@ -113,11 +115,11 @@ export const toc: Part[] = [
           { slug: 'derivatives-and-chain-rule',    title: 'Derivatives and the Chain Rule',    estimatedMinutes: 7 },
           { slug: 'partial-derivatives',           title: 'Partial Derivatives',               estimatedMinutes: 6 },
           { slug: 'gradients-and-jacobian',        title: 'Gradients and the Jacobian',        estimatedMinutes: 7 },
-          { slug: 'what-is-optimization',          title: 'What is Optimization?',             estimatedMinutes: 6,  done: true },
-          { slug: 'loss-functions',                title: 'Loss Functions',                    estimatedMinutes: 7,  done: true },
-          { slug: 'gradient-descent',              title: 'Gradient Descent',                  estimatedMinutes: 8,  done: true },
-          { slug: 'learning-rate',                 title: 'Learning Rate and Convergence',     estimatedMinutes: 7,  done: true },
-          { slug: 'sgd-vs-batch',                  title: 'SGD vs Batch Gradient Descent',     estimatedMinutes: 6,  done: true },
+          { slug: 'what-is-optimization',          title: 'What is Optimization?',             estimatedMinutes: 6 },
+          { slug: 'loss-functions',                title: 'Loss Functions',                    estimatedMinutes: 7 },
+          { slug: 'gradient-descent',              title: 'Gradient Descent',                  estimatedMinutes: 8 },
+          { slug: 'learning-rate',                 title: 'Learning Rate and Convergence',     estimatedMinutes: 7 },
+          { slug: 'sgd-vs-batch',                  title: 'SGD vs Batch Gradient Descent',     estimatedMinutes: 6 },
         ],
       },
       {
@@ -217,18 +219,18 @@ export const toc: Part[] = [
         subchapters: [
           { slug: 'linear-regression',             title: 'Linear Regression',                 estimatedMinutes: 8 },
           { slug: 'ordinary-least-squares',        title: 'Ordinary Least Squares (OLS)',       estimatedMinutes: 8 },
-          { slug: 'polynomial-regression',         title: 'Polynomial Regression',             estimatedMinutes: 7,  done: true },
+          { slug: 'polynomial-regression',         title: 'Polynomial Regression',             estimatedMinutes: 7 },
           { slug: 'ridge-regression',              title: 'Ridge Regression',                  estimatedMinutes: 7 },
           { slug: 'lasso-regression',              title: 'Lasso Regression',                  estimatedMinutes: 7 },
-          { slug: 'partial-least-squares',         title: 'Partial Least Squares (PLS)',       estimatedMinutes: 9,  done: true },
+          { slug: 'partial-least-squares',         title: 'Partial Least Squares (PLS)',       estimatedMinutes: 9 },
         ],
       },
       {
         slug: 'supervised-classification',
         title: 'Supervised — Classification',
         subchapters: [
-          { slug: 'logistic-regression',           title: 'Logistic Regression',               estimatedMinutes: 8, done: true },
-          { slug: 'knn',                           title: 'k-Nearest Neighbors',               estimatedMinutes: 7, done: true },
+          { slug: 'logistic-regression',           title: 'Logistic Regression',               estimatedMinutes: 8 },
+          { slug: 'knn',                           title: 'k-Nearest Neighbors',               estimatedMinutes: 7 },
           { slug: 'naive-bayes',                   title: 'Naive Bayes',                       estimatedMinutes: 6 },
           { slug: 'svm-and-kernels',               title: 'Support Vector Machines and Kernels', estimatedMinutes: 8 },
           { slug: 'decision-trees',                title: 'Decision Trees',                    estimatedMinutes: 7 },
@@ -460,6 +462,19 @@ export const toc: Part[] = [
     ],
   },
 ];
+
+const liveLessonSlugs = new Set(Object.keys(rawSearchIndex));
+
+export const toc: Part[] = rawToc.map((part) => ({
+  ...part,
+  chapters: part.chapters.map((chapter) => ({
+    ...chapter,
+    subchapters: chapter.subchapters.map((sub) => ({
+      ...sub,
+      done: liveLessonSlugs.has(sub.slug),
+    })),
+  })),
+}));
 
 export interface TopicLocation {
   partSlug: string;
