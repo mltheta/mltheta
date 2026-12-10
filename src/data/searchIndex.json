@@ -111,6 +111,138 @@
       "Out-of-Bag (OOB)"
     ]
   },
+  "gradient-boosting": {
+    "title": "Gradient Boosting",
+    "description": "Learn Gradient Boosting from scratch: sequential residual correction, function-space gradient descent, pseudo-residuals, shrinkage, early stopping, and practical tuning.",
+    "headings": [
+      {
+        "text": "Quick Prerequisites & Key Vocabulary",
+        "id": "quick-prerequisites-key-vocabulary"
+      },
+      {
+        "text": "Bagging (Random Forest) vs. Boosting (Gradient Boosting)",
+        "id": "bagging-random-forest-vs-boosting-gradient-boosting"
+      },
+      {
+        "text": "1. Interactive Explorer: Stage-Wise Correction & Shrinkage",
+        "id": "1-interactive-explorer-stage-wise-correction-shrinkage"
+      },
+      {
+        "text": "2. The Additive Model Formula",
+        "id": "2-the-additive-model-formula"
+      },
+      {
+        "text": "3. Level 1: A Fully Worked Squared-Error Example",
+        "id": "3-level-1-a-fully-worked-squared-error-example"
+      },
+      {
+        "text": "Step 1: Initial Constant Prediction (F0)",
+        "id": "step-1-initial-constant-prediction-f0"
+      },
+      {
+        "text": "Step 2: Calculate Initial Residuals (ri = yi - F0)",
+        "id": "step-2-calculate-initial-residuals-ri-yi-f0"
+      },
+      {
+        "text": "Step 3: Fit Stump h1(x) to the Residuals",
+        "id": "step-3-fit-stump-h1-x-to-the-residuals"
+      },
+      {
+        "text": "Step 4: Update Predictions with Shrinkage ( = 0.5)",
+        "id": "step-4-update-predictions-with-shrinkage-0-5"
+      },
+      {
+        "text": "Step 5: Repeat with Stump h2(x)",
+        "id": "step-5-repeat-with-stump-h2-x"
+      },
+      {
+        "text": "4. Level 2: Why Is It Called Gradient Boosting?",
+        "id": "4-level-2-why-is-it-called-gradient-boosting"
+      },
+      {
+        "text": "5. Level 3: Negative Gradients and Pseudo-Residuals",
+        "id": "5-level-3-negative-gradients-and-pseudo-residuals"
+      },
+      {
+        "text": "How Different Losses Produce Different Pseudo-Residuals",
+        "id": "how-different-losses-produce-different-pseudo-residuals"
+      },
+      {
+        "text": "6. Interactive 3D Function-Space Descent",
+        "id": "6-interactive-3d-function-space-descent"
+      },
+      {
+        "text": "7. Level 4: General Algorithm & Leaf Optimization",
+        "id": "7-level-4-general-algorithm-leaf-optimization"
+      },
+      {
+        "text": "8. Python Implementation: From Scratch & scikit-learn",
+        "id": "8-python-implementation-from-scratch-scikit-learn"
+      },
+      {
+        "text": "9. Practical Tuning, Shrinkage & Common Mistakes",
+        "id": "9-practical-tuning-shrinkage-common-mistakes"
+      },
+      {
+        "text": "Shrinkage: Why Small Steps Help",
+        "id": "shrinkage-why-small-steps-help"
+      },
+      {
+        "text": "Key Hyperparameters & Beginner Tuning Recipe",
+        "id": "key-hyperparameters-beginner-tuning-recipe"
+      },
+      {
+        "text": "Feature Importance Is Not Causation",
+        "id": "feature-importance-is-not-causation"
+      },
+      {
+        "text": "5 Common Beginner Mistakes",
+        "id": "5-common-beginner-mistakes"
+      }
+    ],
+    "keywords": [
+      "additive model",
+      "function space",
+      "pseudo-residuals",
+      "shrinkage",
+      "decision stump",
+      "early stopping",
+      "xgboost",
+      "lightgbm",
+      "catboost",
+      "gbm",
+      "Gradient Boosting",
+      "ensemble learning",
+      "sequential correction",
+      "Ensemble",
+      "Weak learner",
+      "Strong learner",
+      "Boosting",
+      "Residual",
+      "Loss function",
+      "Learning rate ()",
+      "Stump",
+      "bias-reduction",
+      "Turns Weak Learners into Strong Predictors",
+      "Works with Any Differentiable Loss",
+      "Dominant Tabular Performance",
+      "XGBoost",
+      "LightGBM",
+      "CatBoost",
+      "Training",
+      "Main goal",
+      "Parallelism",
+      "Typical trees",
+      "Combination",
+      "Overfitting risk",
+      "Absolute (L1)",
+      "Squared (L2)",
+      "targets",
+      "x 2.5",
+      "\\-15, -5\\\\;(-10)",
+      "\\5, 15\\\\;(10)"
+    ]
+  },
   "decision-trees": {
     "title": "Decision Trees",
     "description": "Master Decision Trees: recursive splitting, Gini impurity, Entropy & Information Gain, CART, pre/post-pruning, and bias-variance tradeoff.",

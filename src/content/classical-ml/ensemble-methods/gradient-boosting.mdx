@@ -1,0 +1,779 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import {
+  Section, Callout, Analogy, Formula, SymbolTable, Divider
+} from '@/components/subchapter/SubchapterBlocks';
+import { GradientBoostingFigure } from '@/components/figures/GradientBoostingFigure';
+import { GradientBoosting3DFigure } from '@/components/figures/GradientBoosting3DFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Gradient Boosting',
+  description: 'Learn Gradient Boosting from scratch: sequential residual correction, function-space gradient descent, pseudo-residuals, shrinkage, early stopping, and practical tuning.',
+  keywords: ['additive model', 'function space', 'pseudo-residuals', 'shrinkage', 'decision stump', 'early stopping', 'xgboost', 'lightgbm', 'catboost', 'gbm'],
+};
+
+<Section label="What is it?">
+
+**Gradient Boosting** is a sequential **ensemble learning** method that builds a strong predictive model by combining many simple models—usually shallow decision trees—one step at a time.
+
+Instead of asking a single complex tree to predict the target all at once, Gradient Boosting follows **sequential correction**:
+1. Start with a simple constant baseline prediction $F_0(x)$.
+2. Measure how wrong the current ensemble is (residuals or **pseudo-residuals**).
+3. Fit a new shallow tree $h_m(x)$ to learn that remaining error pattern.
+4. Add a shrunken fraction $\eta h_m(x)$ to the current model.
+5. Repeat for $M$ boosting rounds.
+
+<Analogy>
+  <strong>The Golfer Analogy:</strong> Imagine playing golf. Your first shot (the initial prediction $F_0$) lands somewhere on the course, not in the hole. You measure how far short or wide the ball sits (the residual) and take a second, smaller corrective shot. Then a third, even smaller shot. Each shot only needs to fix what is left over from the shots before it.
+</Analogy>
+
+### Quick Prerequisites & Key Vocabulary
+
+| Term | Plain-Language Meaning |
+| :--- | :--- |
+| **Ensemble** | A collection of models whose outputs are combined into one prediction |
+| **Weak learner** | A simple model (such as a shallow tree) that is only moderately useful alone |
+| **Strong learner** | The complete ensemble built by combining many weak learners |
+| **Boosting** | Training weak learners sequentially, each fixing errors left by earlier ones |
+| **Residual** | Actual target minus predicted value, $y - \hat{y}$ (how much we missed by) |
+| **Loss function** | A formula $L(y, F(x))$ scoring how bad predictions are (smaller is better) |
+| **Learning rate ($\eta$)** | A shrinkage factor in $(0, 1]$ scaling each new tree's correction |
+| **Stump** | A decision tree with only one split (`max_depth=1`) |
+
+</Section>
+
+<Section label="Why we need it">
+
+A single shallow decision tree has high bias—it makes coarse, blocky predictions and underfits curved or subtle relationships. Meanwhile, a single very deep tree has high variance and overfits noise.
+
+Gradient Boosting solves this from the **bias-reduction** side:
+- **Turns Weak Learners into Strong Predictors**: Even depth-1 stumps or depth-3 trees gradually capture complex nonlinear patterns when stacked sequentially.
+- **Works with Any Differentiable Loss**: By fitting trees to negative gradients of a loss function, the same framework handles squared error, outlier-robust absolute error, and classification log loss.
+- **Dominant Tabular Performance**: Modern gradient boosted tree libraries—**XGBoost**, **LightGBM**, and **CatBoost**—are built directly on this core algorithm and power high-stakes tabular applications in finance, healthcare, forecasting, and industrial sensing.
+
+### Bagging (Random Forest) vs. Boosting (Gradient Boosting)
+
+| Property | Bagging (e.g., Random Forest) | Boosting (e.g., Gradient Boosting) |
+| :--- | :--- | :--- |
+| **Training** | Trees trained independently | Trees trained sequentially |
+| **Main goal** | Reduce variance | Reduce bias stage by stage |
+| **Parallelism** | Trees can train in parallel | Stage $m$ depends on stages $1 \dots m{-}1$ |
+| **Typical trees** | Deep, fully grown trees | Shallow trees (`max_depth` 1–6) |
+| **Combination** | Equal average (or vote) | Weighted additive sum $F_0 + \sum \eta h_m$ |
+| **Overfitting risk** | Low; more trees rarely hurt | Higher; too many trees can overfit |
+
+<Callout kind="info">
+  <strong>Committee vs. Relay Team:</strong> Bagging is like a committee—many experts answer the same question independently and you average their opinions. Boosting is like a relay team (or editors revising a draft)—each member picks up the work exactly where the previous one stopped and fixes what is still wrong.
+</Callout>
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+### 1. Interactive Explorer: Stage-Wise Correction & Shrinkage
+
+Step through boosting stages ($m = 0 \to 25$), adjust the learning rate ($\eta$) and tree depth, toggle **Absolute (L1)** vs. **Squared (L2)** pseudo-residuals, or drag the orange data points vertically to watch how each new tree targets leftover errors.
+
+<GradientBoostingFigure />
+
+![Gradient Boosting sequential correction loop](/images/gradient-boosting/01_gradient_boosting_workflow.svg)
+
+---
+
+### 2. The Additive Model Formula
+
+For regression, a Gradient Boosting model of $M$ trees is a sum of an initial constant prediction plus $M$ shrunken tree corrections:
+
+$$
+\begin{aligned}
+F_M(x) &= F_0(x) + \sum_{m=1}^{M} \eta \, h_m(x) \\
+F_m(x) &= F_{m-1}(x) + \eta \, h_m(x)
+\end{aligned}
+$$
+
+In plain words: **Final prediction = starting guess + small part of correction 1 + small part of correction 2 + …**
+
+---
+
+### 3. Level 1: A Fully Worked Squared-Error Example
+
+Suppose we predict exam marks ($y$) from study hours ($x$) across four students, using learning rate $\eta = 0.5$ and decision stumps (`max_depth=1`):
+
+| Observation | Study Hours ($x$) | Actual Mark ($y$) |
+| :---: | :---: | :---: |
+| 1 | 1 | 10 |
+| 2 | 2 | 20 |
+| 3 | 3 | 30 |
+| 4 | 4 | 40 |
+
+#### Step 1: Initial Constant Prediction ($F_0$)
+Without using $x$, the single constant $c$ minimizing squared error $\sum_{i=1}^n (y_i - c)^2$ is found by setting the derivative $-2\sum (y_i - c) = 0$:
+
+$$
+F_0 = \frac{1}{n}\sum_{i=1}^{n} y_i = \frac{10 + 20 + 30 + 40}{4} = 25
+$$
+
+#### Step 2: Calculate Initial Residuals ($r_i = y_i - F_0$)
+
+| $x$ | Actual $y$ | Prediction $F_0$ | Residual $y - F_0$ |
+| :---: | :---: | :---: | :---: |
+| 1 | 10 | 25 | $-15$ |
+| 2 | 20 | 25 | $-5$ |
+| 3 | 30 | 25 | $+5$ |
+| 4 | 40 | 25 | $+15$ |
+
+The starting error is $\text{MSE}_0 = \frac{(-15)^2 + (-5)^2 + 5^2 + 15^2}{4} = 125$. Now the residuals $[-15, -5, +5, +15]$ become the **targets** for the first stump.
+
+#### Step 3: Fit Stump $h_1(x)$ to the Residuals
+The stump tests every midpoint split and selects the one with the lowest sum of squared errors (SSE) inside its two leaves:
+
+| Candidate Split | Left Leaf (Mean) | Right Leaf (Mean) | Total SSE |
+| :--- | :--- | :--- | :---: |
+| $x \le 1.5$ | $\{-15\}\;(-15)$ | $\{-5, 5, 15\}\;(5)$ | $0 + 100 + 0 + 100 = 200$ |
+| **$x \le 2.5$** | **$\{-15, -5\}\;(-10)$** | **$\{5, 15\}\;(10)$** | **$25 + 25 + 25 + 25 = 100$** |
+| $x \le 3.5$ | $\{-15, -5, 5\}\;(-5)$ | $\{15\}\;(15)$ | $100 + 0 + 100 + 0 = 200$ |
+
+The split at $x \le 2.5$ achieves the lowest SSE ($100$), giving:
+
+$$
+h_1(x) = \begin{cases} -10, & x \le 2.5 \\ +10, & x > 2.5 \end{cases}
+$$
+
+#### Step 4: Update Predictions with Shrinkage ($\eta = 0.5$)
+Applying $F_1(x) = F_0(x) + 0.5\,h_1(x)$ gives $25 + 0.5(-10) = 20$ on the left and $25 + 0.5(10) = 30$ on the right:
+
+| $x$ | Actual $y$ | $F_0$ | $0.5\,h_1(x)$ | New $F_1(x)$ | New Residual |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | 10 | 25 | $-5$ | 20 | $-10$ |
+| 2 | 20 | 25 | $-5$ | 20 | $0$ |
+| 3 | 30 | 25 | $+5$ | 30 | $0$ |
+| 4 | 40 | 25 | $+5$ | 30 | $+10$ |
+
+The error dropped immediately from $\text{MSE}_0 = 125$ down to $\text{MSE}_1 = \frac{100 + 0 + 0 + 100}{4} = 50$.
+
+#### Step 5: Repeat with Stump $h_2(x)$
+The new residual targets are $[-10, 0, 0, +10]$. Testing all splits gives SSE $\approx 66.7$ for $x \le 1.5$ (and $x \le 3.5$), beating $x \le 2.5$ ($\text{SSE} = 100$). Taking $x \le 1.5$ yields $h_2(x) = -10$ for $x \le 1.5$ and $+10/3 \approx +3.33$ for $x > 1.5$.
+
+Updating $F_2 = F_1 + 0.5\,h_2$ gives predictions $[15,\; 21.67,\; 31.67,\; 31.67]$ with residuals $[-5,\; -1.67,\; -1.67,\; +8.33]$ and $\text{MSE}_2 = 25$.
+
+![Worked example stages reducing MSE from 125 to 50 to 25](/images/gradient-boosting/02_worked_example_stages.svg)
+
+---
+
+### 4. Level 2: Why Is It Called *Gradient* Boosting?
+
+In ordinary **gradient descent**, we update a numerical weight $w$ opposite to the loss derivative:
+$$
+w_{\text{new}} = w_{\text{old}} - \alpha \frac{dJ}{dw}
+$$
+
+<Analogy>
+  <strong>Walking Downhill in Fog:</strong> The gradient tells you which way is uphill. Gradient descent takes a step in the exact opposite direction—downhill—and the learning rate sets how big each step is.
+</Analogy>
+
+**Gradient Boosting performs gradient descent in function space.** Instead of nudging a single parameter $w$, it nudges the prediction function $F(x)$ itself by adding a new tree $h_m(x)$ trained to point in the direction of the **negative gradient**:
+
+| Aspect | Ordinary Gradient Descent | Gradient Boosting |
+| :--- | :--- | :--- |
+| **What is updated** | Parameter vector $w$ | Prediction function $F(x)$ |
+| **Step direction** | $-dJ / dw$ | Tree fitted to $-\partial L / \partial F$ |
+| **Step size** | Learning rate $\alpha$ | Shrinkage $\eta$ |
+| **Update rule** | $w \leftarrow w - \alpha \,(dJ/dw)$ | $F \leftarrow F + \eta \, h$ |
+
+---
+
+### 5. Level 3: Negative Gradients and Pseudo-Residuals
+
+For half squared-error loss $L(y, F(x)) = \frac{1}{2}(y - F(x))^2$, differentiating with respect to the current prediction $F(x)$ gives:
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial F(x)} &= \frac{1}{2}\cdot 2(y - F(x))(-1) \\
+&= F(x) - y \\
+-\frac{\partial L}{\partial F(x)} &= y - F(x)
+\end{aligned}
+$$
+
+For squared error, the **negative gradient is literally the residual** $y - F(x)$! That is why fitting trees to residuals in Level 1 was already doing gradient descent in function space.
+
+For any differentiable loss function $L$, the negative gradient evaluated at the previous model $F_{m-1}$ is called the **pseudo-residual**:
+
+$$
+r_{im} = -\left[ \frac{\partial L\big(y_i, F(x_i)\big)}{\partial F(x_i)} \right]_{F = F_{m-1}}
+$$
+
+#### How Different Losses Produce Different Pseudo-Residuals
+
+| Loss Function | Formula $L(y, F)$ | Pseudo-Residual $-\partial L / \partial F$ | Optimal Initial $F_0$ |
+| :--- | :--- | :--- | :--- |
+| **Squared error (L2)** | $\frac{1}{2}(y - F)^2$ | $y - F$ | Mean of $y$ |
+| **Absolute error (L1)** | $\lvert y - F \rvert$ | $\operatorname{sign}(y - F) \in \{-1, +1\}$ | Median of $y$ |
+| **Binary log loss** | $-[y\log p + (1{-}y)\log(1{-}p)]$, $p=\sigma(F)$ | $y - p$ | $\log\frac{\bar{y}}{1-\bar{y}}$ |
+
+With **absolute-error loss**, each tree only sees the **sign** of the error ($+1$ if too low, $-1$ if too high) rather than its raw magnitude, making the model far less sensitive to extreme outliers. With **binary classification**, $F(x)$ represents log-odds, $p = \sigma(F)$ is the predicted probability, and the pseudo-residual $y - p$ is simply actual label minus predicted probability.
+
+---
+
+### 6. Interactive 3D Function-Space Descent
+
+In 2D feature space $(x_1, x_2)$, sequential trees carve axis-aligned stepped terraces that bend the 3D surface $F_m(x_1, x_2)$ toward the target points. Orbit the scene and adjust $m$, $\eta$, and depth to inspect function-space convergence in 3D.
+
+<GradientBoosting3DFigure />
+
+---
+
+### 7. Level 4: General Algorithm & Leaf Optimization
+
+For a general differentiable loss $L$, Gradient Boosting proceeds in five steps:
+1. **Initialize** with a constant: $F_0(x) = \arg\min_c \sum_{i=1}^n L(y_i, c)$.
+2. For each boosting stage $m = 1, \dots, M$:
+   - **(a)** Compute pseudo-residuals $r_{im} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F=F_{m-1}}$.
+   - **(b)** Fit a shallow regression tree to $\{(x_i, r_{im})\}$, creating leaf regions $R_{1m}, \dots, R_{Jm}$.
+   - **(c)** Choose each leaf's optimal output $\gamma_{jm}$ by minimizing the **original loss**:
+     $$
+     \gamma_{jm} = \arg\min_{\gamma} \sum_{x_i \in R_{jm}} L\big(y_i, F_{m-1}(x_i) + \gamma\big)
+     $$
+   - **(d)** Update predictions in each leaf: $F_m(x) = F_{m-1}(x) + \eta\,\gamma_{jm}$ for $x \in R_{jm}$.
+
+<Callout kind="warning">
+  <strong>Subtle Distinction (Splits vs. Leaf Values):</strong> The tree's <em>split structure</em> is learned from the pseudo-residuals $r_{im}$, while the <em>leaf values</em> $\gamma_{jm}$ are optimized against the original loss $L$. For squared error, the mean residual in a leaf is already optimal; for absolute error, the optimal leaf value is the <strong>median</strong> of residuals in that leaf.
+</Callout>
+
+---
+
+### 8. Python Implementation: From Scratch & scikit-learn
+
+The scratch implementation below reproduces our Level 1 worked example ($F_0 = 25 \to \text{MSE } 50.0 \to \text{MSE } 25.0$):
+
+```python
+import numpy as np
+
+def fit_stump(x: np.ndarray, r: np.ndarray):
+    """Find the single split on x that best fits residuals r (lowest SSE)."""
+    best = None
+    xs = np.unique(x)
+    for t in (xs[:-1] + xs[1:]) / 2:
+        left, right = r[x <= t], r[x > t]
+        sse = ((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum()
+        if best is None or sse < best[0]:
+            best = (sse, t, left.mean(), right.mean())
+    _, t, left_val, right_val = best
+    return lambda z: np.where(z <= t, left_val, right_val)
+
+def gradient_boost(x, y, n_trees=2, lr=0.5):
+    F0 = y.mean()
+    F = np.full_like(y, F0, dtype=float)
+    trees = []
+    for m in range(n_trees):
+        r = y - F                      # negative gradient for squared error
+        h = fit_stump(x, r)            # fit weak learner to residuals
+        F = F + lr * h(x)              # shrunken stage-wise update
+        trees.append(h)
+        print(f"Tree {m+1}: preds={np.round(F, 2)}, MSE={np.mean((y - F)**2):.1f}")
+    return lambda z: F0 + lr * sum(h(z) for h in trees)
+
+x = np.array([1, 2, 3, 4], dtype=float)
+y = np.array([10, 20, 30, 40], dtype=float)
+model = gradient_boost(x, y, n_trees=2, lr=0.5)
+# Tree 1: preds=[20. 20. 30. 30.], MSE=50.0
+# Tree 2: preds=[15. 21.67 31.67 31.67], MSE=25.0
+```
+
+In production, use `scikit-learn` (or XGBoost / LightGBM / CatBoost) with validation-based **early stopping**:
+
+```python
+from sklearn.datasets import make_regression
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
+
+X, y = make_regression(n_samples=500, n_features=5, noise=10, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+model = GradientBoostingRegressor(
+    n_estimators=300,        # maximum boosting stages
+    learning_rate=0.05,      # shrinkage factor eta
+    max_depth=3,             # shallow trees
+    subsample=0.8,           # stochastic gradient boosting
+    validation_fraction=0.1, # holdout split for early stopping
+    n_iter_no_change=20,     # stop when validation stops improving
+    random_state=0,
+)
+model.fit(X_train, y_train)
+print("Trees used:", model.n_estimators_)
+print("Test MSE:", mean_squared_error(y_test, model.predict(X_test)))
+```
+
+---
+
+### 9. Practical Tuning, Shrinkage & Common Mistakes
+
+![Underfitting, smooth fit, overfitting, and early stopping curves](/images/gradient-boosting/03_underfit_vs_overfit_curves.svg)
+
+#### Shrinkage: Why Small Steps Help
+Suppose the current prediction is $50$ and a new tree outputs $+20$:
+- $\eta = 1.00 \implies 50 + 1.00(20) = 70$ (aggressive jump; memorizes tree noise quickly)
+- $\eta = 0.50 \implies 50 + 0.50(20) = 60$
+- $\eta = 0.10 \implies 50 + 0.10(20) = 52$
+- $\eta = 0.01 \implies 50 + 0.01(20) = 50.2$ (gradual update; usually needs more trees but generalizes better)
+
+<Callout kind="warning">
+  <strong>Training Error Always Goes Down:</strong> In Gradient Boosting, training error keeps dropping as you add more trees—even after the model has started memorizing noise. Always select `n_estimators` using a validation set, early stopping, or $K$-fold cross-validation, never training loss alone.
+</Callout>
+
+#### Key Hyperparameters & Beginner Tuning Recipe
+
+| Hyperparameter | Role | Typical Starting Range |
+| :--- | :--- | :--- |
+| `n_estimators` | Number of boosting stages ($M$) | `100–1000` (with early stopping) |
+| `learning_rate` | Shrinkage factor ($\eta$) | `0.01–0.1` |
+| `max_depth` | Maximum depth of each tree | `3` (typically `1–5`) |
+| `min_samples_split` | Minimum samples needed to split a node | `2–20` |
+| `min_samples_leaf` | Minimum samples required in each leaf | `1–20` |
+| `subsample` | Row fraction per tree (stochastic boosting) | `0.8` |
+
+**4-Step Tuning Recipe:**
+1. Fix `learning_rate=0.1`, `max_depth=3`, `subsample=0.8`.
+2. Use early stopping (`n_iter_no_change`) to find a solid `n_estimators`.
+3. Tune `max_depth` and `min_samples_leaf` (or `min_samples_split`).
+4. Lower `learning_rate` (e.g., to `0.05` or `0.01`) and increase `n_estimators` proportionally.
+
+#### Feature Importance Is Not Causation
+Tree-based feature importances measure how much each feature contributes to split decisions inside the fitted model—they do **not** prove causal impact. Impurity-based importance can also favor continuous or high-cardinality features; **permutation importance** and **SHAP values** provide valuable complementary views.
+
+#### 5 Common Beginner Mistakes
+1. Using a large learning rate (e.g., $\eta = 1.0$) with hundreds of trees, causing rapid overfitting.
+2. Using very deep trees (`max_depth=10+`) as in Random Forest instead of shallow trees (`depth 1–5`).
+3. Judging performance on training error instead of validation or cross-validation error.
+4. Thinking feature scaling is required—decision trees split on thresholds, so standardization is not needed.
+5. Forgetting that boosting is sequential and therefore slower to train than parallel Random Forests of equal tree count.
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+Run these four experiments on the interactive **2D Gradient Boosting Figure** and **3D Surface Figure** above:
+
+1. **Reproduce Level 1 by Hand (`Study Hours (Level 1)` preset)**:
+   - Set **Boosting Stages** to `0` ($F_0 = 25$, $\text{MSE} = 125.0$), then step to `1` ($\text{MSE} = 50.0$) and `2` ($\text{MSE} = 25.0$) with $\eta = 0.50$ and depth `1`. Watch the bottom-left sub-chart show each stump fitting the previous stage's residuals.
+2. **Observe Shrinkage vs. Overshooting (`Smooth Wave` preset)**:
+   - Compare $\eta = 0.10$ at $m = 8$ (smooth, partial progress) against $\eta = 1.00$ at $m = 8$ (sharp jumps). Notice how smaller $\eta$ requires more stages $m$ to reach low loss, while reducing sensitivity to single-tree noise.
+3. **Trigger & Inspect Overfitting (`Overfit (High η)` preset)**:
+   - Drag an orange training point sharply upward or downward while `Stages = 20`, $\eta = 0.85$, and `Max Depth = 3`. Observe the step curve spike sharply to chase that individual noisy point.
+4. **Compare Squared (L2) vs. Absolute (L1) Loss (`Outlier (L1 vs L2)` preset)**:
+   - Toggle **Loss: Absolute (L1)** off and on. Under **L2**, the large outlier ($y = 47$) creates a massive positive pseudo-residual that pulls the step curve upward; under **L1**, its pseudo-residual is capped at $+1$ (sign only), protecting the rest of the fit.
+5. **Explore Function-Space Terraces in 3D**:
+   - In the 3D figure (`Smooth Saddle` preset), sweep **Stages (m)** from `0` to `20` and toggle **Residuals**. Notice how axis-aligned splits along $x_1$ and $x_2$ progressively carve finer terraces that shrink the vertical green/red residual lines.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+<Formula label="Additive Model & Stage-Wise Update">
+
+$$
+\begin{aligned}
+F_M(x) &= F_0(x) + \sum_{m=1}^{M} \eta \, h_m(x) \\
+F_m(x) &= F_{m-1}(x) + \eta \, h_m(x)
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="General Constant Initialization & Pseudo-Residuals">
+
+$$
+\begin{aligned}
+F_0(x) &= \arg\min_{c} \sum_{i=1}^{n} L(y_i, c) \\
+r_{im} &= -\left[ \frac{\partial L\big(y_i, F(x_i)\big)}{\partial F(x_i)} \right]_{F = F_{m-1}}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Squared-Error vs. Absolute-Error Negative Gradients">
+
+$$
+\begin{aligned}
+-\frac{\partial}{\partial F}\left[\frac{1}{2}(y - F)^2\right] &= y - F \\
+-\frac{\partial}{\partial F}\big|y - F\big| &= \begin{cases} +1, & y > F \\ -1, & y < F \end{cases}
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Optimal Leaf Contribution in Region Rjm">
+
+$$
+\begin{aligned}
+\gamma_{jm} &= \arg\min_{\gamma} \sum_{x_i \in R_{jm}} L\big(y_i, F_{m-1}(x_i) + \gamma\big) \\
+F_m(x) &= F_{m-1}(x) + \eta \, \gamma_{jm}, \quad x \in R_{jm}
+\end{aligned}
+$$
+
+</Formula>
+
+<SymbolTable
+  rows={[
+    { symbol: 'F_0(x)', meaning: 'Initial constant prediction minimizing total loss (mean for L2, median for L1)' },
+    { symbol: 'F_m(x)', meaning: 'Ensemble prediction after m boosting stages' },
+    { symbol: 'h_m(x)', meaning: 'm-th weak learner (shallow regression tree) fitted to pseudo-residuals' },
+    { symbol: 'M', meaning: 'Total number of boosting stages / trees (n_estimators)' },
+    { symbol: 'η', meaning: 'Learning rate / shrinkage factor in (0, 1] scaling each tree contribution' },
+    { symbol: 'r_im', meaning: 'Pseudo-residual (negative loss gradient) for sample i at stage m' },
+    { symbol: 'R_jm', meaning: 'j-th leaf region of the m-th regression tree' },
+    { symbol: 'γ_jm', meaning: 'Optimal leaf value minimizing original loss L inside region R_jm' },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz
+  questions={[
+    {
+      id: 'gradient-boosting-q1',
+      kind: 'mcq',
+      text: 'For squared-error regression, why is the mean target $\\bar{y}$ the natural initial constant prediction $F_0$?',
+      options: [
+        'Because the mean always equals the median for skewed targets',
+        'Because setting $\\frac{d}{dc}\\sum_{i=1}^n (y_i - c)^2 = 0$ yields $c = \\bar{y}$, minimizing squared deviations',
+        'Because decision trees require zero-mean inputs before splitting',
+        'Because the mean maximizes the variance of the initial residuals',
+      ],
+      correctIndex: 1,
+      explanation: 'Differentiating the sum of squared errors $\\sum (y_i - c)^2$ with respect to $c$ gives $-2\\sum (y_i - c) = 0$, which solves directly to $c = \\frac{1}{n}\\sum y_i = \\bar{y}$.',
+    },
+    {
+      id: 'gradient-boosting-q2',
+      kind: 'mcq',
+      text: 'If the actual target is $y = 90$ and the current ensemble predicts $\\hat{y} = 75$, what is the squared-error residual?',
+      options: [
+        '$-15$ (the model overpredicted by 15)',
+        '$+15$ (the model underpredicted by 15)',
+        '$+225$ (the squared residual)',
+        '$82.5$ (the midpoint)',
+      ],
+      correctIndex: 1,
+      explanation: 'The residual is $r = y - \\hat{y} = 90 - 75 = +15$. A positive residual indicates the current model underpredicted and needs a positive correction.',
+      figureHint: 'Check the green upward residual lines in the 2D figure when points lie above the blue ensemble line.',
+    },
+    {
+      id: 'gradient-boosting-q3',
+      kind: 'mcq',
+      text: 'Why does each new boosting tree train on pseudo-residuals rather than repeating the original targets $y_i$?',
+      options: [
+        'Because original targets cannot be represented by decision trees',
+        'Because pseudo-residuals indicate the direction to change the current model to reduce loss; repeating $y_i$ would ignore what earlier trees already learned',
+        'Because pseudo-residuals eliminate the need for a learning rate $\\eta$',
+        'Because pseudo-residuals turn regression into a parallel bagging problem',
+      ],
+      correctIndex: 1,
+      explanation: 'Pseudo-residuals represent the negative gradient of the loss with respect to current predictions, telling the next tree exactly what errors remain unfixed by earlier stages.',
+    },
+    {
+      id: 'gradient-boosting-q4',
+      kind: 'mcq',
+      text: 'Suppose the current prediction is $50$ and the next tree outputs $+20$. What contribution does learning rate $\\eta = 0.1$ add to the prediction?',
+      options: [
+        '$+20$, updating the prediction to $70$',
+        '$+2$, updating the prediction to $52$',
+        '$+0.2$, updating the prediction to $50.2$',
+        '$-2$, updating the prediction to $48$',
+      ],
+      correctIndex: 1,
+      explanation: 'Using $F_m(x) = F_{m-1}(x) + \\eta h_m(x)$, the shrunken contribution is $0.1 \\times 20 = 2$, so the updated prediction becomes $50 + 2 = 52$.',
+    },
+    {
+      id: 'gradient-boosting-q5',
+      kind: 'mcq',
+      text: 'What is the difference between increasing `max_depth` and increasing `n_estimators`?',
+      options: [
+        '`max_depth` increases the complexity/interactions within each tree, whereas `n_estimators` increases how many sequential corrections are added',
+        '`max_depth` controls the learning rate, whereas `n_estimators` controls feature scaling',
+        'Increasing `n_estimators` makes trees train in parallel, whereas `max_depth` makes them sequential',
+        'There is no difference; both control the height of a single tree',
+      ],
+      correctIndex: 0,
+      explanation: '`max_depth` governs how complex each individual weak learner is (e.g., stumps vs. multi-way interaction trees), while `n_estimators` ($M$) sets the total number of sequential additive stages.',
+      figureHint: 'Adjust both sliders independently in the 2D figure to see step granularity vs. total refinement.',
+    },
+    {
+      id: 'gradient-boosting-q6',
+      kind: 'mcq',
+      text: 'Why must validation performance (or cross-validation) be monitored during Gradient Boosting training?',
+      options: [
+        'Because training loss increases as more trees are added',
+        'Because training error keeps dropping even after the model begins overfitting noise; validation loss reveals when generalization worsens',
+        'Because validation data is used to compute the leaf splits directly',
+        'Because scikit-learn cannot compute training MSE',
+      ],
+      correctIndex: 1,
+      explanation: 'As $M$ grows, boosting continues fitting leftover training residuals and drives training error down, even after test/validation error starts rising due to overfitting.',
+    },
+    {
+      id: 'gradient-boosting-q7',
+      kind: 'mcq',
+      text: 'Does high tree-based feature importance prove that changing a feature causes the target to change?',
+      options: [
+        'Yes—impurity splits establish causal direction',
+        'Yes, as long as `learning_rate` is below $0.1$',
+        'No—feature importance only reflects how the fitted model uses features for predictions, not causal evidence',
+        'Only when `subsample=1.0`',
+      ],
+      correctIndex: 2,
+      explanation: 'Feature importance measures predictive contribution inside the model (and impurity-based importance can even favor high-cardinality features); it does not prove causation.',
+    },
+    {
+      id: 'gradient-boosting-q8',
+      kind: 'mcq',
+      text: 'In the Level 1 worked example with residuals $[-15, -5, +5, +15]$ at $x = [1, 2, 3, 4]$, why did the first stump split at $x \\le 2.5$ rather than $x \\le 1.5$?',
+      options: [
+        'Because $x \\le 2.5$ is always the midpoint of the feature range',
+        'Because $x \\le 2.5$ produced lower total leaf SSE ($100$) than $x \\le 1.5$ ($200$)',
+        'Because stumps are not allowed to put a single point in a leaf',
+        'Because $x \\le 2.5$ gives zero training MSE in one step',
+      ],
+      correctIndex: 1,
+      explanation: 'Splitting at $x \\le 2.5$ groups $\\{-15, -5\\}$ and $\\{5, 15\\}$ with $\\text{SSE} = 25 + 25 + 25 + 25 = 100$, beating $x \\le 1.5$ and $x \\le 3.5$ which both yield $\\text{SSE} = 200$.',
+      figureHint: 'Select the "Study Hours (Level 1)" preset and set Stage m = 1 to inspect the split.',
+    },
+    {
+      id: 'gradient-boosting-q9',
+      kind: 'mcq',
+      text: 'When training Gradient Boosting with absolute-error loss $L(y, F) = |y - F|$, what values do the pseudo-residuals take (away from zero error)?',
+      options: [
+        'The exact differences $y - F$',
+        'The squared errors $(y - F)^2$',
+        '$+1$ when $y > F$ and $-1$ when $y < F$ (the sign of the error)',
+        'The predicted probabilities $\\sigma(F)$',
+      ],
+      correctIndex: 2,
+      explanation: 'Since $-\\frac{\\partial |y - F|}{\\partial F} = \\operatorname{sign}(y - F)$, the pseudo-residuals depend only on the direction ($+1$ or $-1$), not the outlier magnitude.',
+      figureHint: 'Try the "Outlier (L1 vs L2)" preset and toggle Absolute (L1) loss in the 2D figure.',
+    },
+    {
+      id: 'gradient-boosting-q10',
+      kind: 'mcq',
+      text: 'Which statement accurately contrasts Random Forest (Bagging) and Gradient Boosting?',
+      options: [
+        'Random Forest trains shallow trees sequentially; Gradient Boosting trains deep trees independently in parallel',
+        'Random Forest trains deep trees independently and averages them to cut variance; Gradient Boosting trains shallow trees sequentially, each correcting the previous ensemble',
+        'Both train trees sequentially, but Random Forest uses a learning rate $\\eta$',
+        'Gradient Boosting cannot be used for regression tasks',
+      ],
+      correctIndex: 1,
+      explanation: 'Bagging/Random Forest averages parallel deep trees to reduce variance, whereas Gradient Boosting adds sequential shallow trees to reduce bias stage by stage.',
+    },
+    {
+      id: 'gradient-boosting-q11',
+      kind: 'mcq',
+      text: 'What does "gradient descent in function space" mean in Gradient Boosting?',
+      options: [
+        'Optimizing neural network weights using backpropagation',
+        'Updating the prediction function $F(x)$ directly by adding a weak learner fitted to $-\\partial L / \\partial F(x)$ at each stage',
+        'Standardizing every feature before fitting a decision tree',
+        'Replacing tree splits with linear regression slopes',
+      ],
+      correctIndex: 1,
+      explanation: 'Rather than updating a scalar parameter vector $w \\leftarrow w - \\alpha \\nabla_w J$, Gradient Boosting updates the function $F \\leftarrow F + \\eta h_m$ along the negative loss gradient with respect to $F$.',
+    },
+    {
+      id: 'gradient-boosting-q12',
+      kind: 'mcq',
+      text: 'In the general Gradient Boosting algorithm (Level 4), how are leaf splits and leaf values $\\gamma_{jm}$ determined?',
+      options: [
+        'Both splits and leaf values ignore the loss function',
+        'The tree splits are learned from the pseudo-residuals $r_{im}$, and each leaf value $\\gamma_{jm}$ is chosen to minimize the original loss $L$',
+        'Leaf values are chosen randomly and splits minimize validation error',
+        'Splits minimize original loss while leaf values are fixed to $\\pm 1$',
+      ],
+      correctIndex: 1,
+      explanation: 'Tree structure (splits) is fitted to pseudo-residuals $r_{im}$, then optimal leaf values $\\gamma_{jm} = \\arg\\min_\\gamma \\sum_{x_i \\in R_{jm}} L(y_i, F_{m-1}(x_i) + \\gamma)$ minimize the original loss. For squared error both give the mean; for L1 the optimal leaf value is the median.',
+    },
+    {
+      id: 'gradient-boosting-q13',
+      kind: 'mcq',
+      text: 'What is the optimal initial constant $F_0$ for absolute-error loss $L(y, c) = \\sum_i |y_i - c|$?',
+      options: [
+        'The mean of $y$',
+        'The median of $y$',
+        'The maximum of $y$',
+        'Zero',
+      ],
+      correctIndex: 1,
+      explanation: 'Just as the mean minimizes the sum of squared deviations, the median minimizes the sum of absolute deviations $\\sum_i |y_i - c|$.',
+    },
+    {
+      id: 'gradient-boosting-q14',
+      kind: 'mcq',
+      text: 'For binary classification ($y \\in \\{0, 1\\}$) with log loss and predicted probability $p = \\sigma(F(x))$, what is the pseudo-residual?',
+      options: [
+        '$y - p$ (actual label minus predicted probability)',
+        '$y \\cdot p$',
+        '$\\log(p)$',
+        '$(y - F)^2$',
+      ],
+      correctIndex: 0,
+      explanation: 'Differentiating binary cross-entropy loss with respect to log-odds $F$ gives $p - y$, so the negative gradient (pseudo-residual) is $y - p$.',
+    },
+    {
+      id: 'gradient-boosting-q15',
+      kind: 'mcq',
+      text: 'How do `learning_rate` ($\\eta$) and `n_estimators` ($M$) interact during tuning?',
+      options: [
+        'Lower `learning_rate` requires fewer trees',
+        'Lower `learning_rate` takes smaller steps and generally requires more trees (`n_estimators`) to reach low error, often generalizing better',
+        'They are completely independent and never affect each other',
+        'Setting `learning_rate=1.0` guarantees the lowest test error',
+      ],
+      correctIndex: 1,
+      explanation: 'Shrinkage scales down each tree update, so lowering $\\eta$ (e.g. from $0.1$ to $0.02$) typically calls for proportionally more trees, paired with early stopping.',
+    },
+    {
+      id: 'gradient-boosting-q16',
+      kind: 'mcq',
+      text: 'What does setting `subsample=0.8` do in `GradientBoostingRegressor`?',
+      options: [
+        'Drops 20% of features permanently before training',
+        'Trains each tree on a random 80% subsample of training rows (stochastic gradient boosting), often reducing overfitting and variance',
+        'Forces each tree to stop at 80% accuracy',
+        'Scales predictions by $0.8$ at test time',
+      ],
+      correctIndex: 1,
+      explanation: 'Subsampling rows without replacement (`subsample < 1.0`) introduces controlled randomness known as Stochastic Gradient Boosting, acting as regularization.',
+    },
+    {
+      id: 'gradient-boosting-q17',
+      kind: 'mcq',
+      text: 'Do you need to standardize or normalize numerical features before training Gradient Boosting?',
+      options: [
+        'Yes, otherwise the negative gradient explodes',
+        'Yes, trees require zero-mean unit-variance features',
+        'No—decision trees split on feature thresholds, which are invariant to monotonic feature scaling',
+        'Only when `max_depth=1`',
+      ],
+      correctIndex: 2,
+      explanation: 'Tree splits test threshold inequalities like $x \\le t$, so rescaling or standardizing a feature leaves the split ordering and tree predictions unchanged.',
+    },
+    {
+      id: 'gradient-boosting-q18',
+      kind: 'mcq',
+      text: 'Which combination is most likely to overfit a small noisy regression dataset quickly?',
+      options: [
+        '`learning_rate=0.05`, `max_depth=2`, `subsample=0.8`, early stopping enabled',
+        '`learning_rate=0.9`, `max_depth=8`, `n_estimators=500`, no early stopping',
+        '`learning_rate=0.01`, `max_depth=1`, `n_estimators=50`',
+        '`min_samples_leaf=20`, `max_depth=2`',
+      ],
+      correctIndex: 1,
+      explanation: 'Combining a very large learning rate, deep trees, and hundreds of stages without early stopping lets the ensemble memorize training noise rapidly.',
+      figureHint: 'Test the "Overfit (High η)" preset in the 2D or 3D figure to see how aggressive updates chase noisy points.',
+    },
+    {
+      id: 'gradient-boosting-q19',
+      kind: 'mcq',
+      text: 'In the Level 1 worked example, after $F_1$ reduced MSE from $125$ to $50$, what were the remaining residuals before fitting tree 2?',
+      options: [
+        '$[-15, -5, +5, +15]$',
+        '$[-10, 0, 0, +10]$',
+        '$[0, 0, 0, 0]$',
+        '$[-5, -1.67, -1.67, +8.33]$',
+      ],
+      correctIndex: 1,
+      explanation: 'Actual marks $[10, 20, 30, 40]$ minus $F_1 = [20, 20, 30, 30]$ gave $[-10, 0, 0, +10]$, which became the targets for tree $h_2$.',
+    },
+    {
+      id: 'gradient-boosting-q20',
+      kind: 'mcq',
+      text: 'How are XGBoost, LightGBM, and CatBoost related to classical Gradient Boosting?',
+      options: [
+        'They are completely unrelated neural network architectures',
+        'They are fast, regularized, engineering-optimized implementations of the same sequential gradient boosting framework',
+        'They replace trees with $k$-Nearest Neighbors',
+        'They only work for unsupervised clustering',
+      ],
+      correctIndex: 1,
+      explanation: 'XGBoost, LightGBM, and CatBoost build on the same stage-wise gradient boosting foundation while adding second-order approximations, regularization, histogram binning, and hardware optimizations.',
+    },
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Gradient Boosting"
+  oneLiner="Start with the simplest constant guess (like the average). Repeatedly ask: 'Where am I still wrong, and in which direction should I move?' The answer is the negative gradient of the loss (pseudo-residual). Fit a shallow tree to it, take a small shrunken step, and repeat."
+  takeaways={[
+    'Gradient Boosting trains shallow trees sequentially, where each tree predicts the errors (pseudo-residuals) left by the current ensemble.',
+    'For squared error, the negative gradient −∂L/∂F equals the ordinary residual y − F(x); for other losses (L1, log loss), pseudo-residuals generalize the same idea.',
+    'Shrinkage (learning rate η) keeps any single tree from dominating; pairing small η with validation-based early stopping prevents overfitting.',
+    'Unlike Random Forest (parallel deep trees cutting variance), Gradient Boosting uses sequential shallow trees to reduce bias stage by stage.',
+  ]}
+  commonTrap="Assuming training error will warn you when to stop: in Gradient Boosting, training loss keeps decreasing even after the model starts memorizing noise. Always use a validation set or cross-validation for early stopping, and keep individual trees shallow (depth 1–5)."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="gradient-boosting"
+  topicTitle="Gradient Boosting"
+  referenceChecklist={[
+    'Sequential additive model F_M(x) = F_0(x) + Σ η h_m(x)',
+    'Why squared-error negative gradient equals residual y − F(x)',
+    'Role of learning rate η (shrinkage) and why small steps generalize better',
+    'How Gradient Boosting differs from Bagging / Random Forest',
+    'Why validation error and early stopping matter even though training error keeps dropping',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection
+  githubPath="mltheta/resources/classical-ml/ensemble-methods/gradient-boosting"
+  items={[
+    {
+      title: 'Gradient Boosting Study Notes (PDF)',
+      type: 'pdf',
+      description: '17-page beginner-to-math guide with worked squared-error derivation, pseudo-residuals, Python scratch code, tuning recipe, and self-test solutions.',
+      url: 'https://github.com/mltheta/resources/blob/main/classical-ml/ensemble-methods/gradient-boosting/gradient_boosting_notes.pdf',
+    },
+    {
+      title: 'GitHub Resource Folder',
+      type: 'github',
+      description: 'Official MLTheta resources folder for Gradient Boosting notes and companion files.',
+      url: 'https://github.com/mltheta/resources/tree/main/classical-ml/ensemble-methods/gradient-boosting',
+    },
+    {
+      title: 'StatQuest: Gradient Boost Part 1 (Regression Main Ideas)',
+      type: 'video',
+      description: 'Step-by-step visual walkthrough of residuals, pseudo-residuals, and shrinkage.',
+      url: 'https://www.youtube.com/watch?v=3CC4N4z3GJc',
+    },
+    {
+      title: 'scikit-learn GradientBoostingRegressor Docs',
+      type: 'cheatsheet',
+      description: 'Official API reference for n_estimators, learning_rate, subsample, and early stopping parameters.',
+      url: 'https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingRegressor.html',
+    },
+  ]}
+/>
+
+</Section>
