@@ -112,10 +112,13 @@ export function SiteHeader() {
             <Link
               href="/learn"
               title="Topics completed"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
-                         bg-[#faf6eb] text-stone-800 border border-[#dbd1b5] hover:border-brand-300 transition-colors"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                isDark
+                  ? 'bg-[#10131d] text-[#e8ebf4] border-[#1f2433] hover:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] text-stone-800 border-[#dbd1b5] hover:border-brand-300'
+              }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <CheckCircle2 className={`w-3.5 h-3.5 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
               <span className="tabular-nums">
                 {completed.size}/{TOTAL_TOPICS}
               </span>

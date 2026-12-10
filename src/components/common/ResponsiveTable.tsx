@@ -61,15 +61,15 @@ export function ResponsiveTable({ children }: ResponsiveTableProps) {
   };
 
   return (
-    <div className="w-full my-6 rounded-xl border border-[#ded5bd] bg-[#fcfaf2]/95 shadow-2xs overflow-hidden">
+    <div className="w-full my-6 rounded-xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2]/95 dark:bg-[#10131d] shadow-2xs overflow-hidden">
       {/* Mobile & tablet visual hint banner shown when content overflows */}
       {isOverflowing && (
-        <div className="flex items-center justify-between px-3 py-1.5 bg-[#f6efe1] border-b border-[#ded5bd] text-[11px] text-stone-600 font-medium select-none">
+        <div className="flex items-center justify-between px-3 py-1.5 bg-[#f6efe1] dark:bg-[#141926] border-b border-[#ded5bd] dark:border-[#1f2433] text-[11px] text-stone-600 dark:text-[#8b93a8] font-medium select-none">
           <div className="flex items-center gap-1.5">
-            <span className="text-brand-700 font-bold">📋</span>
-            <span className="font-semibold text-stone-800">Table</span>
+            <span className="text-brand-700 dark:text-[#7aa2ff] font-bold">📋</span>
+            <span className="font-semibold text-stone-800 dark:text-[#e8ebf4]">Table</span>
           </div>
-          <div className="flex items-center gap-1 text-brand-800 font-semibold text-[11px]">
+          <div className="flex items-center gap-1 text-brand-800 dark:text-[#7aa2ff] font-semibold text-[11px]">
             <span>Scroll horizontally</span>
             <span className="inline-block animate-pulse font-bold text-xs">⟷</span>
           </div>
@@ -87,7 +87,7 @@ export function ResponsiveTable({ children }: ResponsiveTableProps) {
 
       {/* Permanently visible custom scroll bar & navigation controls */}
       {isOverflowing && (
-        <div className="px-3 py-2 bg-[#f8f5eb] border-t border-[#ded5bd] flex items-center gap-2 select-none">
+        <div className="px-3 py-2 bg-[#f8f5eb] dark:bg-[#141926] border-t border-[#ded5bd] dark:border-[#1f2433] flex items-center gap-2 select-none">
           <button
             type="button"
             aria-label="Scroll table left"
@@ -95,17 +95,17 @@ export function ResponsiveTable({ children }: ResponsiveTableProps) {
             disabled={!canScrollLeft}
             className={`px-2 py-0.5 rounded-md text-xs font-bold transition-all ${
               canScrollLeft
-                ? 'text-stone-800 bg-stone-200/90 hover:bg-stone-300 active:scale-95'
-                : 'text-stone-300 cursor-not-allowed opacity-30'
+                ? 'text-stone-800 dark:text-[#e8ebf4] bg-stone-200/90 dark:bg-[#1f2638] hover:bg-stone-300 dark:hover:bg-[#2a334a] active:scale-95'
+                : 'text-stone-300 dark:text-[#3b4259] cursor-not-allowed opacity-30'
             }`}
           >
             ←
           </button>
 
           {/* Always visible visual scrollbar track & thumb */}
-          <div className="flex-1 h-2.5 bg-[#ded5bd]/80 rounded-full overflow-hidden relative shadow-inner">
+          <div className="flex-1 h-2.5 bg-[#ded5bd]/80 dark:bg-[#1f2433] rounded-full overflow-hidden relative shadow-inner">
             <div
-              className="h-full bg-brand-600 rounded-full transition-all duration-75"
+              className="h-full bg-brand-600 dark:bg-[#7aa2ff] rounded-full transition-all duration-75"
               style={{
                 width: `${thumbWidthPct}%`,
                 marginLeft: `${scrollProgress * (100 - thumbWidthPct)}%`,
@@ -120,14 +120,14 @@ export function ResponsiveTable({ children }: ResponsiveTableProps) {
             disabled={!canScrollRight}
             className={`px-2 py-0.5 rounded-md text-xs font-bold transition-all ${
               canScrollRight
-                ? 'text-stone-800 bg-stone-200/90 hover:bg-stone-300 active:scale-95'
-                : 'text-stone-300 cursor-not-allowed opacity-30'
+                ? 'text-stone-800 dark:text-[#e8ebf4] bg-stone-200/90 dark:bg-[#1f2638] hover:bg-stone-300 dark:hover:bg-[#2a334a] active:scale-95'
+                : 'text-stone-300 dark:text-[#3b4259] cursor-not-allowed opacity-30'
             }`}
           >
             →
           </button>
 
-          <span className="text-[10px] text-stone-600 font-medium font-mono whitespace-nowrap pl-0.5">
+          <span className="text-[10px] text-stone-600 dark:text-[#8b93a8] font-medium font-mono whitespace-nowrap pl-0.5">
             {canScrollRight ? 'more →' : 'end ✓'}
           </span>
         </div>

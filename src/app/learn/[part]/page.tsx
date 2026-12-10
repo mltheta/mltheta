@@ -27,25 +27,25 @@ export default async function PartPage({
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
       {/* Breadcrumb */}
-      <nav className="text-xs text-slate-400 mb-6 flex items-center gap-1.5">
-        <Link href="/" className="hover:text-brand-600 transition-colors">Home</Link>
+      <nav className="text-xs text-slate-400 dark:text-[#8b93a8] mb-6 flex items-center gap-1.5">
+        <Link href="/" className="hover:text-brand-600 dark:hover:text-[#7aa2ff] transition-colors">Home</Link>
         <span>/</span>
-        <Link href="/learn" className="hover:text-brand-600 transition-colors">Curriculum</Link>
+        <Link href="/learn" className="hover:text-brand-600 dark:hover:text-[#7aa2ff] transition-colors">Curriculum</Link>
         <span>/</span>
-        <span className="text-slate-700 font-medium">{part.title}</span>
+        <span className="text-slate-700 dark:text-[#e8ebf4] font-medium">{part.title}</span>
       </nav>
 
       {/* Part Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 mb-10 shadow-sm">
+      <div className="bg-white dark:bg-[#10131d] rounded-2xl border border-slate-200 dark:border-[#1f2433] p-8 mb-10 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <span className="text-4xl p-3 rounded-2xl bg-slate-50 border border-slate-100">{part.icon}</span>
+            <span className="text-4xl p-3 rounded-2xl bg-slate-50 dark:bg-[#141926] border border-slate-100 dark:border-[#1f2433]">{part.icon}</span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#7aa2ff]">
                 Part {part.number}
               </p>
-              <h1 className="text-3xl font-bold text-slate-900">{part.title}</h1>
-              <p className="text-slate-500 text-sm mt-1">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-[#e8ebf4]">{part.title}</h1>
+              <p className="text-slate-500 dark:text-[#8b93a8] text-sm mt-1">
                 {part.chapters.length} chapters · {totalSubchapters} topics
               </p>
             </div>
@@ -64,21 +64,21 @@ export default async function PartPage({
 
       {/* Chapter List */}
       <div className="space-y-6">
-        <h2 className="text-xl font-bold text-slate-900 mb-4">Chapters in this Part</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-[#e8ebf4] mb-4">Chapters in this Part</h2>
         {part.chapters.map((chapter, cIdx) => (
           <div
             key={chapter.slug}
-            className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:border-brand-200 transition-all"
+            className="bg-white dark:bg-[#10131d] rounded-2xl border border-slate-200 dark:border-[#1f2433] overflow-hidden shadow-sm hover:border-brand-200 dark:hover:border-[#344060] transition-all"
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-100">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-[#141926] border-b border-slate-100 dark:border-[#1f2433]">
               <div className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-[#242b3d] text-slate-700 dark:text-[#e8ebf4] text-xs font-bold flex items-center justify-center">
                   {cIdx + 1}
                 </span>
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-bold text-slate-900 dark:text-[#e8ebf4] text-base">
                   <Link
                     href={`/learn/${part.slug}/${chapter.slug}`}
-                    className="hover:text-brand-600 transition-colors"
+                    className="hover:text-brand-600 dark:hover:text-[#7aa2ff] transition-colors"
                   >
                     {chapter.title}
                   </Link>
@@ -87,35 +87,35 @@ export default async function PartPage({
 
               <Link
                 href={`/learn/${part.slug}/${chapter.slug}`}
-                className="text-xs font-semibold text-brand-600 hover:text-brand-800"
+                className="text-xs font-semibold text-brand-600 dark:text-[#7aa2ff] hover:text-brand-800 dark:hover:text-[#9cb9ff]"
               >
                 View Chapter ({chapter.subchapters.length} topics) →
               </Link>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-[#1f2433]">
               {chapter.subchapters.map((sub, sIdx) => (
                 <Link
                   key={sub.slug}
                   href={`/learn/${part.slug}/${chapter.slug}/${sub.slug}`}
-                  className="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50 transition-colors group"
+                  className="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50 dark:hover:bg-[#151a28] transition-colors group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xs text-slate-400 font-mono w-5">
+                    <span className="text-xs text-slate-400 dark:text-[#5c6480] font-mono w-5">
                       {cIdx + 1}.{sIdx + 1}
                     </span>
-                    <span className="text-sm font-medium text-slate-700 group-hover:text-brand-600 truncate">
+                    <span className="text-sm font-medium text-slate-700 dark:text-[#c9d1e6] group-hover:text-brand-600 dark:group-hover:text-[#7aa2ff] truncate">
                       {sub.title}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 flex-shrink-0">
                     {sub.estimatedMinutes && (
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-400 dark:text-[#5c6480]">
                         {sub.estimatedMinutes} min
                       </span>
                     )}
-                    <span className="text-xs text-brand-600 font-semibold group-hover:translate-x-0.5 transition-transform">
+                    <span className="text-xs text-brand-600 dark:text-[#7aa2ff] font-semibold group-hover:translate-x-0.5 transition-transform">
                       →
                     </span>
                   </div>

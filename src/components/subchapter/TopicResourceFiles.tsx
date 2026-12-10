@@ -17,32 +17,32 @@ interface TopicResourceFilesProps {
 
 function getFileMeta(name: string, ext: string) {
   if (name.toLowerCase() === 'readme.md') {
-    return { icon: '📖', badge: 'Topic Guide', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+    return { icon: '📖', badge: 'Topic Guide', color: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60' };
   }
 
   switch (ext) {
     case 'pdf':
-      return { icon: '📕', badge: 'PDF Note', color: 'bg-red-50 text-red-700 border-red-200' };
+      return { icon: '📕', badge: 'PDF Note', color: 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60' };
     case 'ipynb':
-      return { icon: '🪐', badge: 'Jupyter Notebook', color: 'bg-orange-50 text-orange-700 border-orange-200' };
+      return { icon: '🪐', badge: 'Jupyter Notebook', color: 'bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800/60' };
     case 'py':
-      return { icon: '🐍', badge: 'Python Script', color: 'bg-blue-50 text-blue-700 border-blue-200' };
+      return { icon: '🐍', badge: 'Python Script', color: 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60' };
     case 'tex':
-      return { icon: '📐', badge: 'LaTeX Source', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' };
+      return { icon: '📐', badge: 'LaTeX Source', color: 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60' };
     case 'md':
     case 'markdown':
-      return { icon: '📝', badge: 'Markdown Note', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { icon: '📝', badge: 'Markdown Note', color: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' };
     case 'png':
     case 'jpg':
     case 'jpeg':
     case 'svg':
-      return { icon: '🖼️', badge: 'Diagram / Image', color: 'bg-purple-50 text-purple-700 border-purple-200' };
+      return { icon: '🖼️', badge: 'Diagram / Image', color: 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60' };
     case 'zip':
     case 'tar':
     case 'gz':
-      return { icon: '📦', badge: 'Dataset / Archive', color: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { icon: '📦', badge: 'Dataset / Archive', color: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60' };
     default:
-      return { icon: '📄', badge: ext.toUpperCase() || 'FILE', color: 'bg-slate-100 text-slate-700 border-slate-200' };
+      return { icon: '📄', badge: ext.toUpperCase() || 'FILE', color: 'bg-slate-100 dark:bg-[#161b29] text-slate-700 dark:text-[#c9d1e6] border-slate-200 dark:border-[#283044]' };
   }
 }
 
@@ -82,20 +82,20 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
 
   return (
     <>
-      <div className="my-8 rounded-2xl border border-[#ded5bd] bg-[#fcfaf2]/95 p-6 shadow-2xs">
+      <div className="my-8 rounded-2xl border border-[#ded5bd] dark:border-[#1f2433] bg-[#fcfaf2]/95 dark:bg-[#10131d] p-6 shadow-2xs">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">📁</span>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-600">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-[#7aa2ff]">
                   Study Notes & Files
                 </span>
-                <span className="text-[10px] px-2 py-0.2 rounded-full font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                <span className="text-[10px] px-2 py-0.2 rounded-full font-semibold bg-slate-100 dark:bg-[#161b29] text-slate-600 dark:text-[#c9d1e6] border border-slate-200 dark:border-[#283044]">
                   {liveFiles.length} {liveFiles.length === 1 ? 'file' : 'files'}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-[#e8ebf4]">
                 Topic Resources
               </h3>
             </div>
@@ -111,7 +111,7 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
                 openExternalUrl(githubFolderUrl);
               }
             }}
-            className="text-xs font-semibold text-slate-600 hover:text-brand-600 transition-colors flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200/80 bg-white hover:bg-slate-50 shadow-2xs"
+            className="text-xs font-semibold text-slate-600 dark:text-[#c9d1e6] hover:text-brand-600 dark:hover:text-[#7aa2ff] transition-colors flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-[#283044] bg-white dark:bg-[#161b29] hover:bg-slate-50 dark:hover:bg-[#1d2436] shadow-2xs"
           >
             <span>GitHub</span>
             <span className="text-[10px]">↗</span>
@@ -126,20 +126,20 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
               return (
                 <div
                   key={file.name}
-                  className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/20 transition-all gap-2 sm:gap-3"
+                  className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl border border-slate-200/80 dark:border-[#1f2433] dark:bg-[#141926] hover:border-brand-300 dark:hover:border-[#344060] hover:bg-brand-50/20 dark:hover:bg-[#182032] transition-all gap-2 sm:gap-3"
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <span className="text-xl flex-shrink-0">{meta.icon}</span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
+                        <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-[#e8ebf4] truncate">
                           {file.name}
                         </p>
                         <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium border ${meta.color}`}>
                           {meta.badge}
                         </span>
                       </div>
-                      <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 font-mono">
+                      <p className="text-[11px] sm:text-xs text-slate-400 dark:text-[#8b93a8] mt-0.5 font-mono">
                         {file.size} · Modified {file.updatedAt}
                       </p>
                     </div>
@@ -172,7 +172,7 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
                           openExternalUrl(file.githubUrl);
                         }
                       }}
-                      className="inline-flex items-center justify-center px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition-all text-center cursor-pointer"
+                      className="inline-flex items-center justify-center px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-[#283044] text-slate-600 dark:text-[#c9d1e6] hover:bg-slate-50 dark:hover:bg-[#1d2436] active:scale-95 transition-all text-center cursor-pointer"
                     >
                       GitHub ↗
                     </a>
@@ -182,12 +182,12 @@ export function TopicResourceFiles({ topicSlug, topicTitle, files }: TopicResour
             })}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5 text-center">
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#283044] bg-slate-50/60 dark:bg-[#0d1018] p-5 text-center">
             <p className="text-2xl mb-1.5">🗂️</p>
-            <p className="text-xs font-semibold text-slate-700 mb-1">
+            <p className="text-xs font-semibold text-slate-700 dark:text-[#e8ebf4] mb-1">
               No notes uploaded for this topic yet
             </p>
-            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-[#8b93a8] max-w-md mx-auto leading-relaxed">
               Lecture notes, summaries, and notebook exercises will be added here. You can also view or contribute notes on GitHub.
             </p>
           </div>
