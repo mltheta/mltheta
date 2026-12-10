@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330" width="100%" height="auto" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="840" height="330" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="420" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Bias–Variance &amp; Early Stopping: Tuning Trees (M) and Shrinkage (η)</text>
+
+  <!-- Left Panel: Underfit / Smooth / Overfit -->
+  <g transform="translate(26, 48)">
+    <rect width="382" height="238" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="191" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Underfitting vs. Balanced Fit vs. Overfitting</text>
+    <line x1="42" y1="202" x2="354" y2="202" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="42" y1="42" x2="42" y2="202" stroke="#94a3b8" stroke-width="1.2"/>
+
+    <!-- Underfit constant line -->
+    <line x1="46" y1="126" x2="348" y2="126" stroke="#64748b" stroke-width="2.2" stroke-dasharray="6,4"/>
+
+    <!-- Smooth pattern -->
+    <path d="M 46 140 Q 120 55 196 122 T 348 110" fill="none" stroke="#059669" stroke-width="2.8"/>
+
+    <!-- Overfit jagged curve -->
+    <path d="M 46 148 L 76 112 L 106 86 L 136 102 L 166 74 L 196 132 L 226 154 L 256 178 L 286 144 L 316 158 L 348 96" fill="none" stroke="#ef4444" stroke-width="1.9"/>
+
+    <!-- Sample points -->
+    <circle cx="76" cy="112" r="4" fill="#2563eb"/>
+    <circle cx="106" cy="86" r="4" fill="#2563eb"/>
+    <circle cx="136" cy="100" r="4" fill="#2563eb"/>
+    <circle cx="166" cy="76" r="4" fill="#2563eb"/>
+    <circle cx="196" cy="130" r="4" fill="#2563eb"/>
+    <circle cx="226" cy="152" r="4" fill="#2563eb"/>
+    <circle cx="256" cy="174" r="4" fill="#2563eb"/>
+    <circle cx="286" cy="144" r="4" fill="#2563eb"/>
+    <circle cx="316" cy="154" r="4" fill="#2563eb"/>
+
+    <!-- Legend -->
+    <rect x="210" y="34" width="158" height="62" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+    <line x1="220" y1="49" x2="240" y2="49" stroke="#64748b" stroke-width="2.2" stroke-dasharray="4,2"/>
+    <text x="246" y="53" font-size="10.5" fill="#475569">Underfit (too few trees)</text>
+    <line x1="220" y1="67" x2="240" y2="67" stroke="#059669" stroke-width="2.5"/>
+    <text x="246" y="71" font-size="10.5" fill="#065f46">Balanced (early stopped)</text>
+    <line x1="220" y1="85" x2="240" y2="85" stroke="#ef4444" stroke-width="2"/>
+    <text x="246" y="89" font-size="10.5" fill="#b91c1c">Overfit (too deep / large η)</text>
+  </g>
+
+  <!-- Right Panel: Training vs Validation Loss & Early Stopping -->
+  <g transform="translate(432, 48)">
+    <rect width="382" height="238" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="191" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Training Error Always Drops — Watch Validation</text>
+    <line x1="48" y1="196" x2="354" y2="196" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="48" y1="42" x2="48" y2="196" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="200" y="220" text-anchor="middle" font-size="11" fill="#475569">Number of Trees (n_estimators)</text>
+    <text x="18" y="122" text-anchor="middle" font-size="11" fill="#475569" transform="rotate(-90 18 122)">Loss / Error</text>
+
+    <!-- Training error monotonically decreasing -->
+    <path d="M 54 64 Q 130 144 210 172 T 346 188" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+    <!-- Validation error U-shape -->
+    <path d="M 54 68 Q 130 128 198 124 T 346 154" fill="none" stroke="#d97706" stroke-width="2.6"/>
+
+    <!-- Early stopping marker -->
+    <line x1="198" y1="48" x2="198" y2="196" stroke="#059669" stroke-width="1.8" stroke-dasharray="5,4"/>
+    <circle cx="198" cy="124" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="148" y="46" width="102" height="22" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+    <text x="199" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">Early Stop Here</text>
+
+    <!-- Curve labels -->
+    <text x="342" y="180" text-anchor="end" font-size="10.5" font-weight="600" fill="#1d4ed8">Training Loss</text>
+    <text x="342" y="142" text-anchor="end" font-size="10.5" font-weight="600" fill="#b45309">Validation Loss</text>
+  </g>
+
+  <text x="420" y="310" text-anchor="middle" font-size="11.5" fill="#475569">Unlike Random Forest, adding too many boosting stages can overfit—use validation loss &amp; smaller η with early stopping.</text>
+</svg>
