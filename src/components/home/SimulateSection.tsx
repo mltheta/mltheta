@@ -231,17 +231,33 @@ export const SIM_DEFS: SimDef[] = [
   },
 ];
 
-export function SimCard({ def }: { def: SimDef }) {
-  const { t, addToPlan, selectedPlanIds } = useAppState();
+export interface SimCanvasProps {
+  def: SimDef;
+  running: boolean;
+  onFinish?: () => void;
+  resetRef?: React.MutableRefObject<(() => void) | null>;
+  className?: string;
+}
+
+export function SimCanvas({
+  def,
+  running,
+  onFinish,
+  resetRef,
+  className = 'w-full h-[150px] block bg-[#0f1320] rounded-[10px] touch-none',
+}: SimCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const runningRef = useRef(true);
-  const resetRef = useRef<(() => void) | null>(null);
-  const [running, setRunning] = useState(true);
-  const [finished, setFinished] = useState(false);
+  const runningRef = useRef(running);
+  const onFinishRef = useRef(onFinish);
   const [inView, setInView] = useState(false);
 
-  const concept = getConceptById(def.cid);
-  const inPlan = selectedPlanIds.includes(def.cid);
+  useEffect(() => {
+    runningRef.current = running;
+  }, [running]);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -281,11 +297,12 @@ export function SimCard({ def }: { def: SimDef }) {
 
     const built = def.build(scene, camera, () => {
       runningRef.current = false;
-      setRunning(false);
-      setFinished(true);
+      onFinishRef.current?.();
     });
     const step = typeof built === 'function' ? built : built.step;
-    resetRef.current = typeof built === 'function' ? null : built.reset ?? null;
+    if (resetRef) {
+      resetRef.current = typeof built === 'function' ? null : built.reset ?? null;
+    }
     let animId = 0;
     const loop = () => {
       animId = requestAnimationFrame(loop);
@@ -296,7 +313,7 @@ export function SimCard({ def }: { def: SimDef }) {
 
     return () => {
       cancelAnimationFrame(animId);
-      resetRef.current = null;
+      if (resetRef) resetRef.current = null;
       ro.disconnect();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
@@ -307,18 +324,28 @@ export function SimCard({ def }: { def: SimDef }) {
       });
       renderer.dispose();
     };
-  }, [def, inView]);
+  }, [def, inView, resetRef]);
+
+  return <canvas ref={canvasRef} className={className} />;
+}
+
+export function SimCard({ def }: { def: SimDef }) {
+  const { t, addToPlan, selectedPlanIds } = useAppState();
+  const resetRef = useRef<(() => void) | null>(null);
+  const [running, setRunning] = useState(true);
+  const [finished, setFinished] = useState(false);
+
+  const concept = getConceptById(def.cid);
+  const inPlan = selectedPlanIds.includes(def.cid);
 
   const toggleRun = () => {
-    runningRef.current = !runningRef.current;
-    setRunning(runningRef.current);
-  };
-
-  const restart = () => {
-    resetRef.current?.();
-    setFinished(false);
-    runningRef.current = true;
-    setRunning(true);
+    if (finished) {
+      resetRef.current?.();
+      setFinished(false);
+      setRunning(true);
+      return;
+    }
+    setRunning((prev) => !prev);
   };
 
   const handleAddToPlan = () => {
@@ -329,9 +356,14 @@ export function SimCard({ def }: { def: SimDef }) {
 
   return (
     <div className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 flex flex-col shadow-2xs hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-colors">
-      <canvas
-        ref={canvasRef}
-        className="w-full h-[150px] block bg-[#0f1320] rounded-[10px] touch-none"
+      <SimCanvas
+        def={def}
+        running={running}
+        resetRef={resetRef}
+        onFinish={() => {
+          setRunning(false);
+          setFinished(true);
+        }}
       />
       <div className="flex items-center justify-between gap-2 mt-3">
         <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">{def.name}</h3>
@@ -351,7 +383,7 @@ export function SimCard({ def }: { def: SimDef }) {
           onClick={toggleRun}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer transition-colors"
         >
-          {running ? t('sim_pause') : t('sim_run')}
+          {finished ? '↺ Replay' : running ? t('sim_pause') : t('sim_run')}
         </button>
         {concept && (
           <button
@@ -364,7 +396,7 @@ export function SimCard({ def }: { def: SimDef }) {
         )}
         <Link
           href={`/simulate/${def.cid}`}
-          className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] transition-colors"
+          className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-700 dark:text-[#c9d1e6] hover:text-stone-900 dark:hover:text-[#e8ebf4] hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-colors"
         >
           Sandbox →
         </Link>
