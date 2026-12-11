@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { MainContent } from '@/components/layout/MainContent';
+import { AppShell } from '@/components/layout/AppShell';
 import { MobileNavProvider } from '@/components/layout/MobileNavContext';
 import { AppStateProvider } from '@/components/layout/AppStateContext';
 
@@ -58,11 +56,7 @@ export default function RootLayout({
       <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f4eed9] text-[#26231f] dark:bg-[#0a0c13] dark:text-[#e8ebf4] transition-colors">
         <AppStateProvider>
           <MobileNavProvider>
-            <SiteHeader />
-            <div className="flex flex-1 pt-[var(--header-height)]">
-              <Sidebar />
-              <MainContent>{children}</MainContent>
-            </div>
+            <AppShell>{children}</AppShell>
           </MobileNavProvider>
         </AppStateProvider>
       </body>
