@@ -101,30 +101,30 @@ export default function ResourcesPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       {/* Header */}
       <div className="mb-8">
-        <nav className="text-xs text-slate-400 mb-3 flex items-center gap-1.5">
-          <Link href="/" className="hover:text-brand-600 transition-colors">Home</Link>
+        <nav className="text-xs text-slate-400 dark:text-[#8b93a8] mb-3 flex items-center gap-1.5">
+          <Link href="/" className="hover:text-brand-600 dark:hover:text-[#7aa2ff] transition-colors">Home</Link>
           <span>/</span>
-          <span className="text-slate-700 font-medium">Resources & Notes Vault</span>
+          <span className="text-slate-700 dark:text-[#e8ebf4] font-medium">Resources & Notes Vault</span>
         </nav>
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Resource Vault & Study Notes</h1>
-        <p className="text-slate-600 text-sm max-w-2xl leading-relaxed">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-[#e8ebf4] mb-2">Resource Vault & Study Notes</h1>
+        <p className="text-slate-600 dark:text-[#b3bdd6] text-sm max-w-2xl leading-relaxed">
           Browse and download study notes, Jupyter notebooks, cheat sheets, and reference textbooks across all topics in the curriculum.
         </p>
       </div>
 
       {/* Student Study Notes & Resources Banner */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 mb-10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-slate-900 dark:bg-[#10131d] border border-transparent dark:border-[#1f2433] text-white rounded-2xl p-6 mb-10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-base">📚</span>
-            <h2 className="text-base sm:text-lg font-bold">
+            <h2 className="text-base sm:text-lg font-bold text-white dark:text-[#e8ebf4]">
               Topic Study Notes & Learning Materials
             </h2>
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-400/30">
               Open Source
             </span>
           </div>
-          <p className="text-slate-300 text-xs max-w-xl leading-relaxed">
+          <p className="text-slate-300 dark:text-[#8b93a8] text-xs max-w-xl leading-relaxed">
             Access lecture notes, formula sheets, summaries, and code notebooks organized across all topics. Download materials directly below or explore all files in our open repository.
           </p>
         </div>
@@ -143,13 +143,13 @@ export default function ResourcesPage() {
       {/* Section 1: All Topics File Directory */}
       <div className="mb-14">
         <div className="mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#7aa2ff]">
             Topic Files Explorer
           </span>
-          <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-[#e8ebf4] mt-0.5">
             All Topic Resource Directories
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 dark:text-[#8b93a8] mt-1">
             Search any topic or file name. Click on any topic to reveal its files, download notes, or jump to the interactive lesson.
           </p>
         </div>
@@ -158,16 +158,16 @@ export default function ResourcesPage() {
       </div>
 
       {/* Section 2: Core Textbooks & Courses */}
-      <div className="pt-10 border-t border-slate-200">
+      <div className="pt-10 border-t border-slate-200 dark:border-[#1f2433]">
         <div className="mb-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-[#7aa2ff]">
             Checklist Section 9
           </span>
-          <h2 className="text-xl font-bold text-slate-900 mt-0.5 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-[#e8ebf4] mt-0.5 flex items-center gap-2">
             <span>📖</span>
             <span>Core Textbooks & Courses Reference</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 dark:text-[#8b93a8] mt-1">
             Recommended books and video series from the ML Learning Checklist.
           </p>
         </div>
@@ -180,21 +180,21 @@ export default function ResourcesPage() {
               href={b.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col p-5 rounded-2xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-sm transition-all group"
+              className="flex flex-col p-5 rounded-2xl border border-slate-200 dark:border-[#1f2433] bg-white dark:bg-[#10131d] hover:border-brand-300 dark:hover:border-[#7aa2ff] hover:shadow-sm transition-all group"
             >
               <div className="flex justify-between items-start mb-2">
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${b.badgeColor}`}>
                   {b.badge}
                 </span>
-                <span className="text-xs text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-transform">
+                <span className="text-xs text-slate-400 dark:text-[#5c6480] group-hover:text-brand-600 dark:group-hover:text-[#7aa2ff] group-hover:translate-x-0.5 transition-transform">
                   ↗
                 </span>
               </div>
-              <h3 className="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-1">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-[#e8ebf4] group-hover:text-brand-600 dark:group-hover:text-[#7aa2ff] transition-colors mb-1">
                 {b.title}
               </h3>
-              <p className="text-xs text-brand-700 font-medium mb-2">{b.author}</p>
-              <p className="text-xs text-slate-500 leading-relaxed mt-auto">
+              <p className="text-xs text-brand-700 dark:text-[#7aa2ff] font-medium mb-2">{b.author}</p>
+              <p className="text-xs text-slate-500 dark:text-[#8b93a8] leading-relaxed mt-auto">
                 {b.description}
               </p>
             </a>
@@ -209,23 +209,23 @@ export default function ResourcesPage() {
               href={c.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-4 p-5 rounded-2xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-sm transition-all group"
+              className="flex items-start gap-4 p-5 rounded-2xl border border-slate-200 dark:border-[#1f2433] bg-white dark:bg-[#10131d] hover:border-brand-300 dark:hover:border-[#7aa2ff] hover:shadow-sm transition-all group"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${c.badgeColor}`}>
                     {c.badge}
                   </span>
-                  <span className="text-xs text-slate-400">· {c.author}</span>
+                  <span className="text-xs text-slate-400 dark:text-[#8b93a8]">· {c.author}</span>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-1">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#e8ebf4] group-hover:text-brand-600 dark:group-hover:text-[#7aa2ff] transition-colors mb-1">
                   {c.title}
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-[#8b93a8] leading-relaxed">
                   {c.description}
                 </p>
               </div>
-              <span className="text-xs text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-transform mt-1">
+              <span className="text-xs text-slate-400 dark:text-[#5c6480] group-hover:text-brand-600 dark:group-hover:text-[#7aa2ff] group-hover:translate-x-0.5 transition-transform mt-1">
                 ↗
               </span>
             </a>

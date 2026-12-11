@@ -43,6 +43,8 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('mltheta_theme');if(t==='dark'){document.documentElement.classList.add('dark');}var l=localStorage.getItem('mltheta_lang');if(l==='en'||l==='bn'){document.documentElement.lang=l;}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -50,6 +52,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f4eed9] text-[#26231f] dark:bg-[#0a0c13] dark:text-[#e8ebf4] transition-colors">
         <AppStateProvider>
           <MobileNavProvider>
