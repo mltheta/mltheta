@@ -207,7 +207,7 @@ export function CommunityAndFooter() {
               <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4] mb-3">{t('good')}</h3>
               {issues.map((issue) => (
                 <a
-                  key={issue.html_url || issue.title}
+                  key={`${issue.html_url}-${issue.title}`}
                   href={issue.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
