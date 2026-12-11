@@ -23,7 +23,7 @@ const AVATAR_INITIALS = 'SAKRMTNFHJLP'.split('');
 
 const SAMPLE_ISSUES: GhIssue[] = [
   { title: 'Add "Eigenvectors" scene', html_url: ISSUES_URL, tag: 'good first scene' },
-  { title: 'Bangla text for "Big-O"', html_url: ISSUES_URL, tag: 'translation' },
+  { title: 'Bangla text for "Gradient Descent"', html_url: ISSUES_URL, tag: 'translation' },
   { title: 'Keyboard controls for sliders', html_url: ISSUES_URL, tag: 'accessibility' },
 ];
 

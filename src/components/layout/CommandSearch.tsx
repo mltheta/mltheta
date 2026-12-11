@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X, ArrowRight, FlaskConical, BookOpen } from 'lucide-react';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
-import { CONCEPTS } from '@/lib/concepts';
+import { SIMULATIONS } from '@/lib/simulations';
 
 interface SearchResult {
   id: string;
@@ -61,13 +61,13 @@ export function CommandSearch({ isDark }: { isDark: boolean }) {
     const out: SearchResult[] = [];
 
     // Matching simulations
-    CONCEPTS.filter((c) => c.hasSim).forEach((c) => {
-      if (!q || c.name.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q)) {
+    Object.values(SIMULATIONS).forEach((s) => {
+      if (!q || s.name.toLowerCase().includes(q) || s.subject.toLowerCase().includes(q)) {
         out.push({
-          id: `sim-${c.id}`,
-          title: `${c.name} Simulation`,
-          subtitle: `${c.subject} · Interactive 3D`,
-          href: `/simulate/${c.id}`,
+          id: `sim-${s.id}`,
+          title: `${s.name} Simulation`,
+          subtitle: `${s.subject} · Interactive 3D`,
+          href: `/simulate/${s.id}`,
           kind: 'sim',
           live: true,
         });

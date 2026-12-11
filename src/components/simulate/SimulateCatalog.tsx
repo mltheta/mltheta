@@ -4,24 +4,29 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, X } from 'lucide-react';
 import { SIM_DEFS, SimCard } from '@/components/home/SimulateSection';
-import { SUBJECTS, getConceptById, type SubjectId } from '@/lib/concepts';
+import {
+  SIMULATIONS,
+  SIM_SUBJECT_COLORS,
+  type SimSubject,
+  type SimulationId,
+} from '@/lib/simulations';
 
-const SUBJECT_FILTERS: ('All' | SubjectId)[] = ['All', 'Math', 'AI', 'CS', 'Physics'];
+const SUBJECT_FILTERS: ('All' | SimSubject)[] = ['All', 'Math', 'AI', 'CS', 'Physics'];
 
 export function SimulateCatalog() {
   const [query, setQuery] = useState('');
-  const [subject, setSubject] = useState<'All' | SubjectId>('All');
+  const [subject, setSubject] = useState<'All' | SimSubject>('All');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return SIM_DEFS.filter((def) => {
-      const concept = getConceptById(def.cid);
-      if (subject !== 'All' && concept?.subject !== subject) return false;
+      const sim = SIMULATIONS[def.cid as SimulationId];
+      if (subject !== 'All' && sim?.subject !== subject) return false;
       if (!q) return true;
       return (
         def.name.toLowerCase().includes(q) ||
         def.sub.toLowerCase().includes(q) ||
-        (concept?.subject.toLowerCase().includes(q) ?? false)
+        (sim?.subject.toLowerCase().includes(q) ?? false)
       );
     });
   }, [query, subject]);
@@ -79,7 +84,7 @@ export function SimulateCatalog() {
           <div className="flex flex-wrap gap-2">
             {SUBJECT_FILTERS.map((f) => {
               const active = subject === f;
-              const color = f === 'All' ? '#7aa2ff' : SUBJECTS[f].css;
+              const color = f === 'All' ? '#7aa2ff' : SIM_SUBJECT_COLORS[f];
               return (
                 <button
                   key={f}
