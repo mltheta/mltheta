@@ -1,8 +1,6 @@
 import { toc } from '@/lib/toc';
 import {
-  CONCEPTS,
   CONCEPT_LINKS,
-  SUBJECTS,
   getConceptById,
   getConceptByTocSlug,
 } from '@/lib/concepts';
@@ -76,17 +74,8 @@ export interface PlanTopicFilter {
   selectedIds?: string[];
 }
 
-// Logical fallback placement for CONCEPTS that do not yet map to a tocSlug
-const CONCEPT_FALLBACK_PART: Record<string, { partNumber: number; partSlug: string; partTitle: string; partIcon: string }> = {
-  Math: { partNumber: 1, partSlug: 'math-foundations', partTitle: 'Math Foundations', partIcon: '📐' },
-  AI: { partNumber: 4, partSlug: 'deep-learning', partTitle: 'Deep Learning', partIcon: '🧠' },
-  CS: { partNumber: 0, partSlug: 'programming-and-tools', partTitle: 'Programming and Tools', partIcon: '💻' },
-  Physics: { partNumber: 7, partSlug: 'physics-sims', partTitle: 'Physics & 3D Simulations', partIcon: '⚛️' },
-};
-
 const ALL_PLAN_TOPICS: PlanTopic[] = (() => {
   const items: PlanTopic[] = [];
-  const seenConceptIds = new Set<string>();
   let orderCounter = 0;
 
   for (const part of toc) {
@@ -94,9 +83,6 @@ const ALL_PLAN_TOPICS: PlanTopic[] = (() => {
     for (const chapter of part.chapters) {
       for (const sub of chapter.subchapters) {
         const linkedConcept = getConceptByTocSlug(sub.slug);
-        if (linkedConcept) {
-          seenConceptIds.add(linkedConcept.id);
-        }
         const id = linkedConcept ? linkedConcept.id : sub.slug;
         const hasSim = Boolean(linkedConcept?.hasSim);
         const has3D = hasSim || THREE_D_LESSON_SLUGS.has(sub.slug);
@@ -122,34 +108,6 @@ const ALL_PLAN_TOPICS: PlanTopic[] = (() => {
         });
       }
     }
-  }
-
-  for (const concept of CONCEPTS) {
-    if (seenConceptIds.has(concept.id)) continue;
-    const fallback = CONCEPT_FALLBACK_PART[concept.subject] ?? CONCEPT_FALLBACK_PART.AI;
-    const accent =
-      concept.subject === 'Physics'
-        ? SUBJECTS.Physics.css
-        : PART_ACCENTS[fallback.partNumber] ?? SUBJECTS[concept.subject].css;
-    items.push({
-      id: concept.id,
-      title: concept.name,
-      titleBn: concept.nameBn,
-      partNumber: fallback.partNumber,
-      partSlug: fallback.partSlug,
-      partTitle: fallback.partTitle,
-      partIcon: fallback.partIcon,
-      chapterTitle: `${concept.subject} Core Concept`,
-      accentColor: accent,
-      learnHref: concept.learnHref,
-      simHref: concept.hasSim ? `/simulate/${concept.id}` : undefined,
-      tocSlug: concept.tocSlug,
-      conceptId: concept.id,
-      estimatedMinutes: 10,
-      isLive: Boolean(concept.hasSim),
-      has3D: Boolean(concept.hasSim),
-      sortOrder: orderCounter++,
-    });
   }
 
   return items;
@@ -182,23 +140,13 @@ export function resolvePlanTopic(idOrSlug: string): PlanTopic | undefined {
 }
 
 export function getPlanPartFilters() {
-  const parts = toc.map((p) => ({
+  return toc.map((p) => ({
     slug: p.slug,
     title: p.title,
     icon: p.icon,
     number: p.number,
     accent: PART_ACCENTS[p.number] ?? '#6366f1',
   }));
-  return [
-    ...parts,
-    {
-      slug: 'physics-sims',
-      title: 'Physics & Sims',
-      icon: '⚛️',
-      number: 7,
-      accent: SUBJECTS.Physics.css,
-    },
-  ];
 }
 
 export function searchPlanTopics(
@@ -264,7 +212,7 @@ export function orderPlanTopics(selectedIds: string[]): string[] {
 
   const needed = new Set<string>();
   const addWithDeps = (id: string) => {
-    if (needed.has(id)) return;
+    if (needed.has(id) || !resolvePlanTopic(id)) return;
     needed.add(id);
     if (getConceptById(id)) {
       CONCEPT_LINKS.filter(([, target]) => target === id).forEach(([prereq]) => {
@@ -494,7 +442,7 @@ export const CURATED_TRACKS: CuratedTrack[] = [
       'svd',
       'der',
       'grad',
-      'prob',
+      'random-variables-distributions',
       'conditional-probability-bayes',
       'maximum-likelihood-estimation',
     ],
@@ -577,7 +525,7 @@ export const CURATED_TRACKS: CuratedTrack[] = [
     id: 'interactive-3d',
     name: '3D Interactive Labs',
     nameBn: '৩ডি ইন্টারেক্টিভ ল্যাব',
-    description: 'Every 3D visual lesson and physics/CS simulation in one hands-on track.',
+    description: 'Every 3D visual lesson in one hands-on track.',
     accent: '#ffc86b',
     topicIds: [
       'vec',
@@ -589,9 +537,6 @@ export const CURATED_TRACKS: CuratedTrack[] = [
       'logistic-regression',
       'knn',
       'kmeans',
-      'sort',
-      'wav',
-      'orb',
     ],
   },
 ];
