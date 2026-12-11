@@ -2,91 +2,78 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { CONCEPTS, SUBJECTS, getConceptById, orderWithPrerequisites } from '@/lib/concepts';
+import {
+  DAYS_MAP,
+  buildStudySchedule,
+  computePlanStats,
+  generateIcsCalendar,
+  getAllPlanTopics,
+  getCanonicalPlanId,
+  getPlanPartFilters,
+  searchPlanTopics,
+  todayYmd,
+} from '@/lib/planner';
 import { useCompletedSlugs } from '@/lib/progress';
 
-const DAYS_MAP: Record<number, number[]> = {
-  1: [1],
-  2: [1, 4],
-  3: [1, 3, 5],
-  4: [1, 2, 4, 5],
-  5: [1, 2, 3, 4, 5],
-  6: [1, 2, 3, 4, 5, 6],
-  7: [0, 1, 2, 3, 4, 5, 6],
-};
-
-function todayYmd() {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
 export function PlanSection() {
-  const { lang, theme, t, isSignedIn, plans, activePlan, selectedPlanIds, togglePlanConcept } = useAppState();
+  const {
+    lang,
+    theme,
+    t,
+    isSignedIn,
+    plans,
+    activePlan,
+    activePlanId,
+    switchPlan,
+    selectedPlanIds,
+    togglePlanConcept,
+  } = useAppState();
+  const completedSlugs = useCompletedSlugs();
   const [startDate, setStartDate] = useState(todayYmd);
   const [time, setTime] = useState('20:00');
   const [minutes, setMinutes] = useState('20');
   const [sessionsPerWeek, setSessionsPerWeek] = useState(3);
+  const [query, setQuery] = useState('');
+  const [partFilter, setPartFilter] = useState<string>('all');
 
-  const schedule = useMemo(() => {
-    const orderedIds = orderWithPrerequisites(selectedPlanIds);
-    const allowedDays = DAYS_MAP[sessionsPerWeek] || DAYS_MAP[3];
-    const cursor = new Date(`${startDate || todayYmd()}T00:00:00`);
-    const out: { id: string; date: Date; isPrereq: boolean }[] = [];
-    let idx = 0;
-    let guard = 0;
+  const allTopics = useMemo(() => getAllPlanTopics(), []);
+  const partFilters = useMemo(() => getPlanPartFilters(), []);
+  const canonicalSelectedSet = useMemo(
+    () => new Set(selectedPlanIds.map(getCanonicalPlanId)),
+    [selectedPlanIds]
+  );
 
-    while (idx < orderedIds.length && guard++ < 900) {
-      if (allowedDays.includes(cursor.getDay())) {
-        const id = orderedIds[idx++];
-        out.push({
-          id,
-          date: new Date(cursor),
-          isPrereq: !selectedPlanIds.includes(id),
-        });
-      }
-      cursor.setDate(cursor.getDate() + 1);
+  const visibleTopics = useMemo(() => {
+    const matched = searchPlanTopics(allTopics, {
+      query,
+      partSlug: partFilter,
+      selectedIds: selectedPlanIds,
+    });
+    // Keep homepage compact when unfiltered by showing selected + core/live topics first (capped at 30 unless searching)
+    if (!query.trim() && partFilter === 'all') {
+      const selected = matched.filter((topic) => canonicalSelectedSet.has(topic.id));
+      const rest = matched.filter((topic) => !canonicalSelectedSet.has(topic.id) && topic.isLive);
+      return [...selected, ...rest].slice(0, 28);
     }
-    return out;
-  }, [selectedPlanIds, startDate, sessionsPerWeek]);
+    return matched;
+  }, [allTopics, query, partFilter, selectedPlanIds, canonicalSelectedSet]);
+
+  const schedule = useMemo(
+    () =>
+      buildStudySchedule(selectedPlanIds, {
+        startDate,
+        daysOfWeek: DAYS_MAP[sessionsPerWeek] || DAYS_MAP[3],
+        completedSlugs,
+      }),
+    [selectedPlanIds, startDate, sessionsPerWeek, completedSlugs]
+  );
 
   const downloadIcs = () => {
     if (!schedule.length) return;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const tm = `${time.replace(':', '')}00`;
-
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//MLTheta//Study Plan//EN',
-      'CALSCALE:GREGORIAN',
-    ];
-
-    schedule.forEach((item, i) => {
-      const concept = getConceptById(item.id);
-      const title = concept?.name ?? item.id;
-      const ds = `${item.date.getFullYear()}${pad(item.date.getMonth() + 1)}${pad(item.date.getDate())}T${tm}`;
-      lines.push(
-        'BEGIN:VEVENT',
-        `UID:mltheta-${Date.now()}-${i}@mltheta`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${ds}`,
-        `DURATION:PT${minutes}M`,
-        `SUMMARY:${activePlan.name}: ${title}`,
-        `DESCRIPTION:Study session: ${title}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-PT10M',
-        'ACTION:DISPLAY',
-        'DESCRIPTION:Study time',
-        'END:VALARM',
-        'END:VEVENT'
-      );
-    });
-
-    lines.push('END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+    const ics = generateIcsCalendar(activePlan.name, schedule, time, parseInt(minutes, 10) || 20);
+    const blob = new Blob([ics], { type: 'text/calendar' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -99,70 +86,67 @@ export function PlanSection() {
 
   const locale = lang === 'bn' ? 'bn-BD' : 'en-US';
   const dateFmt: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
+  const isDark = theme === 'dark';
 
   return (
     <section id="plan" className="py-14 sm:py-20 scroll-mt-[var(--header-height)] border-t border-[#e5ddc4] dark:border-[#1f2433]">
       <div className="w-full max-w-[1180px] mx-auto px-5">
-        <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
-          {t('nav_plan')}
-        </h2>
-        <p className="text-stone-600 dark:text-[#8b93a8] mb-8 max-w-[620px]">{t('plan_p')}</p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight mb-2.5 text-stone-900 dark:text-[#e8ebf4]">
+              {t('nav_plan')}
+            </h2>
+            <p className="text-stone-600 dark:text-[#8b93a8] max-w-[620px]">{t('plan_p')}</p>
+          </div>
+          <Link
+            href="/plan"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 dark:hover:border-[#7aa2ff] transition-colors shrink-0"
+          >
+            <span>Open full planner</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
-        {/* Saved Plans & Signed-in Weekly Strip */}
+        {/* Real Saved Plans Strip */}
         {(isSignedIn || plans.length > 1) && (
           <div className="mb-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
-              {[
-                { name: 'Neural nets', pct: 62, end: 'Jan 20' },
-                { name: 'Linear algebra', pct: 30, end: 'Feb 3' },
-                { name: 'Algorithms', pct: 10, end: 'Mar 1' },
-              ].map((p) => (
-                <div key={p.name} className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 shadow-2xs">
-                  <b className="text-stone-900 dark:text-[#e8ebf4] text-sm">{p.name}</b>
-                  <div className="h-1.5 bg-[#e5ddc4] dark:bg-[#1f2433] rounded-md overflow-hidden my-2.5">
-                    <i className="block h-full bg-brand-600 dark:bg-[#7aa2ff]" style={{ width: `${p.pct}%` }} />
-                  </div>
-                  <small className="text-xs text-stone-600 dark:text-[#8b93a8]">
-                    {p.pct}% · ends {p.end}
-                  </small>
-                </div>
-              ))}
-              <a
-                href="#planner"
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {plans.map((p) => {
+                const stats = computePlanStats(p.conceptIds, completedSlugs);
+                const isActive = p.id === activePlanId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => switchPlan(p.id)}
+                    className={`text-left bg-[#fcfaf3] dark:bg-[#10131d] border rounded-2xl p-4 shadow-2xs transition-colors cursor-pointer ${
+                      isActive
+                        ? 'border-brand-500 dark:border-[#7aa2ff]'
+                        : 'border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-300 dark:hover:border-[#344060]'
+                    }`}
+                  >
+                    <b className="text-stone-900 dark:text-[#e8ebf4] text-sm block truncate">
+                      {p.name}
+                    </b>
+                    <div className="h-1.5 bg-[#e5ddc4] dark:bg-[#1f2433] rounded-md overflow-hidden my-2.5">
+                      <i
+                        className="block h-full bg-brand-600 dark:bg-[#7aa2ff]"
+                        style={{ width: `${stats.pct}%` }}
+                      />
+                    </div>
+                    <small className="text-xs text-stone-600 dark:text-[#8b93a8] tabular-nums">
+                      {stats.doneCount}/{stats.totalCount} done ({stats.pct}%)
+                    </small>
+                  </button>
+                );
+              })}
+              <Link
+                href="/plan/new"
                 className="bg-[#fcfaf3] dark:bg-[#10131d] border border-dashed border-[#dbd1b5] dark:border-[#1f2433] hover:border-brand-500 dark:hover:border-[#7aa2ff] rounded-2xl p-4 grid place-items-center text-brand-700 dark:text-[#7aa2ff] font-semibold text-sm min-h-[96px] transition-colors"
               >
                 + New plan
-              </a>
+              </Link>
             </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-2">
-              {[
-                { day: 'Mon', text: '✓ Vectors', state: 'done' },
-                { day: 'Tue', text: '✓ Dot product', state: 'done' },
-                { day: 'Wed', text: '▸ Eigenvectors', state: 'now' },
-                { day: 'Thu', text: '·', state: 'idle' },
-                { day: 'Fri', text: 'Derivatives', state: 'idle' },
-                { day: 'Sat', text: '·', state: 'idle' },
-                { day: 'Sun', text: '·', state: 'idle' },
-              ].map((d) => (
-                <div
-                  key={d.day}
-                  className={`min-w-0 bg-[#fcfaf3] dark:bg-[#10131d] border rounded-xl p-2.5 text-xs min-h-[62px] ${
-                    d.state === 'now'
-                      ? 'border-brand-600 text-stone-900 font-semibold dark:border-[#7aa2ff] dark:text-[#e8ebf4]'
-                      : d.state === 'done'
-                      ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:border-[#1f2433] dark:bg-[#10131d] dark:text-[#9ee6b8]'
-                      : 'border-[#dbd1b5] text-stone-500 dark:border-[#1f2433] dark:text-[#8b93a8]'
-                  }`}
-                >
-                  <small className="block opacity-70 mb-0.5">{d.day}</small>
-                  <span className="block truncate" title={d.text}>
-                    {d.text}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-stone-500 dark:text-[#8b93a8]">{t('demo_note')}</p>
           </div>
         )}
 
@@ -172,30 +156,79 @@ export function PlanSection() {
           className="scroll-mt-[calc(var(--header-height)+16px)] bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-7 shadow-2xs"
         >
           <div>
-            <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">1 · {t('pk')}</h3>
-            <div className="flex flex-wrap gap-2 mt-2.5 mb-5">
-              {CONCEPTS.map((c) => {
-                const active = selectedPlanIds.includes(c.id);
-                const color = SUBJECTS[c.subject].css;
-                const isDark = theme === 'dark';
-                return (
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">1 · {t('pk')}</h3>
+              <span className="text-xs text-stone-500 dark:text-[#8b93a8]">
+                {canonicalSelectedSet.size} selected
+              </span>
+            </div>
+
+            {/* Search & Part Filter */}
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-stone-400 dark:text-[#8b93a8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search topics (e.g. ridge, attention, PCA)..."
+                  aria-label="Search study topics"
+                  className="w-full text-xs pl-8 pr-7 py-2 rounded-xl border border-[#dbd1b5] dark:border-[#1f2433] bg-white dark:bg-[#0b0e17] text-stone-900 dark:text-[#e8ebf4] placeholder:text-stone-400 dark:placeholder:text-[#5c6480] focus:outline-none focus:border-brand-400 dark:focus:border-[#7aa2ff]"
+                />
+                {query && (
                   <button
-                    key={c.id}
                     type="button"
-                    onClick={() => togglePlanConcept(c.id)}
-                    style={{
-                      borderColor: active ? color : isDark ? '#1f2433' : '#dbd1b5',
-                      backgroundColor: active ? color : isDark ? 'transparent' : '#faf6eb',
-                      color: active ? '#0a0c13' : isDark ? '#e8ebf4' : '#292524',
-                    }}
-                    className={`px-3 py-1.5 sm:py-1 rounded-full border text-xs transition-all cursor-pointer ${
-                      active ? 'font-semibold shadow-2xs' : 'hover:border-brand-400'
-                    }`}
+                    onClick={() => setQuery('')}
+                    aria-label="Clear topic search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 dark:text-[#8b93a8]"
                   >
-                    {lang === 'bn' ? c.nameBn : c.name}
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                );
-              })}
+                )}
+              </div>
+              <select
+                value={partFilter}
+                onChange={(e) => setPartFilter(e.target.value)}
+                aria-label="Filter topics by curriculum part"
+                className="text-xs px-2.5 py-2 rounded-xl border border-[#dbd1b5] dark:border-[#1f2433] bg-white dark:bg-[#0b0e17] text-stone-800 dark:text-[#e8ebf4] dark:[color-scheme:dark]"
+              >
+                <option value="all">All Parts ({allTopics.length})</option>
+                {partFilters.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-2.5 mb-5 max-h-[210px] overflow-y-auto pr-1">
+              {visibleTopics.length === 0 ? (
+                <p className="text-xs text-stone-500 dark:text-[#8b93a8] py-2">
+                  No topics matched &ldquo;{query}&rdquo;.
+                </p>
+              ) : (
+                visibleTopics.map((topic) => {
+                  const active = canonicalSelectedSet.has(topic.id);
+                  const color = topic.accentColor;
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => togglePlanConcept(topic.id)}
+                      style={{
+                        borderColor: active ? color : isDark ? '#1f2433' : '#dbd1b5',
+                        backgroundColor: active ? color : isDark ? 'transparent' : '#faf6eb',
+                        color: active ? '#0a0c13' : isDark ? '#e8ebf4' : '#292524',
+                      }}
+                      className={`px-3 py-1.5 sm:py-1 rounded-full border text-xs transition-all cursor-pointer ${
+                        active ? 'font-semibold shadow-2xs' : 'hover:border-brand-400'
+                      }`}
+                    >
+                      {lang === 'bn' && topic.titleBn ? topic.titleBn : topic.title}
+                    </button>
+                  );
+                })
+              )}
             </div>
 
             <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">2 · {t('tl')}</h3>
@@ -266,7 +299,8 @@ export function PlanSection() {
 
             <ol className="list-none max-h-[250px] overflow-y-auto my-3 divide-y divide-[#e5ddc4] dark:divide-[#1f2433]">
               {schedule.map((item) => {
-                const concept = getConceptById(item.id);
+                const title =
+                  lang === 'bn' && item.topic.titleBn ? item.topic.titleBn : item.topic.title;
                 return (
                   <li
                     key={item.id}
@@ -277,7 +311,12 @@ export function PlanSection() {
                       <small className="text-stone-500 dark:text-[#8b93a8]">{time}</small>
                     </span>
                     <span className="text-right font-medium">
-                      {lang === 'bn' ? concept?.nameBn ?? item.id : concept?.name ?? item.id}
+                      <Link
+                        href={item.topic.learnHref}
+                        className="hover:text-brand-700 dark:hover:text-[#7aa2ff] transition-colors"
+                      >
+                        {title}
+                      </Link>
                       {item.isPrereq && (
                         <em className="not-italic text-[11px] text-stone-600 dark:text-[#8b93a8] bg-[#faf6eb] dark:bg-transparent border border-[#dbd1b5] dark:border-[#1f2433] rounded-full px-2 ml-1.5">
                           prerequisite

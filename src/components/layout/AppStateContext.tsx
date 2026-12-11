@@ -2,14 +2,24 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { DICT, type DictKey, type Lang } from '@/lib/i18n';
+import { getCanonicalPlanId } from '@/lib/planner';
 
 export type ViewMode = 'guest' | 'signed-in';
 export type ThemeMode = 'light' | 'dark';
+
+export interface PlanScheduleConfig {
+  startDate?: string;
+  time?: string;
+  minutes?: number;
+  sessionsPerWeek?: number;
+  daysOfWeek?: number[];
+}
 
 export interface StudyPlan {
   id: string;
   name: string;
   conceptIds: string[];
+  schedule?: PlanScheduleConfig;
 }
 
 interface AppStateContextType {
@@ -24,12 +34,15 @@ interface AppStateContextType {
   plans: StudyPlan[];
   activePlan: StudyPlan;
   activePlanId: string;
-  createPlan: (name: string, conceptIds?: string[]) => string;
+  createPlan: (name: string, conceptIds?: string[], schedule?: PlanScheduleConfig) => string;
   switchPlan: (id: string) => void;
+  renamePlan: (id: string, name: string) => void;
   deletePlan: (id: string) => void;
   selectedPlanIds: string[];
   togglePlanConcept: (id: string) => void;
   addToPlan: (id: string) => void;
+  setPlanConcepts: (ids: string[]) => void;
+  updatePlanSchedule: (patch: Partial<PlanScheduleConfig>) => void;
 }
 
 const DEFAULT_PLANS: StudyPlan[] = [
@@ -50,10 +63,13 @@ const AppStateContext = createContext<AppStateContextType>({
   activePlanId: 'default',
   createPlan: () => 'default',
   switchPlan: () => {},
+  renamePlan: () => {},
   deletePlan: () => {},
   selectedPlanIds: ['gd'],
   togglePlanConcept: () => {},
   addToPlan: () => {},
+  setPlanConcepts: () => {},
+  updatePlanSchedule: () => {},
 });
 
 const LANG_KEY = 'mltheta_lang';
@@ -157,10 +173,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setViewMode((prev) => (prev === 'guest' ? 'signed-in' : 'guest'));
   };
 
-  const createPlan = (name: string, conceptIds: string[] = ['gd']) => {
+  const createPlan = (
+    name: string,
+    conceptIds: string[] = ['gd'],
+    schedule?: PlanScheduleConfig
+  ) => {
     const id = `plan-${Date.now()}`;
     const trimmed = name.trim() || 'Untitled Plan';
-    const nextPlan: StudyPlan = { id, name: trimmed, conceptIds };
+    const normalized = Array.from(new Set(conceptIds.map(getCanonicalPlanId)));
+    const nextPlan: StudyPlan = { id, name: trimmed, conceptIds: normalized, schedule };
     setPlans((prev) => {
       const next = [...prev, nextPlan];
       persistPlans(next, id);
@@ -177,6 +198,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+  };
+
+  const renamePlan = (id: string, name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setPlans((prev) => {
+      const next = prev.map((p) => (p.id === id ? { ...p, name: trimmed } : p));
+      persistPlans(next);
+      return next;
+    });
   };
 
   const deletePlan = (id: string) => {
@@ -201,11 +232,38 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   };
 
   const togglePlanConcept = (id: string) => {
-    updateActiveConcepts((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+    const canonical = getCanonicalPlanId(id);
+    updateActiveConcepts((cur) => {
+      const normalized = cur.map(getCanonicalPlanId);
+      return normalized.includes(canonical)
+        ? normalized.filter((x) => x !== canonical)
+        : [...normalized, canonical];
+    });
   };
 
   const addToPlan = (id: string) => {
-    updateActiveConcepts((cur) => (cur.includes(id) ? cur : [...cur, id]));
+    const canonical = getCanonicalPlanId(id);
+    updateActiveConcepts((cur) => {
+      const normalized = cur.map(getCanonicalPlanId);
+      return normalized.includes(canonical) ? normalized : [...normalized, canonical];
+    });
+  };
+
+  const setPlanConcepts = (ids: string[]) => {
+    const normalized = Array.from(new Set(ids.map(getCanonicalPlanId)));
+    updateActiveConcepts(() => normalized);
+  };
+
+  const updatePlanSchedule = (patch: Partial<PlanScheduleConfig>) => {
+    setPlans((prev) => {
+      const next = prev.map((p) =>
+        p.id === activePlan.id
+          ? { ...p, schedule: { ...p.schedule, ...patch } }
+          : p
+      );
+      persistPlans(next);
+      return next;
+    });
   };
 
   const t = (key: DictKey) => DICT[lang][key] || DICT.en[key];
@@ -226,10 +284,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         activePlanId: activePlan.id,
         createPlan,
         switchPlan,
+        renamePlan,
         deletePlan,
         selectedPlanIds: activePlan.conceptIds,
         togglePlanConcept,
         addToPlan,
+        setPlanConcepts,
+        updatePlanSchedule,
       }}
     >
       {children}

@@ -15,7 +15,7 @@ import {
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useCompletedSlugs } from '@/lib/progress';
-import { getConceptByTocSlug } from '@/lib/concepts';
+import { getCanonicalPlanId } from '@/lib/planner';
 import { useAppState } from '@/components/layout/AppStateContext';
 
 const THREE_D_SLUGS = new Set([
@@ -46,7 +46,11 @@ export function CurriculumView() {
   const [selectedPart, setSelectedPart] = useState<string>('all');
   const [liveOnly, setLiveOnly] = useState(true);
   const completed = useCompletedSlugs();
-  const { selectedPlanIds, addToPlan } = useAppState();
+  const { selectedPlanIds, togglePlanConcept } = useAppState();
+  const canonicalSelectedSet = useMemo(
+    () => new Set(selectedPlanIds.map(getCanonicalPlanId)),
+    [selectedPlanIds]
+  );
 
   const { totalTopics, liveTopics } = useMemo(() => {
     let total = 0;
@@ -313,8 +317,8 @@ export function CurriculumView() {
                   {group.lessons.map((lesson) => {
                     const isUserDone = completed.has(lesson.slug);
                     const is3D = THREE_D_SLUGS.has(lesson.slug);
-                    const concept = getConceptByTocSlug(lesson.slug);
-                    const inPlan = concept ? selectedPlanIds.includes(concept.id) : false;
+                    const planId = getCanonicalPlanId(lesson.slug);
+                    const inPlan = canonicalSelectedSet.has(planId);
 
                     return (
                       <div
@@ -382,16 +386,18 @@ export function CurriculumView() {
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   Done
                                 </span>
-                              ) : concept ? (
+                              ) : (
                                 <button
                                   type="button"
-                                  onClick={() => addToPlan(concept.id)}
-                                  className="px-2 py-0.5 rounded-lg text-[11px] font-semibold border border-[#ded5bd] dark:border-[#283044] bg-[#f8f4e6] dark:bg-[#161b29] text-stone-700 dark:text-[#c9d1e6] hover:border-brand-400 dark:hover:border-[#7aa2ff] cursor-pointer"
+                                  onClick={() => togglePlanConcept(planId)}
+                                  className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                                    inPlan
+                                      ? 'border-brand-400 dark:border-[#7aa2ff] bg-brand-50 dark:bg-[#1a2238] text-brand-700 dark:text-[#7aa2ff]'
+                                      : 'border-[#ded5bd] dark:border-[#283044] bg-[#f8f4e6] dark:bg-[#161b29] text-stone-700 dark:text-[#c9d1e6] hover:border-brand-400 dark:hover:border-[#7aa2ff]'
+                                  }`}
                                 >
                                   {inPlan ? '✓ In plan' : '+ Plan'}
                                 </button>
-                              ) : (
-                                <span className="text-[11px] text-stone-400 dark:text-[#5c6480]">Lesson</span>
                               )}
                             </div>
 
