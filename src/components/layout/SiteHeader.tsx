@@ -121,6 +121,9 @@ export function SiteHeader() {
             </a>
           </nav>
 
+          {/* Quick Search (⌘K / /) */}
+          <CommandSearch isDark={isDark} />
+
           {/* Completion Progress Pill on /learn* */}
           {isLearningRoute && (
             <Link

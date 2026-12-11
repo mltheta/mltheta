@@ -25,6 +25,7 @@ const THREE_D_SLUGS = new Set([
   'dot-product-matrix-multiply',
   'loss-functions',
   'linear-regression',
+  'logistic-regression',
   'knn',
   'gradient-boosting',
   'kmeans',

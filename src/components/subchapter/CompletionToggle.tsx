@@ -1,22 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { isComplete, toggleComplete } from '@/lib/progress';
+import { toggleComplete, useCompletedSlugs } from '@/lib/progress';
 
 interface CompletionToggleProps {
   slug: string;
 }
 
 export function CompletionToggle({ slug }: CompletionToggleProps) {
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    setDone(isComplete(slug));
-  }, [slug]);
+  const completed = useCompletedSlugs();
+  const done = completed.has(slug);
 
   function handleToggle() {
-    const nextState = toggleComplete(slug);
-    setDone(nextState);
+    toggleComplete(slug);
   }
 
   return (
