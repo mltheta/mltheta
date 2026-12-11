@@ -498,11 +498,11 @@ export function StudyPlannerWorkspace() {
             </div>
           </aside>
 
-          {/* CENTER COLUMN: Next Up + Search + 2-Column Curriculum Topic Grid */}
-          <main className="min-w-0 space-y-4">
+          {/* CENTER COLUMN: Next Up + Search + Scrollable 2-Column Curriculum Topic Grid */}
+          <main className="min-w-0 space-y-4 lg:space-y-0 lg:gap-4 lg:sticky lg:top-[calc(var(--header-height)+16px)] lg:max-h-[calc(100vh-var(--header-height)-32px)] lg:flex lg:flex-col">
             {/* Next Up Compact Focus Strip */}
             {schedule.length > 0 && nextSession && (
-              <section className="rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-2xs">
+              <section className="shrink-0 rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-2xs">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border border-[#e5ddc4] dark:border-[#1f2433] bg-[#f8f4e6] dark:bg-[#151a29]"
@@ -563,7 +563,7 @@ export function StudyPlannerWorkspace() {
             )}
 
             {/* Search & Status Toolbar */}
-            <div className="rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-4 shadow-2xs space-y-3">
+            <div className="shrink-0 rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-4 shadow-2xs space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-stone-400 dark:text-[#8b93a8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -647,27 +647,28 @@ export function StudyPlannerWorkspace() {
               </div>
             </div>
 
-            {/* 2-Column Desktop Grouped Curriculum Grid (Natural Viewport Scroll) */}
-            {groupedTopics.length === 0 ? (
-              <div className="rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-10 text-center">
-                <p className="text-sm font-semibold text-stone-800 dark:text-[#e8ebf4]">
-                  No topics matched your search or filter.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setPartFilter('all');
-                    setStatusFilter('all');
-                  }}
-                  className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer"
-                >
-                  Show all topics
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {groupedTopics.map((group) => (
+            {/* Scrollable 2-Column Desktop Grouped Curriculum Grid */}
+            <div className="max-h-[580px] lg:max-h-none lg:flex-1 lg:min-h-[260px] overflow-y-auto pr-1.5">
+              {groupedTopics.length === 0 ? (
+                <div className="rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] p-10 text-center">
+                  <p className="text-sm font-semibold text-stone-800 dark:text-[#e8ebf4]">
+                    No topics matched your search or filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setPartFilter('all');
+                      setStatusFilter('all');
+                    }}
+                    className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white dark:bg-[#7aa2ff] dark:text-[#0a0c13] cursor-pointer"
+                  >
+                    Show all topics
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4 pb-1">
+                  {groupedTopics.map((group) => (
                   <section
                     key={group.key}
                     className="rounded-2xl border border-[#dbd1b5] dark:border-[#1f2433] bg-[#fcfaf3] dark:bg-[#10131d] overflow-hidden shadow-2xs"
@@ -790,10 +791,11 @@ export function StudyPlannerWorkspace() {
                 ))}
               </div>
             )}
+            </div>
           </main>
 
           {/* RIGHT STICKY SIDEBAR: Schedule Builder & Live Timeline */}
-          <aside className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 lg:sticky lg:top-[calc(var(--header-height)+16px)] lg:max-h-[calc(100vh-var(--header-height)-32px)] lg:flex lg:flex-col">
+          <aside className="bg-[#fcfaf3] dark:bg-[#10131d] border border-[#dbd1b5] dark:border-[#1f2433] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 lg:space-y-0 lg:gap-4 lg:sticky lg:top-[calc(var(--header-height)+16px)] lg:max-h-[calc(100vh-var(--header-height)-32px)] lg:flex lg:flex-col">
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div>
                 <h2 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4]">
