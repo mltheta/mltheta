@@ -8,25 +8,37 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   Compass,
+  FlaskConical,
+  GitPullRequest,
+  Languages,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
+import { useAppState } from '@/components/layout/AppStateContext';
+import { GITHUB_URL } from '@/lib/concepts';
+import { openExternalUrl } from '@/lib/externalLinks';
 import { useCompletedSlugs } from '@/lib/progress';
 import { CURRENT_APP_VERSION } from '@/lib/appUpdater';
 
 export function Sidebar() {
   const { isOpen, close, isDesktopCollapsed, toggleDesktopCollapsed } = useMobileNav();
+  const { lang, toggleLang, theme, toggleTheme, t } = useAppState();
   const completed = useCompletedSlugs();
+  const isDark = theme === 'dark';
   const [search, setSearch] = useState('');
   const [liveOnly, setLiveOnly] = useState(false);
   const pathname = usePathname();
@@ -178,6 +190,116 @@ export function Sidebar() {
           </button>
         </div>
 
+        {/* Mobile Primary Navigation & Preferences (mirrors desktop header options) */}
+        <div className="md:hidden px-3 py-2.5 border-b border-[#d4c6a0] dark:border-[#1f2433] bg-[#eae1c5]/70 dark:bg-[#0f131f] flex-shrink-0 space-y-2">
+          <div className="grid grid-cols-3 gap-1.5">
+            <Link
+              href="/plan"
+              onClick={close}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                pathname.startsWith('/plan')
+                  ? 'bg-brand-600 text-white border-brand-600 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]'
+              }`}
+            >
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('nav_plan')}</span>
+            </Link>
+            <Link
+              href="/simulate"
+              onClick={close}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                pathname.startsWith('/simulate')
+                  ? 'bg-brand-600 text-white border-brand-600 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]'
+              }`}
+            >
+              <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('nav_sim')}</span>
+            </Link>
+            <Link
+              href="/learn"
+              onClick={close}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                pathname.startsWith('/learn')
+                  ? 'bg-brand-600 text-white border-brand-600 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('nav_learn')}</span>
+            </Link>
+            <Link
+              href="/resources"
+              onClick={close}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                pathname.startsWith('/resources')
+                  ? 'bg-brand-600 text-white border-brand-600 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>Resources</span>
+            </Link>
+            <Link
+              href="/contribute"
+              onClick={close}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                pathname.startsWith('/contribute')
+                  ? 'bg-brand-600 text-white border-brand-600 dark:bg-[#7aa2ff] dark:text-[#0a0c13] dark:border-[#7aa2ff]'
+                  : 'bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]'
+              }`}
+            >
+              <GitPullRequest className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('contribute')}</span>
+            </Link>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (Capacitor.isNativePlatform()) {
+                  e.preventDefault();
+                  openExternalUrl(GITHUB_URL);
+                }
+                close();
+              }}
+              className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border bg-[#faf6eb] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] border-[#d2c49c] dark:border-[#1f2433]"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="w-3 h-3 shrink-0" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#d2c49c] dark:border-[#1f2433] bg-[#f5eed7] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] cursor-pointer"
+            >
+              <Languages className="w-3.5 h-3.5 text-brand-600 dark:text-[#7aa2ff]" />
+              <span>{lang === 'en' ? 'বাংলা (BN)' : 'English (EN)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#d2c49c] dark:border-[#1f2433] bg-[#f5eed7] dark:bg-[#141926] text-stone-800 dark:text-[#c9d1e6] cursor-pointer"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-[#ffc86b]" />
+                  <span>Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-brand-600" />
+                  <span>Dark Mode</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
         {/* Search, Filter, Progress & Desktop Collapse Header */}
         <div className="p-3 border-b border-[#d4c6a0] dark:border-[#1f2433] bg-[#e5dcbf]/85 dark:bg-[#10131d] flex-shrink-0 space-y-2.5">
           {/* Search Box + Desktop Collapse Button */}
@@ -204,6 +326,20 @@ export function Sidebar() {
               )}
             </div>
 
+            <button
+              type="button"
+              onClick={() => setLiveOnly((v) => !v)}
+              title={`Show only live lessons (${liveTopics})`}
+              className={`md:hidden inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                liveOnly
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'text-stone-700 dark:text-[#c9d1e6] bg-[#faf6eb] dark:bg-[#141926] hover:bg-[#ded1af] dark:hover:bg-[#1c2334] border-[#cbbe99] dark:border-[#1f2433]'
+              }`}
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Live</span>
+            </button>
+
             {!hideDesktop && (
               <button
                 type="button"
@@ -218,8 +354,8 @@ export function Sidebar() {
             )}
           </div>
 
-          {/* Compact Quick Links + Live Filter */}
-          <div className="flex items-center gap-1.5">
+          {/* Compact Quick Links + Live Filter (Desktop) */}
+          <div className="hidden md:flex items-center gap-1.5">
             <Link
               href="/learn"
               onClick={close}
