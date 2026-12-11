@@ -125,17 +125,17 @@ export function CommandSearch({ isDark }: { isDark: boolean }) {
         onClick={() => setOpen(true)}
         title="Quick search (⌘K or /)"
         aria-label="Open quick search"
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:w-auto sm:px-2.5 rounded-full text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
           isDark
-            ? 'border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff]'
+            ? 'border-[#1f2433] bg-[#10131d] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff]'
             : 'border-[#dbd1b5] bg-[#faf6eb] text-stone-700 hover:bg-[#efe7d2]'
         }`}
       >
-        <Search className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">Search</span>
+        <Search className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden lg:inline">Search</span>
         <kbd
-          className={`hidden md:inline text-[10px] px-1.5 py-0.2 rounded ${
-            isDark ? 'bg-[#10131d] text-[#8b93a8]' : 'bg-[#ede5cb] text-stone-600'
+          className={`hidden xl:inline text-[10px] px-1.5 py-0.2 rounded ${
+            isDark ? 'bg-[#171c2b] text-[#8b93a8]' : 'bg-[#ede5cb] text-stone-600'
           }`}
         >
           ⌘K
