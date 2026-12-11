@@ -25,7 +25,7 @@ export function FigureBox({ title, caption, children, controls, liveValues }: Fi
       )}
 
       {/* Main figure area */}
-      <div className="relative w-full overflow-hidden bg-white">
+      <div className="relative w-full overflow-hidden bg-white dark:bg-[#f3ecd8]">
         {children}
       </div>
 
