@@ -9,9 +9,9 @@ interface ExplainInOwnWordsProps {
 }
 
 export function ExplainInOwnWords({
-  subchapterSlug,
-  topicTitle,
-  referenceChecklist,
+  subchapterSlug = 'general',
+  topicTitle = 'this topic',
+  referenceChecklist = [],
 }: ExplainInOwnWordsProps) {
   const STORAGE_KEY = `mltheta:explain:${subchapterSlug}`;
   const LEGACY_STORAGE_KEY = `ml204:explain:${subchapterSlug}`;

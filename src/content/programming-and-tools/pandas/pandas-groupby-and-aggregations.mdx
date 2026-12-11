@@ -150,9 +150,27 @@ This transform uses only the grouped region statistic. It creates a feature for 
 
 <Section label="Teach & Solidify">
 
-<TeachThisCard title="groupby in one minute" oneLiner="Split rows by keys, apply an aggregation or transformation, and combine the result with clear output names." takeaways={['agg returns one result per group.', 'transform returns one result per original row.', 'Named aggregation makes output names explicit.', 'pivot_table reshapes group keys into rows and columns.']} commonTrap="count counts non-missing values; size counts every row. Do not swap them when missing data can occur." />
+<TeachThisCard
+  topic="groupby and Aggregations"
+  oneLiner="Split rows by keys, apply an aggregation or transformation, and combine the result with clear output names."
+  takeaways={[
+    'agg returns one result per group.',
+    'transform returns one result per original row.',
+    'Named aggregation makes output names explicit.',
+    'pivot_table reshapes group keys into rows and columns.',
+  ]}
+  commonTrap="count counts non-missing values; size counts every row. Do not swap them when missing data can occur."
+/>
 
-<ExplainInOwnWords prompt="Explain the difference between an aggregate result and a group-relative feature created with transform." hint="Compare output size: one row per group versus one value per original row." />
+<ExplainInOwnWords
+  subchapterSlug="pandas-groupby-and-aggregations"
+  topicTitle="groupby and Aggregations"
+  referenceChecklist={[
+    'Explain the split-apply-combine workflow of groupby.',
+    'Contrast agg (one row per group) with transform (one aligned value per original row).',
+    'Describe how group-relative features are created without collapsing the DataFrame.',
+  ]}
+/>
 
 </Section>
 
@@ -160,6 +178,22 @@ This transform uses only the grouped region statistic. It creates a feature for 
 
 <Section label="Resources & GitHub">
 
-<ResourcesSection title="Continue learning groupby" resources={[{ label: 'pandas: Group by operations', url: 'https://pandas.pydata.org/docs/user_guide/groupby.html' }, { label: 'pandas: Pivot tables', url: 'https://pandas.pydata.org/docs/user_guide/reshaping.html#pivot-tables' }]} />
+<ResourcesSection
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-groupby-and-aggregations"
+  items={[
+    {
+      title: 'pandas: Group By Operations',
+      type: 'cheatsheet',
+      description: 'Official user guide for split-apply-combine, agg, transform, and named aggregations.',
+      url: 'https://pandas.pydata.org/docs/user_guide/groupby.html',
+    },
+    {
+      title: 'pandas: Pivot Tables',
+      type: 'cheatsheet',
+      description: 'Guide to reshaping grouped summaries with pivot_table.',
+      url: 'https://pandas.pydata.org/docs/user_guide/reshaping.html#pivot-tables',
+    },
+  ]}
+/>
 
 </Section>

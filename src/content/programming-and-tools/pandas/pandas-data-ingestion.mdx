@@ -161,9 +161,27 @@ Chunking is also useful for computing totals because pandas can update an accumu
 
 <Section label="Teach & Solidify">
 
-<TeachThisCard title="Reliable ingestion in one minute" oneLiner="Choose the reader, describe the source format, control missing values and dates, and verify dtypes after loading." takeaways={['Use read_csv, read_excel, or read_json for the source format.', 'Encoding, na_values, parse_dates, usecols, and sheet selection prevent silent mistakes.', 'chunksize processes large CSV files incrementally.', 'Use index=False for ordinary CSV exports.']} commonTrap="A successful read does not prove dates, numbers, or encodings are correct. Inspect dtypes and sample values." />
+<TeachThisCard
+  topic="Loading CSV, Excel and JSON"
+  oneLiner="Choose the reader, describe the source format, control missing values and dates, and verify dtypes after loading."
+  takeaways={[
+    'Use read_csv, read_excel, or read_json for the source format.',
+    'Encoding, na_values, parse_dates, usecols, and sheet selection prevent silent mistakes.',
+    'chunksize processes large CSV files incrementally.',
+    'Use index=False for ordinary CSV exports.',
+  ]}
+  commonTrap="A successful read does not prove dates, numbers, or encodings are correct. Inspect dtypes and sample values."
+/>
 
-<ExplainInOwnWords prompt="Describe why chunked CSV reading is useful and what pd.read_csv(..., chunksize=5000) returns." hint="Mention memory use, iteration, and chunk DataFrames." />
+<ExplainInOwnWords
+  subchapterSlug="pandas-data-ingestion"
+  topicTitle="Loading CSV, Excel and JSON"
+  referenceChecklist={[
+    'Explain why chunked CSV reading helps control memory usage on large files.',
+    'Describe what pd.read_csv(..., chunksize=5000) returns (an iterator yielding chunk DataFrames).',
+    'Mention verifying dtypes, encodings, missing-value markers, and index=False on export.',
+  ]}
+/>
 
 </Section>
 
@@ -171,6 +189,22 @@ Chunking is also useful for computing totals because pandas can update an accumu
 
 <Section label="Resources & GitHub">
 
-<ResourcesSection title="Continue learning ingestion" resources={[{ label: 'pandas: IO Tools', url: 'https://pandas.pydata.org/docs/user_guide/io.html' }, { label: 'pandas: read_csv parameters', url: 'https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html' }]} />
+<ResourcesSection
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-data-ingestion"
+  items={[
+    {
+      title: 'pandas: IO Tools',
+      type: 'cheatsheet',
+      description: 'Official pandas guide for reading and writing CSV, Excel, JSON, and Parquet files.',
+      url: 'https://pandas.pydata.org/docs/user_guide/io.html',
+    },
+    {
+      title: 'pandas: read_csv Parameters',
+      type: 'cheatsheet',
+      description: 'API reference for encoding, na_values, parse_dates, usecols, and chunksize.',
+      url: 'https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html',
+    },
+  ]}
+/>
 
 </Section>

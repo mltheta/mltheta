@@ -174,9 +174,27 @@ If both DataFrames have the same row index, axis-1 concatenation aligns by index
 
 <Section label="Teach & Solidify">
 
-<TeachThisCard title="Combining tables in one minute" oneLiner="Merge on keys, join on indexes, concatenate along an axis, and validate relationships to prevent accidental row multiplication." takeaways={['Inner keeps matches; left/right/outer control unmatched rows.', 'concat stacks or aligns tables and does not require a merge key.', 'Suffixes clarify overlapping column names.', 'validate catches relationship mistakes early.']} commonTrap="Do not assume merge row count stays unchanged. Many-to-many keys can multiply rows." />
+<TeachThisCard
+  topic="Merging, Joining and Concatenating"
+  oneLiner="Merge on keys, join on indexes, concatenate along an axis, and validate relationships to prevent accidental row multiplication."
+  takeaways={[
+    'Inner keeps matches; left/right/outer control unmatched rows.',
+    'concat stacks or aligns tables and does not require a merge key.',
+    'Suffixes clarify overlapping column names.',
+    'validate catches relationship mistakes early.',
+  ]}
+  commonTrap="Do not assume merge row count stays unchanged. Many-to-many keys can multiply rows."
+/>
 
-<ExplainInOwnWords prompt="Choose a join type for adding order totals to a customer table and explain your choice." hint="The customer table should usually remain the analysis population." />
+<ExplainInOwnWords
+  subchapterSlug="pandas-joins-and-merges"
+  topicTitle="Merging, Joining and Concatenating"
+  referenceChecklist={[
+    'Explain why a left join keeps every customer in the analysis population even without matching orders.',
+    'Compare inner, left, right, and outer joins on unmatched keys.',
+    'Mention checking row counts or using validate= to avoid unexpected many-to-many multiplication.',
+  ]}
+/>
 
 </Section>
 
@@ -184,6 +202,22 @@ If both DataFrames have the same row index, axis-1 concatenation aligns by index
 
 <Section label="Resources & GitHub">
 
-<ResourcesSection title="Continue learning joins" resources={[{ label: 'pandas: Merge, join, concatenate', url: 'https://pandas.pydata.org/docs/user_guide/merging.html' }, { label: 'pandas: Merge validation', url: 'https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html' }]} />
+<ResourcesSection
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-joins-and-merges"
+  items={[
+    {
+      title: 'pandas: Merge, Join, Concatenate',
+      type: 'cheatsheet',
+      description: 'Official user guide covering merge, join, and concat across tables.',
+      url: 'https://pandas.pydata.org/docs/user_guide/merging.html',
+    },
+    {
+      title: 'pandas: Merge Validation',
+      type: 'cheatsheet',
+      description: 'API reference for DataFrame.merge including how, on, suffixes, and validate.',
+      url: 'https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html',
+    },
+  ]}
+/>
 
 </Section>

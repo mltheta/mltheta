@@ -111,7 +111,7 @@ Every concept page must use `<Section label="...">` (not `title=`) with these ex
 6. **`<Section label="Quiz">`**
    - 15–25 interactive multiple-choice questions via `<Quiz questions={[...]} />`.
 7. **`<Section label="Teach & Solidify">`**
-   - `<TeachThisCard oneLiner="..." takeaways={[...]} commonTrap="..." />`
+   - `<TeachThisCard topic="Your Topic Title" oneLiner="..." takeaways={[...]} commonTrap="..." />`
    - `<ExplainInOwnWords subchapterSlug="<topic-slug>" topicTitle="..." referenceChecklist={[...]} />`
 8. **`<Section label="Resources & GitHub">`**
    - `<ResourcesSection githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>" items={[...]} />`

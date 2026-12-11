@@ -143,9 +143,27 @@ report = (
 
 <Section label="Teach & Solidify">
 
-<TeachThisCard title="Filtering and sorting in one minute" oneLiner="Use loc for labels, iloc for positions, Boolean masks for conditions, and sort methods for order." takeaways={['Parenthesize every mask condition.', 'Use &, |, and ~ for pandas Boolean operations.', 'Use isin for membership and str.contains for text patterns.', 'Choose sort_values for columns and sort_index for labels.']} commonTrap="Python and/or/not do not apply elementwise to pandas masks; use &/|/~ and explicit parentheses." />
+<TeachThisCard
+  topic="Selecting, Filtering and Sorting"
+  oneLiner="Use loc for labels, iloc for positions, Boolean masks for conditions, and sort methods for order."
+  takeaways={[
+    'Parenthesize every mask condition.',
+    'Use &, |, and ~ for pandas Boolean operations.',
+    'Use isin for membership and str.contains for text patterns.',
+    'Choose sort_values for columns and sort_index for labels.',
+  ]}
+  commonTrap="Python and/or/not do not apply elementwise to pandas masks; use &/|/~ and explicit parentheses."
+/>
 
-<ExplainInOwnWords prompt="Describe one ML preprocessing filter and explain whether loc or iloc is more appropriate." hint="Consider invalid rows, named index slices, or position-based row selection." />
+<ExplainInOwnWords
+  subchapterSlug="pandas-filtering-and-sorting"
+  topicTitle="Selecting, Filtering and Sorting"
+  referenceChecklist={[
+    'Give a concrete ML preprocessing filter example (e.g., removing invalid or missing rows).',
+    'Contrast label-based .loc selection with integer-position .iloc selection.',
+    'Explain why Boolean mask conditions use &, |, ~ with parentheses.',
+  ]}
+/>
 
 </Section>
 
@@ -153,6 +171,22 @@ report = (
 
 <Section label="Resources & GitHub">
 
-<ResourcesSection title="Continue learning selection" resources={[{ label: 'pandas: Indexing and selecting data', url: 'https://pandas.pydata.org/docs/user_guide/indexing.html' }, { label: 'pandas: Sorting', url: 'https://pandas.pydata.org/docs/user_guide/basics.html#sorting' }]} />
+<ResourcesSection
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-filtering-and-sorting"
+  items={[
+    {
+      title: 'pandas: Indexing and Selecting Data',
+      type: 'cheatsheet',
+      description: 'Official guide to .loc, .iloc, Boolean indexing, and isin.',
+      url: 'https://pandas.pydata.org/docs/user_guide/indexing.html',
+    },
+    {
+      title: 'pandas: Sorting',
+      type: 'cheatsheet',
+      description: 'Reference for sort_values and sort_index.',
+      url: 'https://pandas.pydata.org/docs/user_guide/basics.html#sorting',
+    },
+  ]}
+/>
 
 </Section>

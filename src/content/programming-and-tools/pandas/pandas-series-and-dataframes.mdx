@@ -210,7 +210,7 @@ Both statements select the second row, but `.loc` uses the label `C-101` while `
 <Section label="Teach & Solidify">
 
 <TeachThisCard
-  title="Series and DataFrames in one minute"
+  topic="Series and DataFrames"
   oneLiner="A Series is one labeled column; a DataFrame is a table of Series sharing row labels."
   takeaways={[
     'Series are one-dimensional and have a name and index.',
@@ -222,8 +222,14 @@ Both statements select the second row, but `.loc` uses the label `C-101` while `
 />
 
 <ExplainInOwnWords
-  prompt="Explain how a DataFrame is built from Series and why a shared row index helps it represent a dataset."
-  hint="Mention rows, named columns, one index, and the connection to NumPy-backed values."
+  subchapterSlug="pandas-series-and-dataframes"
+  topicTitle="Series and DataFrames"
+  referenceChecklist={[
+    'Explain how a Series holds one labeled column while a DataFrame combines multiple Series along a shared row index.',
+    'Describe how named columns and row labels clarify dataset structure.',
+    'Mention how pandas columns are backed by NumPy arrays and dtypes.',
+    'Note when to inspect head, shape, info, and dtypes or use the category dtype.',
+  ]}
 />
 
 </Section>
@@ -233,10 +239,20 @@ Both statements select the second row, but `.loc` uses the label `C-101` while `
 <Section label="Resources & GitHub">
 
 <ResourcesSection
-  title="Continue learning pandas"
-  resources={[
-    { label: 'pandas Documentation: Data Structures', url: 'https://pandas.pydata.org/docs/user_guide/dsintro.html' },
-    { label: 'pandas Documentation: Categorical Data', url: 'https://pandas.pydata.org/docs/user_guide/categorical.html' },
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-series-and-dataframes"
+  items={[
+    {
+      title: 'pandas Documentation: Data Structures',
+      type: 'cheatsheet',
+      description: 'Official pandas user guide covering Series, DataFrame, indexing, and dtypes.',
+      url: 'https://pandas.pydata.org/docs/user_guide/dsintro.html',
+    },
+    {
+      title: 'pandas Documentation: Categorical Data',
+      type: 'cheatsheet',
+      description: 'Reference on using the category dtype for repeated string labels.',
+      url: 'https://pandas.pydata.org/docs/user_guide/categorical.html',
+    },
   ]}
 />
 

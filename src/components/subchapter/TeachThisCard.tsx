@@ -9,7 +9,12 @@ interface TeachThisCardProps {
   commonTrap: string;
 }
 
-export function TeachThisCard({ topic, oneLiner, takeaways, commonTrap }: TeachThisCardProps) {
+export function TeachThisCard({
+  topic = 'Key Concept',
+  oneLiner,
+  takeaways = [],
+  commonTrap,
+}: TeachThisCardProps) {
   const [copied, setCopied] = useState(false);
 
   function copyCard() {

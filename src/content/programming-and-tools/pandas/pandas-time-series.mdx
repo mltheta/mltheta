@@ -165,9 +165,27 @@ print(daily.asfreq('D').interpolate(method='time'))
 
 <Section label="Teach & Solidify">
 
-<TeachThisCard title="Time series in one minute" oneLiner="Parse timestamps, use a sorted index, resample for frequency changes, roll for trends, and shift for lag features." takeaways={['Inspect datetime dtypes and sort timestamps before modeling.', 'resample changes frequency and aggregates bins.', 'rolling summarizes nearby observations.', 'shift creates lag features without mixing future information.']} commonTrap="Do not shift or calculate rolling statistics before sorting timestamps or after shuffling the DataFrame." />
+<TeachThisCard
+  topic="Handling Dates and Time Series"
+  oneLiner="Parse timestamps, use a sorted index, resample for frequency changes, roll for trends, and shift for lag features."
+  takeaways={[
+    'Inspect datetime dtypes and sort timestamps before modeling.',
+    'resample changes frequency and aggregates bins.',
+    'rolling summarizes nearby observations.',
+    'shift creates lag features without mixing future information.',
+  ]}
+  commonTrap="Do not shift or calculate rolling statistics before sorting timestamps or after shuffling the DataFrame."
+/>
 
-<ExplainInOwnWords prompt="Explain how to create a 7-day mean and a one-day lag feature from a sorted daily DataFrame." hint="Mention rolling(window=7).mean() and shift(1)." />
+<ExplainInOwnWords
+  subchapterSlug="pandas-time-series"
+  topicTitle="Handling Dates and Time Series"
+  referenceChecklist={[
+    'Explain why timestamps must be parsed and sorted chronologically before feature engineering.',
+    'Show how rolling(window=7).mean() computes a 7-day moving average.',
+    'Show how shift(1) creates a 1-day lag feature without leaking future values.',
+  ]}
+/>
 
 </Section>
 
@@ -175,6 +193,22 @@ print(daily.asfreq('D').interpolate(method='time'))
 
 <Section label="Resources & GitHub">
 
-<ResourcesSection title="Continue learning time series" resources={[{ label: 'pandas: Time series', url: 'https://pandas.pydata.org/docs/user_guide/timeseries.html' }, { label: 'pandas: Window operations', url: 'https://pandas.pydata.org/docs/user_guide/window.html' }]} />
+<ResourcesSection
+  githubPath="mltheta/resources/programming-and-tools/pandas/pandas-time-series"
+  items={[
+    {
+      title: 'pandas: Time Series',
+      type: 'cheatsheet',
+      description: 'Official user guide for datetime parsing, time zones, and resampling.',
+      url: 'https://pandas.pydata.org/docs/user_guide/timeseries.html',
+    },
+    {
+      title: 'pandas: Window Operations',
+      type: 'cheatsheet',
+      description: 'Reference for rolling and expanding window aggregations.',
+      url: 'https://pandas.pydata.org/docs/user_guide/window.html',
+    },
+  ]}
+/>
 
 </Section>
