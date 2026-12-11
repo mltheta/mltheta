@@ -112,5 +112,12 @@ export function orderWithPrerequisites(selectedIds: string[]): string[] {
   };
 
   CONCEPTS.filter((c) => needed.has(c.id)).forEach((c) => visit(c.id));
+  // Preserve any curriculum topic slugs that are not in CONCEPTS
+  for (const id of selectedIds) {
+    if (!visited.has(id)) {
+      visited.add(id);
+      ordered.push(id);
+    }
+  }
   return ordered;
 }
