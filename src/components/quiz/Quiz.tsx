@@ -1,7 +1,56 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
+import katex from 'katex';
 import { cn } from '@/lib/utils';
+
+// Matches inline $...$ LaTeX while ignoring currency amounts like $100k or $1M, and inline `code`.
+const RICH_TOKEN_RE =
+  /(\$(?!\s)(?!\d+(?:\.\d+)?[kmbKMB]\b)(?:[^$\n]*?[^\s$\\]|[^\s$\\])\$|`[^`\n]+`)/g;
+
+function renderInlineLatex(latex: string): string {
+  try {
+    return katex.renderToString(latex, {
+      throwOnError: false,
+      strict: false,
+      displayMode: false,
+    });
+  } catch {
+    return latex;
+  }
+}
+
+function QuizRichText({ text }: { text: string }) {
+  const parts = text.split(RICH_TOKEN_RE);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (!part) return null;
+        if (part.startsWith('$') && part.endsWith('$') && part.length >= 3) {
+          const latex = part.slice(1, -1);
+          return (
+            <span
+              key={idx}
+              className="inline-block align-baseline"
+              dangerouslySetInnerHTML={{ __html: renderInlineLatex(latex) }}
+            />
+          );
+        }
+        if (part.startsWith('`') && part.endsWith('`') && part.length >= 3) {
+          return (
+            <code
+              key={idx}
+              className="px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-[#171c2b] text-brand-900 dark:text-[#9ee6b8] font-mono text-[0.88em] font-semibold"
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+        return <Fragment key={idx}>{part}</Fragment>;
+      })}
+    </>
+  );
+}
 
 export interface QuizQuestion {
   id: string;
@@ -53,12 +102,14 @@ export function Quiz({ questions }: QuizProps) {
   }
 
   function submitAnswer() {
-    if (ans.selected === null) return;
+    if (ans.selected === null || String(ans.selected).trim() === '') return;
     let correct = false;
     if (q.kind === 'mcq') {
       correct = ans.selected === q.correctIndex;
     } else if (q.kind === 'numeric') {
-      const diff = Math.abs(Number(ans.selected) - (q.correctValue ?? 0));
+      const num = Number(ans.selected);
+      if (Number.isNaN(num)) return;
+      const diff = Math.abs(num - (q.correctValue ?? 0));
       correct = diff <= (q.tolerance ?? 0.01);
     }
     if (!correct) {
@@ -134,16 +185,25 @@ export function Quiz({ questions }: QuizProps) {
                   {answers[i].correct ? '✅' : '❌'}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-[#e8ebf4] mb-2">{q.text}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-[#e8ebf4] mb-2">
+                    <QuizRichText text={q.text} />
+                  </p>
                   {q.kind === 'mcq' && q.options && (
                     <p className="text-sm text-green-700 dark:text-emerald-300 mb-2">
-                      ✓ Correct answer: <strong>{q.options[q.correctIndex ?? 0]}</strong>
+                      ✓ Correct answer: <strong><QuizRichText text={q.options[q.correctIndex ?? 0]} /></strong>
                     </p>
                   )}
-                  <p className="text-sm text-slate-600 dark:text-[#c9d1e6] leading-relaxed">{q.explanation}</p>
+                  {q.kind === 'numeric' && q.correctValue !== undefined && (
+                    <p className="text-sm text-green-700 dark:text-emerald-300 mb-2">
+                      ✓ Correct value: <strong>{q.correctValue}</strong>
+                    </p>
+                  )}
+                  <p className="text-sm text-slate-600 dark:text-[#c9d1e6] leading-relaxed">
+                    <QuizRichText text={q.explanation} />
+                  </p>
                   {q.figureHint && (
                     <p className="mt-2 text-xs text-brand-600 dark:text-[#7aa2ff] font-medium">
-                      🔭 {q.figureHint}
+                      🔭 <QuizRichText text={q.figureHint} />
                     </p>
                   )}
                 </div>
@@ -182,7 +242,9 @@ export function Quiz({ questions }: QuizProps) {
         </p>
 
         {/* Question */}
-        <p className="text-base font-semibold text-slate-900 dark:text-[#e8ebf4] mb-5 leading-snug">{q.text}</p>
+        <p className="text-base font-semibold text-slate-900 dark:text-[#e8ebf4] mb-5 leading-snug">
+          <QuizRichText text={q.text} />
+        </p>
 
         {/* MCQ options */}
         {q.kind === 'mcq' && q.options && (
@@ -200,7 +262,7 @@ export function Quiz({ questions }: QuizProps) {
                 <span className="font-semibold text-slate-400 dark:text-[#8b93a8] mr-2">
                   {String.fromCharCode(65 + idx)}.
                 </span>
-                {opt}
+                <QuizRichText text={opt} />
               </button>
             ))}
           </div>
@@ -211,6 +273,7 @@ export function Quiz({ questions }: QuizProps) {
           <div className="mb-5">
             <input
               type="number"
+              value={ans.selected ?? ''}
               placeholder="Your answer"
               disabled={ans.submitted}
               onChange={(e) =>
@@ -242,9 +305,13 @@ export function Quiz({ questions }: QuizProps) {
                 </span>
               )}
             </div>
-            <p className="leading-relaxed text-slate-700 dark:text-[#c9d1e6]">{q.explanation}</p>
+            <p className="leading-relaxed text-slate-700 dark:text-[#c9d1e6]">
+              <QuizRichText text={q.explanation} />
+            </p>
             {q.figureHint && (
-              <p className="mt-2 text-xs font-medium text-brand-700 dark:text-[#7aa2ff]">🔭 {q.figureHint}</p>
+              <p className="mt-2 text-xs font-medium text-brand-700 dark:text-[#7aa2ff]">
+                🔭 <QuizRichText text={q.figureHint} />
+              </p>
             )}
           </div>
         )}
@@ -254,7 +321,7 @@ export function Quiz({ questions }: QuizProps) {
           {!ans.submitted ? (
             <button
               onClick={submitAnswer}
-              disabled={ans.selected === null}
+              disabled={ans.selected === null || String(ans.selected).trim() === ''}
               className="px-5 py-2 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 disabled:opacity-40 transition-colors"
             >
               Check answer
