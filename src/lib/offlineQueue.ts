@@ -12,6 +12,11 @@ export interface QueuedFeedback {
 }
 
 const QUEUE_KEY = 'mltheta:offline_feedback_queue';
+const FEEDBACK_ENDPOINT = process.env.NEXT_PUBLIC_FEEDBACK_ENDPOINT?.trim() || '';
+
+export function hasFeedbackEndpoint(): boolean {
+  return Boolean(FEEDBACK_ENDPOINT);
+}
 
 class OfflineQueueManager {
   private isOnline = true;
@@ -75,24 +80,26 @@ class OfflineQueueManager {
   }
 
   async flush(): Promise<number> {
-    if (this.isProcessing) return 0;
+    if (this.isProcessing || !FEEDBACK_ENDPOINT) return 0;
     this.isProcessing = true;
 
     try {
       const queue = await storage.getJSON<QueuedFeedback[]>(QUEUE_KEY, []);
       if (queue.length === 0) {
-        this.isProcessing = false;
         return 0;
       }
 
-      console.log(`[OfflineQueue] Attempting to sync ${queue.length} items.`);
       const remaining: QueuedFeedback[] = [];
       let syncedCount = 0;
 
       for (const item of queue) {
         try {
-          // If you have a backend feedback endpoint, configure it here:
-          // await fetch('https://your-api.com/feedback', { method: 'POST', body: JSON.stringify(item) });
+          const res = await fetch(FEEDBACK_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           syncedCount++;
         } catch {
           remaining.push(item);
