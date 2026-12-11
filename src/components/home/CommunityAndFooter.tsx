@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { GITHUB_URL, ISSUES_URL } from '@/lib/concepts';
+import { GITHUB_ORG_URL, ISSUES_URL } from '@/lib/concepts';
 
 interface GhContributor {
   login: string;
@@ -288,7 +288,7 @@ export function CommunityAndFooter() {
               Docs
             </Link>
             <a
-              href={GITHUB_URL}
+              href={GITHUB_ORG_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-brand-700 dark:hover:text-[#e8ebf4] transition-colors"

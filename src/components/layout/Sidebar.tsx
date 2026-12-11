@@ -29,7 +29,7 @@ import { toc } from '@/lib/toc';
 import { matchesTopicSearch } from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { GITHUB_URL } from '@/lib/concepts';
+import { GITHUB_ORG_URL } from '@/lib/concepts';
 import { openExternalUrl } from '@/lib/externalLinks';
 import { useCompletedSlugs } from '@/lib/progress';
 import { CURRENT_APP_VERSION } from '@/lib/appUpdater';
@@ -254,13 +254,13 @@ export function Sidebar() {
               <span>{t('contribute')}</span>
             </Link>
             <a
-              href={GITHUB_URL}
+              href={GITHUB_ORG_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => {
                 if (Capacitor.isNativePlatform()) {
                   e.preventDefault();
-                  openExternalUrl(GITHUB_URL);
+                  openExternalUrl(GITHUB_ORG_URL);
                 }
                 close();
               }}

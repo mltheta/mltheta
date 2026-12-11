@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { CheckCircle2, Languages, Menu, Moon, Sun, X } from 'lucide-react';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
-import { GITHUB_URL } from '@/lib/concepts';
+import { GITHUB_ORG_URL } from '@/lib/concepts';
 import { CommandSearch } from '@/components/layout/CommandSearch';
 import { useCompletedSlugs } from '@/lib/progress';
 import { toc } from '@/lib/toc';
@@ -125,9 +125,9 @@ export function SiteHeader() {
             <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
           </button>
 
-          {/* GitHub Repository Icon Link (Desktop; in drawer on mobile) */}
+          {/* GitHub Organization Icon Link (Desktop; in drawer on mobile) */}
           <a
-            href={GITHUB_URL}
+            href={GITHUB_ORG_URL}
             target="_blank"
             rel="noopener noreferrer"
             title="MLTheta on GitHub"

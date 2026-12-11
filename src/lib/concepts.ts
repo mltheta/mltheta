@@ -18,6 +18,7 @@ export interface ConceptItem {
   hasSim?: boolean;
 }
 
+export const GITHUB_ORG_URL = 'https://github.com/mltheta';
 export const GITHUB_URL = 'https://github.com/mltheta/mltheta';
 export const CONTRIBUTING_URL = 'https://github.com/mltheta/mltheta/blob/main/CONTRIBUTING.md';
 export const ISSUES_URL = 'https://github.com/mltheta/mltheta/issues';
