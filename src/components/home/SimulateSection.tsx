@@ -353,13 +353,15 @@ export function SimCard({ def }: { def: SimDef }) {
         >
           {running ? t('sim_pause') : t('sim_run')}
         </button>
-        <button
-          type="button"
-          onClick={handleAddToPlan}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:bg-[#efe7d2] dark:hover:border-[#7aa2ff] dark:hover:bg-transparent cursor-pointer transition-colors"
-        >
-          {inPlan ? t('sim_in_plan') : t('add_to_plan')}
-        </button>
+        {concept && (
+          <button
+            type="button"
+            onClick={handleAddToPlan}
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#dbd1b5] dark:border-[#1f2433] bg-[#faf6eb] dark:bg-transparent text-stone-800 dark:text-[#e8ebf4] hover:border-brand-400 hover:bg-[#efe7d2] dark:hover:border-[#7aa2ff] dark:hover:bg-transparent cursor-pointer transition-colors"
+          >
+            {inPlan ? t('sim_in_plan') : t('add_to_plan')}
+          </button>
+        )}
         <Link
           href={`/simulate/${def.cid}`}
           className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#1f2433] text-[#8b93a8] hover:text-[#e8ebf4] hover:border-[#7aa2ff] transition-colors"

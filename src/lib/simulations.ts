@@ -1,4 +1,12 @@
 export type SimulationId = 'gd' | 'orb' | 'sort' | 'wav';
+export type SimSubject = 'Math' | 'AI' | 'CS' | 'Physics';
+
+export const SIM_SUBJECT_COLORS: Record<SimSubject, string> = {
+  Math: '#7aa2ff',
+  AI: '#ff8fb1',
+  CS: '#9ee6b8',
+  Physics: '#ffc86b',
+};
 
 export interface SimulationMeta {
   id: SimulationId;
@@ -6,6 +14,7 @@ export interface SimulationMeta {
   subtitle: string;
   description: string;
   conceptId: string;
+  subject: SimSubject;
   paramLabel: string;
   paramMin: number;
   paramMax: number;
@@ -22,6 +31,7 @@ export const SIMULATIONS: Record<SimulationId, SimulationMeta> = {
     description:
       'Watch how step size (learning rate) guides a point down a 3D non-convex loss surface toward a local minimum—or causes oscillation when too large.',
     conceptId: 'gd',
+    subject: 'AI',
     paramLabel: 'Learning rate (α)',
     paramMin: 0.02,
     paramMax: 0.45,
@@ -41,6 +51,7 @@ export const SIMULATIONS: Record<SimulationId, SimulationMeta> = {
     description:
       'Observe Keplerian orbital motion in 3D: as a body sweeps closer to the central star, its speed increases to conserve angular momentum.',
     conceptId: 'orb',
+    subject: 'Physics',
     paramLabel: 'Eccentricity',
     paramMin: 0.0,
     paramMax: 0.78,
@@ -60,6 +71,7 @@ export const SIMULATIONS: Record<SimulationId, SimulationMeta> = {
     description:
       'Step through bubble sort in 3D as adjacent bars compare and swap until the array reaches sorted order.',
     conceptId: 'sort',
+    subject: 'CS',
     paramLabel: 'Step speed',
     paramMin: 1,
     paramMax: 10,
@@ -79,6 +91,7 @@ export const SIMULATIONS: Record<SimulationId, SimulationMeta> = {
     description:
       'Two point sources emit circular ripples that superpose into constructive crests and destructive nodal lines.',
     conceptId: 'wav',
+    subject: 'Physics',
     paramLabel: 'Wave frequency',
     paramMin: 2,
     paramMax: 10,

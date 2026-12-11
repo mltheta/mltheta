@@ -44,8 +44,6 @@ function makeSpriteLabel(text: string, color = '#cfd5e6') {
 const SUBJECT_HREFS: Record<SubjectId, string> = {
   Math: '/learn/math-foundations',
   AI: '/learn/classical-ml',
-  CS: '/learn/programming-and-tools',
-  Physics: '/simulate',
 };
 
 function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
@@ -94,9 +92,7 @@ function SubjectCard({ subjectId }: { subjectId: SubjectId }) {
 
     let geo: THREE.BufferGeometry;
     if (subjectId === 'Math') geo = new THREE.IcosahedronGeometry(1.3, 1);
-    else if (subjectId === 'AI') geo = new THREE.OctahedronGeometry(1.5, 1);
-    else if (subjectId === 'CS') geo = new THREE.BoxGeometry(1.8, 1.8, 1.8, 2, 2, 2);
-    else geo = new THREE.TorusGeometry(1.1, 0.4, 12, 32);
+    else geo = new THREE.OctahedronGeometry(1.5, 1);
 
     const mat = new THREE.MeshBasicMaterial({ color: meta.colorHex, wireframe: true });
     const mesh = new THREE.Mesh(geo, mat);
@@ -520,8 +516,8 @@ export function LearnSection() {
 
         {/* Subjects */}
         <h3 className="text-xl font-bold text-stone-900 dark:text-[#e8ebf4] mt-10 mb-4">{t('subj_h')}</h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {(['Math', 'AI', 'CS', 'Physics'] as SubjectId[]).map((sid) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {(['Math', 'AI'] as SubjectId[]).map((sid) => (
             <SubjectCard key={sid} subjectId={sid} />
           ))}
         </div>

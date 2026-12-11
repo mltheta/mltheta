@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
-import { SIMULATIONS, type SimulationId } from '@/lib/simulations';
-import { getConceptById, SUBJECTS } from '@/lib/concepts';
+import { SIMULATIONS, SIM_SUBJECT_COLORS, type SimulationId } from '@/lib/simulations';
+import { getConceptById } from '@/lib/concepts';
 import { useAppState } from '@/components/layout/AppStateContext';
 
 interface SimulationSandboxProps {
@@ -300,36 +300,36 @@ export function SimulationSandbox({ simId, embed = false }: SimulationSandboxPro
                   <h1 className="text-[clamp(26px,4vw,40px)] font-extrabold text-[#e8ebf4] tracking-tight">
                     {sim.name}
                   </h1>
-                  {concept && (
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold border"
-                      style={{
-                        borderColor: SUBJECTS[concept.subject].css,
-                        color: SUBJECTS[concept.subject].css,
-                      }}
-                    >
-                      {concept.subject}
-                    </span>
-                  )}
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+                    style={{
+                      borderColor: SIM_SUBJECT_COLORS[sim.subject],
+                      color: SIM_SUBJECT_COLORS[sim.subject],
+                    }}
+                  >
+                    {sim.subject}
+                  </span>
                 </div>
                 <p className="text-sm text-[#8b93a8] mt-1 max-w-2xl">{sim.description}</p>
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => addToPlan(sim.conceptId)}
-                  className="px-4 py-2 rounded-full text-xs font-semibold border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
-                >
-                  {inPlan ? '✓ In study plan' : '+ Add to plan'}
-                </button>
                 {concept && (
-                  <Link
-                    href={concept.learnHref}
-                    className="px-4 py-2 rounded-full text-xs font-semibold bg-[#7aa2ff] text-[#0a0c13] transition-colors"
-                  >
-                    Read concept →
-                  </Link>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => addToPlan(sim.conceptId)}
+                      className="px-4 py-2 rounded-full text-xs font-semibold border border-[#1f2433] text-[#e8ebf4] hover:border-[#7aa2ff] cursor-pointer transition-colors"
+                    >
+                      {inPlan ? '✓ In study plan' : '+ Add to plan'}
+                    </button>
+                    <Link
+                      href={concept.learnHref}
+                      className="px-4 py-2 rounded-full text-xs font-semibold bg-[#7aa2ff] text-[#0a0c13] transition-colors"
+                    >
+                      Read concept →
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
