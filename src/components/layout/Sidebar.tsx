@@ -636,18 +636,9 @@ export function Sidebar() {
               </span>
               <ArrowRight className="w-3 h-3 text-stone-400 dark:text-[#5c6480] group-hover:text-brand-700 dark:group-hover:text-[#7aa2ff]" />
             </Link>
-            <div className="flex items-center gap-1.5">
-              <Link
-                href="/contribute"
-                onClick={close}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-md border border-[#cbbe99] dark:border-[#283044] text-brand-700 dark:text-[#7aa2ff] hover:bg-[#e7dec4] dark:hover:bg-[#1f2638] transition-colors"
-              >
-                Contribute
-              </Link>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ded1af] dark:bg-[#1f2638] text-stone-900 dark:text-[#c9d1e6] border border-[#cbbe99] dark:border-[#283044] font-mono">
-                v{CURRENT_APP_VERSION}
-              </span>
-            </div>
+            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ded1af] dark:bg-[#1f2638] text-stone-900 dark:text-[#c9d1e6] border border-[#cbbe99] dark:border-[#283044] font-mono">
+              v{CURRENT_APP_VERSION}
+            </span>
           </div>
         </div>
       </aside>
