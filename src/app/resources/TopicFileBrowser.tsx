@@ -76,6 +76,9 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
   }
 
   const q = search.trim().toLowerCase();
+  const availableParts = Array.from(
+    new Set(liveTopics.map((t) => t.partNumber))
+  ).sort((a, b) => a - b);
 
   // Group topics by Part -> Chapter
   const partMap = new Map<number, {
@@ -192,7 +195,7 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
           >
             All Parts
           </button>
-          {[1, 2, 3, 4, 5, 6].map((pNum) => (
+          {availableParts.map((pNum) => (
             <button
               key={pNum}
               onClick={() => setSelectedPart(pNum)}
@@ -314,7 +317,7 @@ export function TopicFileBrowser({ topics }: TopicFileBrowserProps) {
                                   )}
                                 </div>
                                 <p className="text-[11px] text-slate-400 dark:text-[#5c6480] font-mono mt-0.5">
-                                  public/resources/{topic.slug}/
+                                  mltheta/resources/{topic.partSlug}/{topic.chapterSlug}/{topic.slug}/
                                 </p>
                               </div>
                             </div>
