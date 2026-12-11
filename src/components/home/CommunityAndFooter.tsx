@@ -205,9 +205,9 @@ export function CommunityAndFooter() {
 
             <div>
               <h3 className="text-base font-bold text-stone-900 dark:text-[#e8ebf4] mb-3">{t('good')}</h3>
-              {SAMPLE_ISSUES.map((issue) => (
+              {issues.map((issue) => (
                 <a
-                  key={issue.title}
+                  key={issue.html_url || issue.title}
                   href={issue.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -219,7 +219,9 @@ export function CommunityAndFooter() {
                   </em>
                 </a>
               ))}
-              <p className="text-xs text-stone-500 dark:text-[#8b93a8] mt-2">{t('iss_note')}</p>
+              <p className="text-xs text-stone-500 dark:text-[#8b93a8] mt-2">
+                {isLive ? 'Live open issues from GitHub — click any to claim.' : t('iss_note')}
+              </p>
             </div>
           </div>
         </div>
