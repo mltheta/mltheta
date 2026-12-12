@@ -112,6 +112,10 @@ export const contentRegistry: Record<string, Loader> = {
     import('@/content/classical-ml/ensemble-methods/gradient-boosting.mdx'),
   'classical-ml/unsupervised-learning/kmeans': () =>
     import('@/content/classical-ml/unsupervised-learning/kmeans.mdx'),
+  'deep-learning/neural-network-basics/perceptron-and-mlp': () =>
+    import('@/content/deep-learning/neural-network-basics/perceptron-and-mlp.mdx'),
+  'deep-learning/neural-network-basics/forward-pass-backprop': () =>
+    import('@/content/deep-learning/neural-network-basics/forward-pass-backprop.mdx'),
 };
 
 export async function getSubchapterContent(part: string, chapter: string, sub: string): Promise<ComponentType | null> {
