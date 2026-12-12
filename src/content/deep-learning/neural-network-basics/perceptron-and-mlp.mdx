@@ -1,0 +1,169 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import { Section, Callout, Analogy, Formula, SymbolTable, Divider } from '@/components/subchapter/SubchapterBlocks';
+import { ForwardBackwardPassFigure } from '@/components/figures/ForwardBackwardPassFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Neurons and Multilayer Networks',
+  description: 'Build intuition for artificial neurons, activation functions, and the layers that make a neural network expressive.',
+  keywords: ['artificial neuron', 'perceptron', 'multilayer perceptron', 'MLP', 'weighted sum', 'neural network layers'],
+};
+
+<Section label="What is it?">
+
+A neural network is a collection of small computational units that combine inputs, apply a nonlinear rule, and pass the result to the next layer. Each unit is often called a **neuron**. It is a compact mathematical function inspired by biological neurons, not a literal model of a brain cell.
+
+| Situation | Inputs to a neuron | What its output can mean |
+| --- | --- | --- |
+| Flag a suspicious payment | Amount, account age, location | A score that later layers can use |
+| Estimate image brightness | Pixel values nearby | A learned visual feature |
+| Predict tomorrow's demand | Recent counts and calendar features | A contribution to the final forecast |
+
+One neuron first forms a weighted sum, adds a bias, then applies an **activation function**. Several neurons arranged in layers form a network. A single threshold neuron is the classic perceptron; a network with one or more hidden layers is a multilayer perceptron (MLP).
+
+</Section>
+
+<Divider />
+
+<Section label="Why we need it">
+
+- **Combine evidence:** separate inputs can contribute different amounts, and the learned weights express those contributions.
+- **Represent nonlinear patterns:** activation functions let a network build curved decision boundaries from simpler pieces.
+- **Learn useful intermediate features:** hidden units can respond to combinations such as "bright edge above a dark patch" without a person writing that rule.
+- **Scale from one unit to many:** layers reuse the same simple operation to model structured relationships in text, images, sound, and tabular data.
+
+A linear model can only draw a straight boundary in its input space. A perceptron with a hard threshold still has a linear boundary. Hidden layers with nonlinear activations can combine several boundaries, which is why an MLP can solve patterns such as XOR that one threshold unit cannot separate.
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+<ForwardBackwardPassFigure />
+
+Start with inputs $x_1$ and $x_2$. Every connection carries a weight. A neuron adds its weighted inputs and bias to make a **pre-activation** $z$, then computes an activation $a = \phi(z)$. In the figure, the two hidden neurons use the sigmoid function and send their activations to one output neuron. The arrows show information moving from left to right during a forward pass.
+
+<Analogy>
+Think of each neuron as a small mixing desk. Its sliders (weights) turn input signals up or down, the bias shifts the starting level, and the activation function transforms the combined signal before it moves on.
+</Analogy>
+
+The **input layer** supplies measured features. A **hidden layer** transforms them into intermediate representations. The **output layer** produces a score or prediction in the form chosen for the task. For binary classification, a sigmoid output can be read as a probability-like score; for a regression task, a linear output may be more appropriate.
+
+An activation is not just a decoration. If every layer only applies a weighted sum, then stacking layers still reduces to one weighted sum. A nonlinear activation breaks that collapse and lets the network represent more than one linear transformation.
+
+<Callout kind="tip">
+The number of hidden units controls the width of a layer; the number of hidden layers controls its depth. More units do not automatically mean a better model: they also increase the number of parameters that data must constrain.
+</Callout>
+
+<Callout kind="warning">
+A single perceptron can separate only patterns that are linearly separable. Adding more training examples does not let one straight boundary solve XOR; the model needs a hidden layer or another nonlinear feature map.
+</Callout>
+
+In a real network, each layer usually applies the same operation to a vector. The figure exposes only a tiny network so you can see individual signals. Production models may have millions of units, and implementations compute whole layers with matrix multiplication.
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+1. Choose **Balanced** and switch between forward activations and backward gradients. Notice that the same units carry different values depending on which pass you inspect.
+2. Move input $x_1$ while keeping $x_2$ fixed. Follow the changed activation through the hidden layer to the prediction.
+3. Change the target $y$. The forward activations stay the same, but the loss and backward error signals change.
+4. Set $w_{11}$ negative, then positive. The connection color and hidden activation show how a weight controls the sign and strength of evidence.
+5. Try **Saturated** and compare the output error with the hidden gradients. A sigmoid near 0 or 1 has a small derivative, which can shrink the signal passed backward.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+For neuron $j$ in a layer, the weighted sum and activation are:
+
+<Formula label="One neuron">$z_j = \sum_{i=1}^{n} w_{ji} x_i + b_j, \qquad a_j = \phi(z_j)$</Formula>
+
+For a sigmoid activation:
+
+<Formula label="Sigmoid">$\sigma(z) = \frac{1}{1 + e^{-z}}$</Formula>
+
+When a whole layer is written with vectors and matrices, the same calculation becomes:
+
+<Formula label="One layer">$\mathbf{z}^{(\ell)} = W^{(\ell)}\mathbf{a}^{(\ell-1)} + \mathbf{b}^{(\ell)}, \qquad \mathbf{a}^{(\ell)} = \phi(\mathbf{z}^{(\ell)})$</Formula>
+
+<SymbolTable rows={[
+  { symbol: 'xᵢ', meaning: 'Input feature i supplied to a neuron.' },
+  { symbol: 'wⱼᵢ', meaning: 'Weight from input i to neuron j; its sign and magnitude affect the contribution.' },
+  { symbol: 'bⱼ', meaning: 'Bias for neuron j, an adjustable offset independent of the inputs.' },
+  { symbol: 'zⱼ', meaning: 'Pre-activation: the weighted sum plus bias before applying φ.' },
+  { symbol: 'aⱼ', meaning: 'Activation, or output, of neuron j after applying φ.' },
+  { symbol: 'φ', meaning: 'Activation function, such as sigmoid, tanh, or ReLU.' },
+  { symbol: 'W⁽ˡ⁾', meaning: 'Matrix of weights connecting layer ℓ − 1 to layer ℓ.' },
+  { symbol: 'ℓ', meaning: 'Layer index; ℓ = 0 denotes the input representation.' },
+]} />
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz questions={[
+  { id: 'neu-01', kind: 'mcq', text: 'What does a basic artificial neuron compute first?', options: ['A weighted sum of its inputs plus a bias.', 'A random class label.', 'The average of every layer in the network.', 'A derivative with respect to the dataset size.'], correctIndex: 0, explanation: 'The pre-activation z is the weighted sum plus bias; an activation function is applied afterward.' },
+  { id: 'neu-02', kind: 'mcq', text: 'What is the role of a weight on a connection?', options: ['It scales the contribution of the source signal.', 'It sets the number of examples in a batch.', 'It guarantees the neuron activates.', 'It measures the model accuracy.'], correctIndex: 0, explanation: 'A weight controls how strongly and in which direction an input affects the weighted sum.' },
+  { id: 'neu-03', kind: 'mcq', text: 'What does the bias let a neuron do?', options: ['Shift its activation threshold independently of the inputs.', 'Store the complete training set.', 'Remove the need for weights.', 'Guarantee that the loss is zero.'], correctIndex: 0, explanation: 'The bias adds an adjustable offset to the weighted sum.' },
+  { id: 'neu-04', kind: 'mcq', text: 'Why are nonlinear activations useful between layers?', options: ['They let stacked layers represent nonlinear functions.', 'They make every model convex.', 'They prevent all overfitting.', 'They turn training labels into inputs.'], correctIndex: 0, explanation: 'Without nonlinearities, multiple linear layers collapse to one linear transformation.' },
+  { id: 'neu-05', kind: 'mcq', text: 'Which limitation applies to a single threshold perceptron?', options: ['It cannot separate XOR with one straight boundary.', 'It cannot accept numeric inputs.', 'It always predicts the same class.', 'It cannot learn weights.'], correctIndex: 0, explanation: 'XOR is not linearly separable, so one threshold unit cannot represent its decision boundary.' },
+  { id: 'neu-06', kind: 'mcq', text: 'What is a hidden layer?', options: ['A layer between the input representation and the output.', 'A layer whose weights are never updated.', 'The saved copy of a training dataset.', 'A layer that only stores labels.'], correctIndex: 0, explanation: 'Hidden layers transform representations before they reach the output layer.' },
+  { id: 'neu-07', kind: 'mcq', text: 'What happens during a forward pass?', options: ['Inputs and activations move through the layers to produce a prediction.', 'The optimizer deletes old examples.', 'The loss is sent backward to update weights.', 'The layers are reordered randomly.'], correctIndex: 0, explanation: 'A forward pass evaluates the network from its inputs toward its output.' },
+  { id: 'neu-08', kind: 'mcq', text: 'Which statement about the output layer is correct?', options: ['Its form depends on the task and desired prediction.', 'It must always use sigmoid.', 'It must contain exactly one neuron.', 'It has no weights.'], correctIndex: 0, explanation: 'Binary classification, multiclass prediction, and regression commonly use different output forms.' },
+  { id: 'neu-09', kind: 'mcq', text: 'If every layer uses only a linear transformation, what can the whole stack represent?', options: ['A single linear transformation.', 'Any possible function.', 'Only a constant.', 'A nearest-neighbor classifier.'], correctIndex: 0, explanation: 'Compositions of linear maps remain linear, so depth alone does not add nonlinear expressiveness.' },
+  { id: 'neu-10', kind: 'mcq', text: 'What does a positive weight indicate?', options: ['A positive input tends to increase the neuron’s pre-activation, all else equal.', 'The connection must be trained first.', 'The neuron is always active.', 'The output is a probability.'], correctIndex: 0, explanation: 'A positive weight adds evidence in the direction of its input value.' },
+  { id: 'neu-11', kind: 'mcq', text: 'What is an activation aⱼ?', options: ['The neuron output after its activation function.', 'The raw input label.', 'The bias before training.', 'The derivative of the optimizer.'], correctIndex: 0, explanation: 'The pre-activation z is transformed by φ to produce a.' },
+  { id: 'neu-12', kind: 'mcq', text: 'Why can a hidden layer be useful?', options: ['It can build intermediate features from combinations of inputs.', 'It removes the need for representative data.', 'It guarantees causal explanations.', 'It makes the model independent of its weights.'], correctIndex: 0, explanation: 'Hidden units can learn intermediate representations that make later predictions easier.' },
+  { id: 'neu-13', kind: 'mcq', text: 'What is the sigmoid function’s output range?', options: ['Strictly between 0 and 1.', 'Any real number.', 'Only -1 and 1.', 'Only nonnegative integers.'], correctIndex: 0, explanation: 'For finite z, 1/(1+e⁻ᶻ) lies between 0 and 1.' },
+  { id: 'neu-14', kind: 'mcq', text: 'If a weight changes sign, what changes?', options: ['The direction of that input’s contribution to the pre-activation.', 'The number of layers.', 'The target label.', 'The activation function in every layer.'], correctIndex: 0, explanation: 'Changing the sign changes whether positive input tends to increase or decrease the weighted sum.' },
+  { id: 'neu-15', kind: 'mcq', text: 'Which is the best interpretation of “inspired by the brain”?', options: ['The units are simplified mathematical abstractions, not realistic brain cells.', 'Every network reproduces biological learning exactly.', 'Each weight corresponds to one neuron in a human brain.', 'The network must be conscious.'], correctIndex: 0, explanation: 'Artificial neurons are engineering abstractions that share a loose analogy with biological signaling.' },
+]} />
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Neurons and Multilayer Networks"
+  oneLiner="A neural network composes weighted sums, biases, and nonlinear activations to turn inputs into useful predictions."
+  takeaways={[
+    'A neuron computes z = wᵀx + b, then applies an activation φ(z).',
+    'Hidden layers learn intermediate representations from combinations of inputs.',
+    'Nonlinear activations give a deep network more expressive power than one linear map.',
+    'A single threshold perceptron cannot solve a non-linearly separable pattern such as XOR.',
+  ]}
+  commonTrap="Assuming that adding more linear layers creates a nonlinear model. Without nonlinear activations, the layers still combine into one linear transformation."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="perceptron-and-mlp"
+  topicTitle="Neurons and Multilayer Networks"
+  referenceChecklist={[
+    'Distinguished a weight, bias, pre-activation, and activation.',
+    'Explained why hidden layers combine input features.',
+    'Explained why nonlinear activations matter.',
+    'Described the limitation of a single perceptron with XOR.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection githubPath="mltheta/resources/deep-learning/neural-network-basics/perceptron-and-mlp" items={[]} />
+
+</Section>

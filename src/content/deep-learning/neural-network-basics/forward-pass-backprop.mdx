@@ -1,0 +1,172 @@
+import { Quiz } from '@/components/quiz/Quiz';
+import { Section, Callout, Analogy, Formula, SymbolTable, Divider } from '@/components/subchapter/SubchapterBlocks';
+import { ForwardBackwardPassFigure } from '@/components/figures/ForwardBackwardPassFigure';
+import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
+import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
+import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
+
+export const metadata = {
+  title: 'Forward Pass and Backpropagation',
+  description: 'Trace a prediction through a neural network and use the chain rule to send error signals backward for learning.',
+  keywords: ['backpropagation', 'chain rule', 'error signal', 'gradient', 'weight update', 'automatic differentiation'],
+};
+
+<Section label="What is it?">
+
+Training a neural network has two complementary calculations. The **forward pass** uses the current parameters to produce a prediction and measure its loss. **Backpropagation** applies the chain rule to compute how each parameter contributed to that loss. An optimizer then uses those gradients to update the parameters.
+
+| Step | What flows through the network? | Result |
+| --- | --- | --- |
+| Forward | Inputs, weighted sums, activations | A prediction and loss |
+| Backward | Derivatives of loss, from output toward inputs | A gradient for every weight and bias |
+| Update | Parameters and their gradients | A new parameter setting to test |
+
+Backpropagation is an efficient way to evaluate derivatives in a computation graph. It does not itself choose the learning rate or update weights; those are optimizer decisions made after the gradients are available.
+
+</Section>
+
+<Divider />
+
+<Section label="Why we need it">
+
+- **Many parameters:** a network may have millions of weights; backprop computes their loss gradients with a cost comparable to a small number of forward passes.
+- **Credit assignment:** the chain rule traces how an early weight affects a later prediction, so learning can adjust each connection in a useful direction.
+- **Reliable optimization:** gradients let optimizers such as stochastic gradient descent or Adam choose parameter updates systematically.
+- **Reusable computation:** the same derivative rules work for many differentiable layers, losses, and network shapes.
+
+Changing one parameter at a time and measuring the loss would require many extra forward passes. Backprop reuses intermediate activations and local derivatives so that every parameter receives a gradient efficiently.
+
+</Section>
+
+<Divider />
+
+<Section label="Explained in detail">
+
+<ForwardBackwardPassFigure />
+
+First, follow the forward view. Each layer calculates its pre-activations and activations. The output is compared with the target to calculate the loss. In the figure, a small two-hidden-unit network uses sigmoid activations and squared error; changing the inputs or weights changes the prediction and loss.
+
+Next, switch the figure to **Show backward gradients**. The output error becomes an error signal, often written $\delta$. The chain rule multiplies this local signal by the derivatives along each path back through the network. A weight gradient is the signal at its destination multiplied by the activation at its source.
+
+<Analogy>
+Imagine checking a chain of gears after the final dial misses its target. Backprop traces the effect backward through each gear. A gear matters more when changing it would strongly move the final dial, and less when the path dampens its effect.
+</Analogy>
+
+For a single output with sigmoid activation and squared error, the output signal is $\delta^{(L)} = (\hat{y}-y)\sigma'(z^{(L)})$. At a hidden unit $j$, its signal is its activation derivative times the weighted sum of the next layer's signals. These are applications of the chain rule: each local derivative scales the downstream effect.
+
+Once gradients are computed, gradient descent updates a parameter in the opposite direction of its gradient: $w \leftarrow w - \eta\,\partial L/\partial w$. The minus sign moves toward smaller loss locally; the learning rate $\eta$ sets the step size. The next forward pass checks the new parameters.
+
+<Callout kind="tip">
+Backpropagation computes derivatives for the current batch and current parameter values. The optimizer performs the update afterward. Keeping these steps separate helps explain what the gradient means and what the learning rate controls.
+</Callout>
+
+<Callout kind="warning">
+If an activation is saturated, its derivative can be close to zero. Multiplying many small derivatives through deep paths may make early-layer gradients tiny. This is one reason initialization, activation choice, normalization, and residual connections matter.
+</Callout>
+
+Gradients are local sensitivity measurements, not guaranteed improvements for a large step. A step that is too large can increase the loss, and a flat region can produce a small gradient even when the model is not useful. Training checks loss over repeated mini-batches and adjusts the optimization process accordingly.
+
+</Section>
+
+<Divider />
+
+<Section label="What to try">
+
+1. In **Balanced**, record the prediction and loss, then switch views. The output error signal depends on the target and prediction.
+2. Change only the target. The forward activations do not change, but the gradients do because the loss has changed.
+3. Change $w_{11}$ and inspect $\partial L/\partial w_{11}$. The weight gradient combines the hidden-unit signal with its source input.
+4. Try **Saturated**. Compare the output error with the hidden-layer signals to see how a small sigmoid derivative can reduce a gradient.
+5. Choose **Opposing inputs** and move one input slider through zero. Follow how changing one path affects the prediction even while the other input remains fixed.
+
+</Section>
+
+<Divider />
+
+<Section label="Notes & Formula">
+
+The output loss for one example in the figure is half the squared error:
+
+<Formula label="Squared error">$L = \frac{1}{2}(\hat{y}-y)^2$</Formula>
+
+For a sigmoid output, the output error signal and a weight gradient are:
+
+<Formula label="Output signal and weight gradient">$\delta^{(L)} = (\hat{y}-y)\sigma'(z^{(L)}), \qquad \frac{\partial L}{\partial w_{ji}^{(\ell)}} = \delta_j^{(\ell)} a_i^{(\ell-1)}$</Formula>
+
+For a hidden layer, the signal is the local activation derivative times the weighted signals from the next layer. A gradient-descent step then uses the calculated gradient:
+
+<Formula label="Hidden signal and gradient step">$\delta_j^{(\ell)} = \phi'(z_j^{(\ell)})\sum_k w_{kj}^{(\ell+1)}\delta_k^{(\ell+1)}, \qquad w \leftarrow w - \eta\frac{\partial L}{\partial w}$</Formula>
+
+<SymbolTable rows={[
+  { symbol: 'L', meaning: 'Loss for the current example or batch.' },
+  { symbol: 'y', meaning: 'Target value; ŷ is the network prediction.' },
+  { symbol: 'zⱼ⁽ˡ⁾', meaning: 'Pre-activation at unit j in layer ℓ.' },
+  { symbol: 'aᵢ⁽ˡ⁻¹⁾', meaning: 'Activation from the source unit in the previous layer.' },
+  { symbol: 'δⱼ⁽ˡ⁾', meaning: 'Derivative of loss with respect to zⱼ⁽ˡ⁾; the local backward error signal.' },
+  { symbol: 'wⱼᵢ⁽ˡ⁾', meaning: 'Weight from previous-layer unit i to current-layer unit j.' },
+  { symbol: 'φ′', meaning: 'Derivative of the activation function.' },
+  { symbol: 'η', meaning: 'Learning rate used by gradient descent to scale an update.' },
+]} />
+
+</Section>
+
+<Divider />
+
+<Section label="Quiz">
+
+<Quiz questions={[
+  { id: 'bp-01', kind: 'mcq', text: 'What does the forward pass calculate?', options: ['A prediction and, when a target is available, a loss.', 'Only the derivatives of all weights.', 'A random update direction.', 'The order of the training examples.'], correctIndex: 0, explanation: 'The forward pass evaluates the network with its current parameters to produce activations and an output.' },
+  { id: 'bp-02', kind: 'mcq', text: 'What is backpropagation primarily used to compute?', options: ['Gradients of the loss with respect to parameters.', 'The best learning rate without data.', 'A new set of training labels.', 'The number of hidden layers.'], correctIndex: 0, explanation: 'Backprop uses the chain rule to efficiently compute parameter derivatives.' },
+  { id: 'bp-03', kind: 'mcq', text: 'Which mathematical rule makes backpropagation work?', options: ['The chain rule.', 'The Pythagorean theorem.', 'Bayes’ rule only.', 'The central limit theorem.'], correctIndex: 0, explanation: 'A network composes functions, and the chain rule differentiates a composition.' },
+  { id: 'bp-04', kind: 'mcq', text: 'Does backpropagation itself update the weights?', options: ['No; it computes gradients, then an optimizer uses them to update weights.', 'Yes; it always sets every weight to zero.', 'Yes; it picks a random value for each weight.', 'No; it only computes predictions.'], correctIndex: 0, explanation: 'Gradient calculation and optimizer updates are separate steps.' },
+  { id: 'bp-05', kind: 'mcq', text: 'For gradient descent, which direction is a parameter moved?', options: ['Opposite the gradient for a sufficiently small step.', 'Always toward a larger numeric value.', 'In the direction of the gradient.', 'Toward zero regardless of the gradient.'], correctIndex: 0, explanation: 'The negative gradient is the local direction of steepest decrease in loss.' },
+  { id: 'bp-06', kind: 'mcq', text: 'What does the learning rate control?', options: ['The size of the optimizer’s parameter step.', 'The number of output classes.', 'The target label.', 'The number of derivatives in the chain rule.'], correctIndex: 0, explanation: 'The learning rate scales the gradient step.' },
+  { id: 'bp-07', kind: 'mcq', text: 'For a connection weight, what factors form its gradient in a standard layer?', options: ['The destination unit’s error signal and the source unit’s activation.', 'Only the layer number.', 'The target multiplied by the batch size.', 'The prediction divided by the learning rate.'], correctIndex: 0, explanation: 'The derivative of a weighted sum with respect to that weight is the source activation; the chain rule multiplies it by the destination error signal.' },
+  { id: 'bp-08', kind: 'mcq', text: 'Why can gradients become tiny in early layers of a deep sigmoid network?', options: ['Many small activation derivatives can be multiplied along the path.', 'The chain rule removes all hidden-layer terms.', 'Weights are always integers.', 'The loss is always zero at the input.'], correctIndex: 0, explanation: 'Repeated multiplication by derivatives below one can shrink the signal, causing vanishing gradients.' },
+  { id: 'bp-09', kind: 'mcq', text: 'If the target changes while inputs and weights stay fixed, which is expected?', options: ['Forward activations stay the same, but loss and gradients can change.', 'All weights change before a backward pass.', 'The hidden-layer structure changes.', 'The prediction must equal the new target.'], correctIndex: 0, explanation: 'Activations depend on inputs and parameters; the loss and its derivatives also depend on the target.' },
+  { id: 'bp-10', kind: 'mcq', text: 'What does a gradient describe?', options: ['Local sensitivity of the loss to a parameter.', 'The absolute quality of a model on every dataset.', 'The number of parameters in the network.', 'The direction of data flow in a forward pass.'], correctIndex: 0, explanation: 'A partial derivative measures how loss changes locally as one parameter changes.' },
+  { id: 'bp-11', kind: 'mcq', text: 'What can happen if the learning rate is much too large?', options: ['An update can overshoot and increase the loss.', 'Backprop becomes mathematically invalid.', 'The target becomes a weight.', 'The network stops using its activations.'], correctIndex: 0, explanation: 'A gradient is local; a large step may move past a lower-loss region.' },
+  { id: 'bp-12', kind: 'mcq', text: 'Why is backprop more efficient than finite-difference checking every parameter?', options: ['It reuses intermediate activations and local derivatives.', 'It does not need a forward pass.', 'It evaluates only one parameter.', 'It guesses the derivatives from labels.'], correctIndex: 0, explanation: 'The computation graph lets the chain rule reuse work across many parameter gradients.' },
+  { id: 'bp-13', kind: 'mcq', text: 'What does an output error signal δ commonly represent?', options: ['The derivative of loss with respect to the output unit’s pre-activation.', 'The difference between layer widths.', 'The learning rate of the output layer.', 'A training example that was discarded.'], correctIndex: 0, explanation: 'The delta notation usually denotes dL/dz for a unit.' },
+  { id: 'bp-14', kind: 'mcq', text: 'During the backward calculation, in what direction does information move?', options: ['From the output toward earlier layers.', 'From the input to the output only.', 'From the optimizer to the labels.', 'In no consistent direction.'], correctIndex: 0, explanation: 'Backprop propagates derivatives from the loss/output back through earlier computations.' },
+  { id: 'bp-15', kind: 'mcq', text: 'If the current gradient is small, what can we conclude?', options: ['The loss is locally insensitive to that parameter at the current point; it does not prove the model is good.', 'The model has zero error on every example.', 'The parameter is irrelevant for all possible inputs.', 'A larger learning rate will always solve the problem.'], correctIndex: 0, explanation: 'A small gradient is a local sensitivity statement, not a global guarantee of model quality.' },
+]} />
+
+</Section>
+
+<Divider />
+
+<Section label="Teach & Solidify">
+
+<TeachThisCard
+  topic="Forward Pass and Backpropagation"
+  oneLiner="A forward pass produces a prediction and loss; backpropagation uses the chain rule to compute how every parameter affected that loss."
+  takeaways={[
+    'Forward computation moves inputs and activations from earlier layers toward the output.',
+    'Backpropagation propagates derivatives from the loss back toward earlier computations.',
+    'A weight gradient combines the source activation with the destination error signal.',
+    'An optimizer applies a step using gradients; the learning rate controls its size.',
+  ]}
+  commonTrap="Saying that backpropagation updates weights. Backprop computes derivatives; the optimizer applies the parameter update afterward."
+/>
+
+<ExplainInOwnWords
+  subchapterSlug="forward-pass-backprop"
+  topicTitle="Forward Pass and Backpropagation"
+  referenceChecklist={[
+    'Explained the forward pass, prediction, and loss.',
+    'Used the chain rule to describe backward error signals.',
+    'Explained how a weight gradient combines a source activation and destination signal.',
+    'Distinguished gradient calculation from the optimizer update.',
+    'Described how saturation can contribute to vanishing gradients.',
+  ]}
+/>
+
+</Section>
+
+<Divider />
+
+<Section label="Resources & GitHub">
+
+<ResourcesSection githubPath="mltheta/resources/deep-learning/neural-network-basics/forward-pass-backprop" items={[]} />
+
+</Section>
