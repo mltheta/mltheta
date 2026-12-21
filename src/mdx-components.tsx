@@ -3,10 +3,54 @@ import React from 'react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { ResponsiveTable } from '@/components/common/ResponsiveTable';
 
+function cleanMathTex(inner: string): string {
+  return inner
+    .replace(/\\times/g, '×')
+    .replace(/\\to/g, '→')
+    .replace(/\\(?:mathbf|boldsymbol|mathrm|text|mathcal|hat|bar|tilde|vec)\{([^}]*)\}/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/\\([%$&#_{}|])/g, '$1')
+    .replace(/[{}^_]/g, '');
+}
+
+function findKatexAnnotation(node: React.ReactNode): string | null {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findKatexAnnotation(child);
+      if (found !== null) return found;
+    }
+    return null;
+  }
+  if (React.isValidElement<{ children?: React.ReactNode; encoding?: string }>(node)) {
+    if (node.type === 'annotation') {
+      return extractPlainText(node.props.children);
+    }
+    return findKatexAnnotation(node.props.children);
+  }
+  return null;
+}
+
+function extractPlainText(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractPlainText).join('');
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return extractPlainText(node.props.children);
+  }
+  return '';
+}
+
 function extractReactText(node: React.ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
   if (Array.isArray(node)) return node.map(extractReactText).join('');
-  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+  if (React.isValidElement<{ children?: React.ReactNode; className?: string }>(node)) {
+    const className = typeof node.props.className === 'string' ? node.props.className : '';
+    if (/\bkatex\b/.test(className)) {
+      const tex = findKatexAnnotation(node.props.children);
+      if (tex !== null) return cleanMathTex(tex);
+    }
+    if (/\bkatex-mathml\b/.test(className)) {
+      return '';
+    }
     return extractReactText(node.props.children);
   }
   return '';
@@ -15,7 +59,7 @@ function extractReactText(node: React.ReactNode): string {
 function slugifyHeading(text: string): string {
   return text
     .toLowerCase()
-    .replace(/['"`]/g, '')
+    .replace(/['"`‘’“”]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }

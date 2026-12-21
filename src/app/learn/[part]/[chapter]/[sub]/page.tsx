@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { toc } from '@/lib/toc';
 import { notFound } from 'next/navigation';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 import { FeedbackBar } from '@/components/subchapter/FeedbackBar';
 import { CompletionToggle } from '@/components/subchapter/CompletionToggle';
 import { PlanTopicBar } from '@/components/subchapter/PlanTopicBar';
+import { LessonSearchNavigator } from '@/components/subchapter/LessonSearchNavigator';
 import { getTopicFiles } from '@/lib/topicFiles';
 import { TopicResourceFiles } from '@/components/subchapter/TopicResourceFiles';
 
@@ -115,7 +117,10 @@ export default async function SubchapterPage({
 
       {/* MDX Content or Student Preparation Card */}
       {Content ? (
-        <div className="prose prose-slate max-w-none">
+        <div className="prose prose-slate max-w-none" data-lesson-content="true">
+          <Suspense fallback={null}>
+            <LessonSearchNavigator />
+          </Suspense>
           <Content />
           <CompletionToggle slug={subSlug} />
         </div>

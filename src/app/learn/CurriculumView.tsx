@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { toc } from '@/lib/toc';
-import { matchesTopicSearch } from '@/lib/searchIndex';
+import { buildTopicSearchHref, matchesTopicSearch } from '@/lib/searchIndex';
 import { useCompletedSlugs } from '@/lib/progress';
 import { getCanonicalPlanId } from '@/lib/planner';
 import { useAppState } from '@/components/layout/AppStateContext';
@@ -111,7 +111,7 @@ export function CurriculumView() {
                   ? `Covers: ${inner.label}`
                   : inner.label
                 : undefined,
-              href: inner?.anchor ? `${base}#${inner.anchor}` : base,
+              href: buildTopicSearchHref(base, inner, q),
             };
           });
 

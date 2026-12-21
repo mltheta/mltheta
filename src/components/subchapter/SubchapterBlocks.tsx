@@ -13,9 +13,18 @@ interface SectionProps {
   children: React.ReactNode;
 }
 
+function slugifySectionLabel(label: string): string {
+  return label
+    .toLowerCase()
+    .replace(/['"`‘’“”]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function Section({ id, label, className, children }: SectionProps) {
+  const computedId = id || (label ? `section-${slugifySectionLabel(label)}` : undefined);
   return (
-    <section id={id} className={cn('mb-10', className)}>
+    <section id={computedId} className={cn('mb-10 scroll-mt-20', className)}>
       {label && (
         <p className="text-xs font-bold uppercase tracking-widest text-brand-500 dark:text-[#7aa2ff] mb-3">
           {label}

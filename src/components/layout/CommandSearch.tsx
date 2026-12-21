@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, ArrowRight, FlaskConical, BookOpen } from 'lucide-react';
 import { toc } from '@/lib/toc';
-import { matchesTopicSearch } from '@/lib/searchIndex';
+import {
+  buildTopicSearchHref,
+  matchesTopicSearch,
+  notifyLessonSearchNavigate,
+} from '@/lib/searchIndex';
 import { SIMULATIONS } from '@/lib/simulations';
 
 interface SearchResult {
@@ -88,7 +92,7 @@ export function CommandSearch({ isDark }: { isDark: boolean }) {
               subtitle: inner
                 ? `${chap.title} · ${inner.label}`
                 : `${part.title} · ${chap.title}`,
-              href: inner?.anchor ? `${base}#${inner.anchor}` : base,
+              href: buildTopicSearchHref(base, inner, q),
               kind: 'lesson',
               live: Boolean(sub.done),
             });
@@ -102,6 +106,7 @@ export function CommandSearch({ isDark }: { isDark: boolean }) {
 
   const navigate = (href: string) => {
     setOpen(false);
+    notifyLessonSearchNavigate(href);
     router.push(href);
   };
 

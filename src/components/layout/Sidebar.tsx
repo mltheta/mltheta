@@ -26,7 +26,11 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { isFullBleedRoute } from '@/components/layout/MainContent';
 import { toc } from '@/lib/toc';
-import { matchesTopicSearch } from '@/lib/searchIndex';
+import {
+  buildTopicSearchHref,
+  matchesTopicSearch,
+  notifyLessonSearchNavigate,
+} from '@/lib/searchIndex';
 import { useMobileNav } from '@/components/layout/MobileNavContext';
 import { useAppState } from '@/components/layout/AppStateContext';
 import { GITHUB_ORG_URL } from '@/lib/concepts';
@@ -542,13 +546,16 @@ export function Sidebar() {
                                     const basePath = `/learn/${part.slug}/${chapter.slug}/${sub.slug}`;
                                     const isActive = pathname === basePath;
                                     const inner = query ? match.innerMatch : null;
-                                    const href = inner?.anchor ? `${basePath}#${inner.anchor}` : basePath;
+                                    const href = buildTopicSearchHref(basePath, inner, query);
 
                                     return (
                                       <Link
                                         key={sub.slug}
                                         href={href}
-                                        onClick={close}
+                                        onClick={() => {
+                                          if (inner) notifyLessonSearchNavigate(href);
+                                          close();
+                                        }}
                                         className={`flex items-start gap-2 px-2.5 py-1.5 text-xs rounded-lg transition-colors group ${
                                           isActive
                                             ? 'bg-brand-50 dark:bg-[#1a2238] text-brand-700 dark:text-[#7aa2ff] font-semibold border border-brand-200/90 dark:border-[#2c385c] shadow-2xs'
