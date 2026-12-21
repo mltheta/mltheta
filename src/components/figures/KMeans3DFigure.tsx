@@ -168,11 +168,24 @@ export function KMeans3DFigure() {
   const [trails, setTrails] = useState<Vec3[][]>(() =>
     buildInitialCentroids('three-blobs', 3, 0).map((c) => [c])
   );
-  const [assignments, setAssignments] = useState<number[]>(() =>
-    new Array(generateClusterDataset('three-blobs').length).fill(-1)
-  );
+  const [assignments, setAssignments] = useState<number[]>(() => {
+    const pts = generateClusterDataset('three-blobs');
+    const initC = buildInitialCentroids('three-blobs', 3, 0);
+    return pts.map((p) => {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let c = 0; c < initC.length; c++) {
+        const d = distSq(p, initC[c]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = c;
+        }
+      }
+      return bestIdx;
+    });
+  });
   const [iteration, setIteration] = useState<number>(0);
-  const [phase, setPhase] = useState<StepPhase>('init');
+  const [phase, setPhase] = useState<StepPhase>('assigned');
 
   const dynamicGroupRef = useRef<THREE.Group | null>(null);
 

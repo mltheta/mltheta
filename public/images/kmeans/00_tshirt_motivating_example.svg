@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="100%" height="auto" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="840" height="300" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="420" y="28" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a">Motivating Example: Discovering S, M, L T-Shirt Sizes Without Labels</text>
+
+  <defs>
+    <marker id="ts-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Panel 1: Raw unlabeled data -->
+  <g transform="translate(22, 48)">
+    <rect width="244" height="208" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="122" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">1. Raw Shopper Data</text>
+    <text x="122" y="37" text-anchor="middle" font-size="10" fill="#64748b">No S / M / L labels exist yet!</text>
+
+    <!-- Axes -->
+    <line x1="36" y1="176" x2="222" y2="176" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="36" y1="50" x2="36" y2="176" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="129" y="196" text-anchor="middle" font-size="10" fill="#475569">Height (cm)</text>
+    <text x="17" y="114" text-anchor="middle" font-size="10" fill="#475569" transform="rotate(-90 17 114)">Weight (kg)</text>
+
+    <!-- Unlabeled gray dots in 3 natural clusters -->
+    <circle cx="62" cy="154" r="5" fill="#64748b"/>
+    <circle cx="74" cy="146" r="5" fill="#64748b"/>
+    <circle cx="68" cy="160" r="5" fill="#64748b"/>
+    <circle cx="80" cy="152" r="5" fill="#64748b"/>
+
+    <circle cx="122" cy="116" r="5" fill="#64748b"/>
+    <circle cx="134" cy="108" r="5" fill="#64748b"/>
+    <circle cx="140" cy="118" r="5" fill="#64748b"/>
+    <circle cx="128" cy="124" r="5" fill="#64748b"/>
+
+    <circle cx="182" cy="76" r="5" fill="#64748b"/>
+    <circle cx="196" cy="68" r="5" fill="#64748b"/>
+    <circle cx="204" cy="78" r="5" fill="#64748b"/>
+    <circle cx="190" cy="84" r="5" fill="#64748b"/>
+  </g>
+
+  <path d="M 270 152 L 292 152" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ts-arrow)"/>
+
+  <!-- Panel 2: k-Means groups shoppers around 3 centers -->
+  <g transform="translate(298, 48)">
+    <rect width="244" height="208" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="122" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">2. k-Means Finds 3 Centers</text>
+    <text x="122" y="37" text-anchor="middle" font-size="10" fill="#64748b">Nearest center → slide to group mean</text>
+
+    <line x1="36" y1="176" x2="222" y2="176" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="36" y1="50" x2="36" y2="176" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="129" y="196" text-anchor="middle" font-size="10" fill="#475569">Height (cm)</text>
+
+    <!-- Soft halos -->
+    <circle cx="71" cy="153" r="24" fill="#4f46e5" fill-opacity="0.10" stroke="#4f46e5" stroke-dasharray="3,3" stroke-width="1.2"/>
+    <circle cx="131" cy="116" r="24" fill="#ea580c" fill-opacity="0.10" stroke="#ea580c" stroke-dasharray="3,3" stroke-width="1.2"/>
+    <circle cx="193" cy="76" r="24" fill="#059669" fill-opacity="0.10" stroke="#059669" stroke-dasharray="3,3" stroke-width="1.2"/>
+
+    <!-- Cluster 1 (Small) -->
+    <circle cx="62" cy="154" r="4.8" fill="#4f46e5"/>
+    <circle cx="74" cy="146" r="4.8" fill="#4f46e5"/>
+    <circle cx="68" cy="160" r="4.8" fill="#4f46e5"/>
+    <circle cx="80" cy="152" r="4.8" fill="#4f46e5"/>
+    <polygon points="71,145 77,153 71,161 65,153" fill="#4f46e5" stroke="#ffffff" stroke-width="1.8"/>
+
+    <!-- Cluster 2 (Medium) -->
+    <circle cx="122" cy="116" r="4.8" fill="#ea580c"/>
+    <circle cx="134" cy="108" r="4.8" fill="#ea580c"/>
+    <circle cx="140" cy="118" r="4.8" fill="#ea580c"/>
+    <circle cx="128" cy="124" r="4.8" fill="#ea580c"/>
+    <polygon points="131,108 137,116 131,124 125,116" fill="#ea580c" stroke="#ffffff" stroke-width="1.8"/>
+
+    <!-- Cluster 3 (Large) -->
+    <circle cx="182" cy="76" r="4.8" fill="#059669"/>
+    <circle cx="196" cy="68" r="4.8" fill="#059669"/>
+    <circle cx="204" cy="78" r="4.8" fill="#059669"/>
+    <circle cx="190" cy="84" r="4.8" fill="#059669"/>
+    <polygon points="193,68 199,76 193,84 187,76" fill="#059669" stroke="#ffffff" stroke-width="1.8"/>
+  </g>
+
+  <path d="M 546 152 L 568 152" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ts-arrow)"/>
+
+  <!-- Panel 3: Actionable Sizes -->
+  <g transform="translate(574, 48)">
+    <rect width="244" height="208" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="122" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">3. Ready to Manufacture!</text>
+    <text x="122" y="37" text-anchor="middle" font-size="10" fill="#64748b">Each centroid = 1 standard T-shirt size</text>
+
+    <!-- Size S card -->
+    <rect x="16" y="54" width="212" height="42" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+    <text x="32" y="73" font-size="12" font-weight="700" fill="#3730a3">Small (S) — Center μ₁</text>
+    <text x="32" y="88" font-size="10.5" fill="#4338ca">Avg: 158 cm, 52 kg</text>
+
+    <!-- Size M card -->
+    <rect x="16" y="104" width="212" height="42" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="32" y="123" font-size="12" font-weight="700" fill="#9a3412">Medium (M) — Center μ₂</text>
+    <text x="32" y="138" font-size="10.5" fill="#c2410c">Avg: 173 cm, 70 kg</text>
+
+    <!-- Size L card -->
+    <rect x="16" y="154" width="212" height="42" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="32" y="173" font-size="12" font-weight="700" fill="#065f46">Large (L) — Center μ₃</text>
+    <text x="32" y="188" font-size="10.5" fill="#047857">Avg: 187 cm, 86 kg</text>
+  </g>
+
+  <text x="420" y="282" text-anchor="middle" font-size="11.5" fill="#475569">Because shoppers arrive without size labels, k-Means discovers the 3 best-fitting size centers automatically from Height &amp; Weight.</text>
+</svg>

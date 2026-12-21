@@ -1345,39 +1345,63 @@
   },
   "kmeans": {
     "title": "k-Means Clustering",
-    "description": "Master k-Means Clustering from scratch: WCSS / inertia objective, Lloyd’s algorithm, Voronoi partitions, k-means++ initialization, the Elbow Method, and Silhouette score.",
+    "description": "A visual, beginner-friendly guide to k-Means Clustering: motivating T-shirt sizing example, interactive 2D & 3D playgrounds, Lloyd’s algorithm, WCSS derivation, k-means++, Elbow Method, and Silhouette score.",
     "headings": [
+      {
+        "text": "A Motivating Example: Designing T-Shirt Sizes (S, M, L)",
+        "id": "a-motivating-example-designing-t-shirt-sizes-s-m-l"
+      },
       {
         "text": "Supervised Classification vs. Unsupervised k-Means",
         "id": "supervised-classification-vs-unsupervised-k-means"
       },
       {
-        "text": "1. Interactive 3D Simulation: Lloyd's Algorithm in Action",
-        "id": "1-interactive-3d-simulation-lloyds-algorithm-in-action"
+        "text": "1. See It First in 2D: Grouping Our T-Shirt Shoppers",
+        "id": "1-see-it-first-in-2d-grouping-our-t-shirt-shoppers"
       },
       {
-        "text": "2. The Objective Function: Inertia (WCSS)",
-        "id": "2-the-objective-function-inertia-wcss"
+        "text": "2. Walkthrough By Hand: Our 9 T-Shirt Shoppers (k = 3)",
+        "id": "2-walkthrough-by-hand-our-9-t-shirt-shoppers-k-3"
       },
       {
-        "text": "3. Lloyd's Algorithm (Step-by-Step)",
-        "id": "3-lloyds-algorithm-step-by-step"
+        "text": "Step 1 — Measure Distance & Assign Each Shopper",
+        "id": "step-1-measure-distance-assign-each-shopper"
       },
       {
-        "text": "Worked 1D Example (k = 2)",
-        "id": "worked-1d-example-k-2"
+        "text": "Step 2 — Slide Each Star to Its Group's Average (Mean)",
+        "id": "step-2-slide-each-star-to-its-groups-average-mean"
       },
       {
-        "text": "4. Local Optima & k-means++ Initialization",
-        "id": "4-local-optima-k-means-initialization"
+        "text": "3. The 2-Step Dance Formally: Lloyd's Algorithm",
+        "id": "3-the-2-step-dance-formally-lloyds-algorithm"
       },
       {
-        "text": "5. Choosing k: Elbow Method & Silhouette Score",
-        "id": "5-choosing-k-elbow-method-silhouette-score"
+        "text": "4. How Does k-Means Keep Score? Inertia (WCSS)",
+        "id": "4-how-does-k-means-keep-score-inertia-wcss"
       },
       {
-        "text": "6. Practical Scaling, Limitations & scikit-learn",
-        "id": "6-practical-scaling-limitations-scikit-learn"
+        "text": "5. Beyond 2 Features: Seeing k-Means in 3D",
+        "id": "5-beyond-2-features-seeing-k-means-in-3d"
+      },
+      {
+        "text": "6. Four Classic Beginner Traps (and How to Fix Them)",
+        "id": "6-four-classic-beginner-traps-and-how-to-fix-them"
+      },
+      {
+        "text": "Trap 1: Unlucky Starting Centers & k-means++",
+        "id": "trap-1-unlucky-starting-centers-k-means"
+      },
+      {
+        "text": "Trap 2: How Do We Pick k? (Elbow Method & Silhouette Score)",
+        "id": "trap-2-how-do-we-pick-k-elbow-method-silhouette-score"
+      },
+      {
+        "text": "Trap 3: Forgetting to Scale Features",
+        "id": "trap-3-forgetting-to-scale-features"
+      },
+      {
+        "text": "Trap 4: Non-Round Shapes & Outliers",
+        "id": "trap-4-non-round-shapes-outliers"
       }
     ],
     "keywords": [
@@ -1390,37 +1414,107 @@
       "elbow method",
       "silhouette score",
       "unsupervised clustering",
+      "customer segmentation",
       "k-Means Clustering",
       "unsupervised",
-      "k distinct, non-overlapping clusters",
+      "k tight, non-overlapping groups (clusters)",
       "centroid",
+      "Height",
+      "Weight",
+      "Small",
+      "Medium",
+      "Large",
+      "no label column",
+      "k = 3 standard sizes",
+      "center (average Height & Weight)",
       "Training labels",
       "Goal",
-      "Cluster shape",
-      "Evaluation",
-      "Customer & User Segmentation",
-      "Image Compression & Color Quantization",
-      "Anomaly & Prototype Discovery",
-      "Feature Engineering",
+      "Group shape",
+      "How we score it",
+      "Product Sizing & Merchandising",
+      "Customer & Learner Segmentation",
+      "Image Compression (Color Quantization)",
+      "Data Exploration & Feature Engineering",
+      "2D k-Means Playground",
+      "), and the",
       "Step",
-      "Play",
-      "Assigning Points",
-      "Moving Centroids",
-      "Inertia (WCSS)",
-      "Within-Cluster Sum of Squares (WCSS)",
-      "Inertia",
-      "Initialize",
-      "Assignment Step (E-step)",
-      "Voronoi cells",
-      "Update Step (M-step)",
-      "Repeat",
-      "Round 1 Assign",
-      "Round 1 Update",
-      "Round 2 Assign",
-      "Round 2 Update",
-      "Round 3 Assign",
-      "Converged",
-      "non-convex"
+      "click any dot",
+      "drag any star or dot",
+      "Start 1",
+      "Start 2",
+      "Start 3",
+      "Tariq",
+      "Group 1"
+    ]
+  },
+  "forward-pass-backprop": {
+    "title": "Forward Pass and Backpropagation",
+    "description": "Trace a prediction through a neural network and use the chain rule to send error signals backward for learning.",
+    "headings": [],
+    "keywords": [
+      "backpropagation",
+      "chain rule",
+      "error signal",
+      "gradient",
+      "weight update",
+      "automatic differentiation",
+      "forward pass",
+      "Backpropagation",
+      "Many parameters",
+      "Credit assignment",
+      "Reliable optimization",
+      "Reusable computation",
+      "Show backward gradients",
+      "Balanced",
+      "Saturated",
+      "Opposing inputs",
+      "Squared error",
+      "Output signal and weight gradient",
+      "Hidden signal and gradient step",
+      "Loss for the current example or batch.",
+      "Target value; ŷ is the network prediction.",
+      "Pre-activation at unit j in layer ℓ.",
+      "Activation from the source unit in the previous layer.",
+      "Derivative of loss with respect to zⱼ⁽ˡ⁾; the local backward error signal.",
+      "Weight from previous-layer unit i to current-layer unit j.",
+      "Derivative of the activation function.",
+      "Learning rate used by gradient descent to scale an update."
+    ]
+  },
+  "perceptron-and-mlp": {
+    "title": "Neurons and Multilayer Networks",
+    "description": "Build intuition for artificial neurons, activation functions, and the layers that make a neural network expressive.",
+    "headings": [],
+    "keywords": [
+      "artificial neuron",
+      "perceptron",
+      "multilayer perceptron",
+      "MLP",
+      "weighted sum",
+      "neural network layers",
+      "neuron",
+      "activation function",
+      "Combine evidence",
+      "Represent nonlinear patterns",
+      "Learn useful intermediate features",
+      "Scale from one unit to many",
+      "pre-activation",
+      "input layer",
+      "hidden layer",
+      "output layer",
+      "Balanced",
+      "Saturated",
+      "One neuron",
+      "Sigmoid",
+      "One layer",
+      "Input feature i supplied to a neuron.",
+      "Weight from input i to neuron j; its sign and magnitude affect the contribution.",
+      "Bias for neuron j, an adjustable offset independent of the inputs.",
+      "Pre-activation: the weighted sum plus bias before applying φ.",
+      "Activation, or output, of neuron j after applying φ.",
+      "Activation function, such as sigmoid, tanh, or ReLU.",
+      "Matrix of weights connecting layer ℓ − 1 to layer ℓ.",
+      "Layer index; ℓ = 0 denotes the input representation."
     ]
   },
   "gradient-descent": {
@@ -3460,76 +3554,6 @@
       "Figure-Level vs. Axes-Level Functions",
       "Axes-level",
       "Figure-level"
-    ]
-  },
-  "perceptron-and-mlp": {
-    "title": "Neurons and Multilayer Networks",
-    "description": "Build intuition for artificial neurons, activation functions, and the layers that make a neural network expressive.",
-    "headings": [],
-    "keywords": [
-      "artificial neuron",
-      "perceptron",
-      "multilayer perceptron",
-      "MLP",
-      "weighted sum",
-      "neural network layers",
-      "neuron",
-      "activation function",
-      "Combine evidence",
-      "Represent nonlinear patterns",
-      "Learn useful intermediate features",
-      "Scale from one unit to many",
-      "pre-activation",
-      "input layer",
-      "hidden layer",
-      "output layer",
-      "Balanced",
-      "Saturated",
-      "One neuron",
-      "Sigmoid",
-      "One layer",
-      "Input feature i supplied to a neuron.",
-      "Weight from input i to neuron j; its sign and magnitude affect the contribution.",
-      "Bias for neuron j, an adjustable offset independent of the inputs.",
-      "Pre-activation: the weighted sum plus bias before applying φ.",
-      "Activation, or output, of neuron j after applying φ.",
-      "Activation function, such as sigmoid, tanh, or ReLU.",
-      "Matrix of weights connecting layer ℓ − 1 to layer ℓ.",
-      "Layer index; ℓ = 0 denotes the input representation."
-    ]
-  },
-  "forward-pass-backprop": {
-    "title": "Forward Pass and Backpropagation",
-    "description": "Trace a prediction through a neural network and use the chain rule to send error signals backward for learning.",
-    "headings": [],
-    "keywords": [
-      "backpropagation",
-      "chain rule",
-      "error signal",
-      "gradient",
-      "weight update",
-      "automatic differentiation",
-      "forward pass",
-      "Backpropagation",
-      "Many parameters",
-      "Credit assignment",
-      "Reliable optimization",
-      "Reusable computation",
-      "Show backward gradients",
-      "Balanced",
-      "Saturated",
-      "Opposing inputs",
-      "Squared error",
-      "Output signal and weight gradient",
-      "Hidden signal and gradient step",
-      "Loss for the current example or batch.",
-      "Target value; ŷ is the network prediction.",
-      "Pre-activation at unit j in layer ℓ.",
-      "Activation from the source unit in the previous layer.",
-      "Derivative of loss with respect to zⱼ⁽ˡ⁾; the local backward error signal.",
-      "Weight from previous-layer unit i to current-layer unit j.",
-      "Derivative of the activation function.",
-      "Learning rate used by gradient descent to scale an update."
     ]
   }
 }
