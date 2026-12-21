@@ -2,6 +2,7 @@ import { Quiz } from '@/components/quiz/Quiz';
 import {
   Section, Callout, Analogy, Formula, SymbolTable, Divider
 } from '@/components/subchapter/SubchapterBlocks';
+import { KMeansFigure } from '@/components/figures/KMeansFigure';
 import { KMeans3DFigure } from '@/components/figures/KMeans3DFigure';
 import { TeachThisCard } from '@/components/subchapter/TeachThisCard';
 import { ExplainInOwnWords } from '@/components/subchapter/ExplainInOwnWords';
@@ -9,42 +10,62 @@ import { ResourcesSection } from '@/components/subchapter/ResourcesSection';
 
 export const metadata = {
   title: 'k-Means Clustering',
-  description: 'Master k-Means Clustering from scratch: WCSS / inertia objective, Lloyd’s algorithm, Voronoi partitions, k-means++ initialization, the Elbow Method, and Silhouette score.',
-  keywords: ['lloyd algorithm', 'wcss', 'inertia', 'voronoi', 'centroids', 'kmeans++', 'elbow method', 'silhouette score', 'unsupervised clustering'],
+  description: 'A visual, beginner-friendly guide to k-Means Clustering: motivating T-shirt sizing example, interactive 2D & 3D playgrounds, Lloyd’s algorithm, WCSS derivation, k-means++, Elbow Method, and Silhouette score.',
+  keywords: ['lloyd algorithm', 'wcss', 'inertia', 'voronoi', 'centroids', 'kmeans++', 'elbow method', 'silhouette score', 'unsupervised clustering', 'customer segmentation'],
 };
 
 <Section label="What is it?">
 
-**$k$-Means Clustering** is an **unsupervised** machine learning algorithm that partitions $n$ unlabeled data points into **$k$ distinct, non-overlapping clusters** so that points within the same cluster are as close to one another as possible.
+Imagine someone hands you a pile of mixed data—no categories, no answer key, no labels—and asks: **"Can you sort these into $k$ natural groups of similar items?"**
 
-Because there are no ground-truth labels $y_i$, $k$-Means discovers structure directly from distances in feature space. Each cluster $C_j$ is summarized by a single representative center point called its **centroid** $\mu_j$ (the mean of all points assigned to that cluster).
+That is exactly what **$k$-Means Clustering** does. It is an **unsupervised** machine learning algorithm: instead of learning from pre-labeled examples, it looks purely at how close data points are to one another and splits them into **$k$ tight, non-overlapping groups (clusters)**. Each group is represented by its average middle point, called a **centroid** ($\mu_j$).
+
+### A Motivating Example: Designing T-Shirt Sizes (S, M, L)
+
+Suppose you are launching a new T-shirt brand. You measure the **Height** and **Weight** of customers who signed up for early access—but nobody told you who should wear **Small**, **Medium**, or **Large** yet. Your spreadsheet has **no label column**:
+
+| Shopper | Height (cm) | Weight (kg) | Size Label? |
+| :--- | :---: | :---: | :---: |
+| Amina | 156 | 52 | ? |
+| Rafi | 160 | 55 | ? |
+| Nadia | 158 | 50 | ? |
+| Tariq | 170 | 68 | ? |
+| Maya | 173 | 72 | ? |
+| Sadia | 175 | 70 | ? |
+| Imran | 184 | 84 | ? |
+| Kamal | 187 | 88 | ? |
+| Farhan | 189 | 85 | ? |
+
+Your factory can only afford to manufacture **$k = 3$ standard sizes**. If you plot everyone's Height and Weight on a 2D chart, three natural clouds jump right out—and the **center (average Height & Weight)** of each cloud gives you the exact blueprint for **Small**, **Medium**, and **Large**!
+
+![Motivating example: discovering S, M, L T-shirt sizes without labels](/images/kmeans/00_tshirt_motivating_example.svg)
 
 <Analogy>
-  <strong>Opening New Coffee Shops:</strong> Suppose a city has 500 office workers and you want to open $k = 3$ coffee kiosks so total walking distance is minimized. First you place 3 kiosks at rough starting spots. Next, every worker walks to their closest kiosk (<strong>Assignment</strong>). Then you move each kiosk to the average location of its customers (<strong>Centroid Update</strong>), and repeat until no worker switches kiosks.
+  <strong>Opening 3 Neighborhood Coffee Kiosks:</strong> Imagine a city with 500 office workers and you want to place $k = 3$ coffee kiosks so nobody has to walk far. You drop 3 pins on a rough map. First, every worker walks to their <strong>closest kiosk</strong> (forming 3 customer groups). Next, you slide each kiosk to the <strong>average location of its customers</strong> so everyone walks less. Repeat that two-step shuffle a few times until nobody switches kiosks—that is $k$-Means!
 </Analogy>
 
 ### Supervised Classification vs. Unsupervised $k$-Means
 
 | Aspect | Supervised Classification | $k$-Means Clustering |
 | :--- | :--- | :--- |
-| **Training labels** | Requires known labels $y_i$ | Unlabeled features $x_i$ only |
-| **Goal** | Predict class for new inputs | Discover $k$ compact groups & centroids |
-| **Cluster shape** | Flexible decision boundaries | Convex (Voronoi) cells around means |
-| **Evaluation** | Accuracy, F1, ROC-AUC | Inertia (WCSS), Silhouette score |
+| **Training labels** | Needs known answers $y_i$ (e.g., spam vs. ham) | Unlabeled features $x_i$ only (no answer column) |
+| **Goal** | Predict a known class for new inputs | Discover $k$ natural groups & their centers |
+| **Group shape** | Flexible decision boundaries | Straight-line territory zones (Voronoi cells) |
+| **How we score it** | Accuracy, Precision, Recall, F1 | Compactness (Inertia / WCSS) & Silhouette score |
 
 </Section>
 
 <Section label="Why we need it">
 
-In real-world analytics, labeled targets are often expensive, missing, or unknown beforehand. $k$-Means is one of the fastest and most widely used tools for exploratory grouping:
+In real-world projects, manually labeling millions of records is slow, expensive, or impossible because you do not even know what groups exist yet. $k$-Means turns raw unlabeled measurements into actionable segments in milliseconds:
 
-- **Customer & User Segmentation**: Grouping shoppers or learners by engagement frequency, spend, and preferences without manual rules.
-- **Image Compression & Color Quantization**: Representing millions of RGB pixel colors using just $k = 16$ or $64$ centroid colors.
-- **Anomaly & Prototype Discovery**: Summarizing large datasets by $k$ prototypes or spotting distant points far from every centroid.
-- **Feature Engineering**: Adding distances to cluster centroids as compact nonlinear features for downstream supervised models.
+- **Product Sizing & Merchandising**: Turning raw customer body measurements into $k = 3$ or $5$ standard clothing sizes (S / M / L / XL) that minimize fitting error.
+- **Customer & Learner Segmentation**: Grouping shoppers or students by visit frequency and spending/engagement without writing brittle hand-coded rules.
+- **Image Compression (Color Quantization)**: Shrinking an image with 16 million RGB colors down to just $k = 16$ representative centroid colors.
+- **Data Exploration & Feature Engineering**: Summarizing massive datasets into $k$ prototypes or using distances to each cluster center as compact features for downstream models.
 
 <Callout kind="info">
-  <strong>Why Not Just Try Every Partition?</strong> Even for $n = 100$ points and $k = 3$ clusters, the number of possible partitions exceeds $10^{46}$ (exact WCSS minimization is NP-hard). Lloyd's iterative algorithm finds a strong solution in milliseconds!
+  <strong>Why Not Check Every Possible Grouping?</strong> Even with just $n = 100$ shoppers and $k = 3$ groups, there are more than $10^{46}$ ways to split them (exact global optimization is NP-hard). $k$-Means avoids brute force with a simple 2-step loop that finds a strong grouping in a fraction of a second.
 </Callout>
 
 </Section>
@@ -53,111 +74,161 @@ In real-world analytics, labeled targets are often expensive, missing, or unknow
 
 <Section label="Explained in detail">
 
-### 1. Interactive 3D Simulation: Lloyd's Algorithm in Action
+### 1. See It First in 2D: Grouping Our T-Shirt Shoppers
 
-Orbit the 3D feature space below and press **Step** or **Play** to watch $k$-Means alternate between **Assigning Points** to their nearest centroid (diamonds) and **Moving Centroids** to the cluster means. Watch **Inertia (WCSS)** drop until assignments stop changing!
+Before touching a single Greek symbol, play with the **2D k-Means Playground** below. The dots are our shoppers (including **Amina, Rafi, Nadia, Tariq, Maya, Sadia, Imran, Kamal, and Farhan**), and the **three stars ($\mu_1, \mu_2, \mu_3$)** are our candidate T-shirt size centers.
 
-<KMeans3DFigure />
+Press **Step** once to slide each star to the average Height & Weight of its current shoppers, then press **Step** again to let any shopper switch to a closer star. You can also **click any dot** to see its exact distance to every star, or **drag any star or dot** directly!
 
-![Lloyd's algorithm two-step loop](/images/kmeans/01_kmeans_lloyd_loop.svg)
+<KMeansFigure />
 
 ---
 
-### 2. The Objective Function: Inertia (WCSS)
+### 2. Walkthrough By Hand: Our 9 T-Shirt Shoppers ($k = 3$)
 
-$k$-Means chooses clusters $\{C_1, \dots, C_k\}$ and centroids $\{\mu_1, \dots, \mu_k\}$ to minimize the **Within-Cluster Sum of Squares (WCSS)**, often called **Inertia**:
+Let's trace how $k$-Means actually moves those three stars using plain arithmetic—no magic!
+
+Suppose we start with three rough guesses for our size centers:
+- **Start $\mu_1$**: $(163\text{ cm},\; 63\text{ kg})$
+- **Start $\mu_2$**: $(177\text{ cm},\; 62\text{ kg})$
+- **Start $\mu_3$**: $(179\text{ cm},\; 80\text{ kg})$
+
+#### Step 1 — Measure Distance & Assign Each Shopper
+For **Tariq** at $(170, 68)$, we compute his straight-line (Euclidean) distance to each starting star:
+- To $\mu_1 (163, 63)$: $\sqrt{(170-163)^2 + (68-63)^2} = \sqrt{49 + 25} \approx \mathbf{8.6}$
+- To $\mu_2 (177, 62)$: $\sqrt{(170-177)^2 + (68-62)^2} = \sqrt{49 + 36} \approx 9.2$
+- To $\mu_3 (179, 80)$: $\sqrt{(170-179)^2 + (68-80)^2} = \sqrt{81 + 144} = 15.0$
+
+Because $8.6$ is smallest, Tariq temporarily joins **Group 1** in Round 1! Doing the same for all 9 shoppers gives our initial rough groups.
+
+#### Step 2 — Slide Each Star to Its Group's Average (Mean)
+Once every shopper picks a star, we average the Heights and Weights inside each group to move each star to the exact middle of its members. For example, once **Amina $(156, 52)$**, **Rafi $(160, 55)$**, and **Nadia $(158, 50)$** form the Small group:
+
+$$
+\begin{aligned}
+\text{New Height} &= \frac{156 + 160 + 158}{3} = 158.0\text{ cm} \\
+\text{New Weight} &= \frac{52 + 55 + 50}{3} = 52.3\text{ kg}
+\end{aligned}
+$$
+
+Repeating **Assign $\to$ Average** just 2–3 times settles every shopper into the clean final groups:
+
+| Discovered Group | Shoppers Assigned | Final Center $\mu_j$ (Avg Height, Weight) |
+| :--- | :--- | :---: |
+| **Small (S)** | Amina, Rafi, Nadia | $(158.0\text{ cm},\; 52.3\text{ kg})$ |
+| **Medium (M)** | Tariq, Maya, Sadia | $(172.7\text{ cm},\; 70.0\text{ kg})$ |
+| **Large (L)** | Imran, Kamal, Farhan | $(186.7\text{ cm},\; 85.7\text{ kg})$ |
+
+On the next check, **no shopper switches groups**, so the stars stop moving—**converged!**
+
+---
+
+### 3. The 2-Step Dance Formally: Lloyd's Algorithm
+
+Now that you have seen it work with real shoppers, here is the formal name of that exact loop—**Lloyd's Algorithm**:
+
+![Lloyd's algorithm two-step loop](/images/kmeans/01_kmeans_lloyd_loop.svg)
+
+1. **Initialize**: Place $k$ starting centers $\mu_1, \dots, \mu_k$ (randomly or smartly with `k-means++`).
+2. **Assignment Step (E-step)**: Freeze the centers and assign every point $x_i$ to its nearest center by squared Euclidean distance:
+   $$
+   c_i = \arg\min_{j \in \{1,\dots,k\}} \|x_i - \mu_j\|_2^2
+   $$
+   The shaded regions you toggled in the 2D playground are called **Voronoi cells**—every spot inside a colored zone is closer to that zone's star than to any other star, separated by straight perpendicular bisectors.
+3. **Update Step (M-step)**: Freeze the group memberships and slide each center to the average (arithmetic mean) of its assigned points:
+   $$
+   \mu_j = \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+   $$
+4. **Repeat** Steps 2 and 3 until no point switches groups (or center movement is smaller than a tiny tolerance $\varepsilon$).
+
+---
+
+### 4. How Does $k$-Means Keep Score? Inertia (WCSS)
+
+How do we measure whether one grouping is tighter than another? Add up the **squared distance** from every single point to its assigned center. This total compactness score is called **Within-Cluster Sum of Squares (WCSS)** or **Inertia**:
 
 $$
 J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2
 $$
 
-where $\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$ is the mean vector of cluster $C_j$. Smaller inertia means tighter, more compact clusters around their centers.
+- **Smaller WCSS** = points hug their group centers tightly (better-fitting T-shirt sizes!).
+- **Why does Step 3 always use the Mean?** Take the derivative of a cluster's squared-distance sum $J_j(\mu_j) = \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2$ with respect to $\mu_j$ and set it to zero:
+
+$$
+\begin{aligned}
+\nabla_{\mu_j} J_j &= -2 \sum_{x_i \in C_j} (x_i - \mu_j) = 0 \\
+|C_j|\,\mu_j &= \sum_{x_i \in C_j} x_i \\
+\mu_j^* &= \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+\end{aligned}
+$$
+
+Because **both** the Assignment step (picking a closer center can only reduce distance) and the Mean-Update step (moving to the unique calculus minimum $\mu_j^*$) **never increase WCSS**, and there are only finitely many ways to group $n$ points, $k$-Means is **guaranteed to converge** in finite steps!
 
 ---
 
-### 3. Lloyd's Algorithm (Step-by-Step)
+### 5. Beyond 2 Features: Seeing $k$-Means in 3D
 
-Because minimizing $J$ over assignments and centroids jointly is hard, Lloyd's algorithm alternates between two clean steps—each guaranteed not to increase $J$:
+In real datasets, we rarely stop at 2 columns. What if our T-shirt dataset measures **3 features**—say **Height**, **Weight**, and **Chest Width**? Nothing in the math changes! Distance simply adds a third squared term $(z_i - \mu_{jz})^2$, and our 2D stars become **3D diamond centroids**.
 
-1. **Initialize** $k$ centroids $\mu_1, \dots, \mu_k$ (randomly or using `k-means++`).
-2. **Assignment Step (E-step)**: Hold centroids fixed and assign each point $x_i$ to its closest centroid by squared Euclidean distance:
-   $$
-   c_i = \arg\min_{j \in \{1,\dots,k\}} \|x_i - \mu_j\|_2^2
-   $$
-   Geometrically, this divides space into convex **Voronoi cells** separated by perpendicular bisectors between centroids.
-3. **Update Step (M-step)**: Hold assignments fixed and move each centroid to the arithmetic mean of its assigned points:
-   $$
-   \mu_j = \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
-   $$
-   The mean is the unique point minimizing the sum of squared distances inside cluster $C_j$.
-4. **Repeat** Steps 2 and 3 until cluster assignments no longer change (or centroid movement falls below tolerance $\varepsilon$).
+Orbit the 3D simulation below and press **Step** or **Play** to watch the exact same Assign $\to$ Move dance unfold in 3D space:
 
-#### Worked 1D Example ($k = 2$)
-Suppose we have four 1D points $x = \{2, 4, 10, 12\}$ and initialize $\mu_1 = 2$, $\mu_2 = 4$:
-- **Round 1 Assign**: $2 \to C_1$; $4, 10, 12$ are closer to $4 \to C_2 = \{4, 10, 12\}$.
-- **Round 1 Update**: $\mu_1 = 2$, $\mu_2 = \frac{4 + 10 + 12}{3} = 8.67$.
-- **Round 2 Assign**: $2, 4$ are closer to $2 \to C_1 = \{2, 4\}$; $10, 12$ are closer to $8.67 \to C_2 = \{10, 12\}$.
-- **Round 2 Update**: $\mu_1 = \frac{2 + 4}{2} = 3$, $\mu_2 = \frac{10 + 12}{2} = 11$.
-- **Round 3 Assign**: Assignments stay $\{2, 4\}$ and $\{10, 12\}$ — **Converged!** Final WCSS $= (2-3)^2 + (4-3)^2 + (10-11)^2 + (12-11)^2 = 4$.
+<KMeans3DFigure />
 
 ---
 
-### 4. Local Optima & `k-means++` Initialization
+### 6. Four Classic Beginner Traps (and How to Fix Them)
 
-Because WCSS is **non-convex**, Lloyd's algorithm converges to a **local minimum**, not necessarily the global best clustering. If two initial centroids start inside the same dense blob, they can split that blob while merging two distant clusters together.
+#### Trap 1: Unlucky Starting Centers & `k-means++`
+Because WCSS has multiple valleys (**non-convex**), bad starting centers can trap $k$-Means in a **local minimum**. If two starting stars land inside the *same* crowd, they awkwardly split that crowd in half while forcing one lonely star to cover two faraway crowds!
 
-**How `k-means++` Fixes Initialization:**
-1. Pick the first centroid $\mu_1$ uniformly at random from the data points.
-2. For each remaining point $x_i$, compute $D(x_i)$, its distance to the **closest already-chosen centroid**.
-3. Sample the next centroid with probability proportional to **$D(x_i)^2$** (faraway points are much more likely to be picked!).
-4. Repeat until $k$ spread-out centroids are chosen, then run standard Lloyd's iterations (and repeat across `n_init` restarts, keeping the run with lowest WCSS).
+**The Fix — `k-means++` + Multiple Restarts (`n_init`):**
+1. Pick the first center $\mu_1$ randomly from your data points.
+2. Measure each remaining point's shortest distance $D(x_i)$ to any already-chosen center.
+3. Pick the next center with probability proportional to **$D(x_i)^2$** (faraway points are heavily favored so starting centers spread naturally across different clouds!).
+4. Repeat across multiple independent restarts (`n_init`) and keep the run with the lowest final WCSS.
 
 ![Poor initialization vs. k-means++ and non-spherical limitations](/images/kmeans/03_local_optima_failure_modes.svg)
 
----
-
-### 5. Choosing $k$: Elbow Method & Silhouette Score
-
-Unlike supervised learning, we cannot simply pick $k$ by minimizing training WCSS—increasing $k$ **always** lowers WCSS until $k = n$ gives $J = 0$ (every point is its own centroid).
+#### Trap 2: How Do We Pick $k$? (Elbow Method & Silhouette Score)
+Why can't we just pick whichever $k$ gives the lowest WCSS? Because adding more centers **always** shrinks WCSS! At $k = n$, every shopper gets their own custom T-shirt size and $\text{WCSS} = 0$—completely useless for mass production.
 
 ![Elbow method WCSS curve and Silhouette score](/images/kmeans/02_elbow_method_wcss.svg)
 
-- **The Elbow Method**: Plot WCSS against $k = 1, 2, 3, \dots$ and look for the "elbow" where adding another cluster yields sharply diminishing returns.
-- **Silhouette Score**: For each point $i$, compare its average distance to points in its own cluster ($a(i)$) against its average distance to the nearest neighboring cluster ($b(i)$):
+- **The Elbow Method**: Run $k$-Means for $k = 1, 2, 3, \dots$ and plot WCSS vs. $k$. Look for the **"elbow" bend** where WCSS drops steeply up to the true $k$, then flattens into tiny diminishing gains.
+- **Silhouette Score**: For every point $i$, compare how close it is to its own group ($a(i)$) versus how close it is to the nearest neighboring group ($b(i)$):
   $$
   s(i) = \frac{b(i) - a(i)}{\max\big(a(i), b(i)\big)} \in [-1, +1]
   $$
-  Values near $+1$ indicate dense, well-separated clusters; values near $0$ sit on boundaries; negative values suggest misassignment.
+  Near **$+1$** = snug inside a well-separated cluster; near **$0$** = sitting on a blurry border; **negative** = likely in the wrong cluster.
 
----
-
-### 6. Practical Scaling, Limitations & `scikit-learn`
-
+#### Trap 3: Forgetting to Scale Features
 <Callout kind="warning">
-  <strong>Always Scale Features First!</strong> $k$-Means uses Euclidean distance $\|x_i - \mu_j\|_2^2$. If one feature is income in dollars ($0\text{–}150{,}000$) and another is age ($18\text{–}80$), income will completely dominate the distance calculation. Standardize features with `StandardScaler` before fitting!
+  <strong>Always Scale Features First!</strong> Suppose you cluster customers by <strong>Age</strong> (20–60 years) and <strong>Annual Income</strong> (20,000–150,000 dollars). A 10-year age gap adds $10^2 = 100$ to squared distance, while a modest 1,000-dollar income gap adds $1000^2 = 10^6$ (one million)—income completely drowns out age! Always standardize features with <code>StandardScaler</code> before fitting $k$-Means.
 </Callout>
 
-**Key Limitations to Know:**
-- **Assumes spherical, equal-variance blobs**: Struggles on elongated strips, concentric rings, or crescents (use **DBSCAN** or **Gaussian Mixture Models** instead).
-- **Sensitive to outliers**: Because centroids use the arithmetic mean, a single extreme outlier pulls its centroid away from the core cluster.
-- **Requires choosing $k$ up front**: Must be paired with domain knowledge, Elbow curves, or Silhouette analysis.
+#### Trap 4: Non-Round Shapes & Outliers
+- **Assumes round, blob-like clusters**: Because Voronoi borders are always straight lines, $k$-Means slices right through **concentric rings**, crescents, or thin parallel streaks (try the **Rings** preset in the 2D playground above!). Use **DBSCAN** or **Gaussian Mixture Models** for non-spherical shapes.
+- **Pulled by extreme outliers**: Because squared error heavily punishes large distances, one extreme outlier drags the group's average center away from the real crowd.
 
 ```python
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
+# 1. Always scale features so no column dominates Euclidean distance
 X_scaled = StandardScaler().fit_transform(X)
 
+# 2. Fit k-Means with smart k-means++ starts and automatic restarts
 model = KMeans(
     n_clusters=3,
-    init='k-means++',   # smart spread-out initialization
-    n_init='auto',      # multiple restarts, keeps lowest inertia
+    init='k-means++',
+    n_init='auto',
     random_state=42,
 )
 labels = model.fit_predict(X_scaled)
-print("Inertia (WCSS):", model.inertia_)
-print("Silhouette:", silhouette_score(X_scaled, labels))
+
+print("Final Inertia (WCSS):", round(model.inertia_, 2))
+print("Mean Silhouette Score:", round(silhouette_score(X_scaled, labels), 3))
 ```
 
 </Section>
@@ -166,16 +237,18 @@ print("Silhouette:", silhouette_score(X_scaled, labels))
 
 <Section label="What to try">
 
-Run these four experiments in the **3D k-Means Simulation** above:
+Run these five guided experiments across the **2D Playground** and **3D Simulation** above:
 
-1. **Watch the 2-Phase Dance (`3 Clusters` preset)**:
-   - Click **Step** once to observe **Points Assigned** (color changes + Voronoi links to nearest diamond), then click **Step** again to see **Centroids Moved** and watch **Inertia (WCSS)** drop until **Converged**.
-2. **See Local-Optima Trapping (`Bad Init (Local Opt)` preset)**:
-   - Run `Bad Init` to convergence and record the final **Inertia (WCSS)**. Then click **🎲 Randomize Init** or switch to **3 Clusters** and converge again—compare the lower global WCSS against the trapped local optimum.
-3. **Why WCSS Drops with $k$**:
-   - On the `3 Clusters` preset, sweep **Number of Clusters ($k$)** from `2` $\to$ `3` $\to$ `4` $\to$ `5` and press **Play** each time. Notice that WCSS drops dramatically from $k=2$ to $k=3$ (the elbow!), then drops only slightly for $k=4, 5$ as real clusters get split artificially.
-4. **Inspect Voronoi Limits (`Elongated Blobs` preset)**:
-   - Converge `k = 3` on `Elongated Blobs` and toggle **Assignment Lines**. Orbit the 3D scene to see how Euclidean nearest-centroid boundaries slice diagonally across long, thin clusters rather than following each streak.
+1. **Discover the 3 T-Shirt Sizes (`T-Shirt Sizing (3 Sizes)` in 2D)**:
+   - Click **Tariq** (or any named shopper) to read his live distance to $\mu_1, \mu_2, \mu_3$ below the chart. Press **Step** repeatedly and watch the narration bar as the stars slide into the exact Small, Medium, and Large centers until **Converged ✓**.
+2. **Test Territory Borders by Dragging (2D Playground)**:
+   - With **Territory Zones (Voronoi)** turned on, drag **Tariq** across a dashed border line and watch him flip instantly to the neighboring T-shirt size. Then drag a star center far away to see how one misplaced center reshapes every territory and spikes **WCSS**.
+3. **Trigger a Local Trap & Escape It (`Bad Init (Local Trap)` in 2D or 3D)**:
+   - Press **Play** on `Bad Init` and record its trapped **WCSS** (notice the left blob gets split while two right blobs get merged!). Then click **🎲 Randomize Starting Centers** and press **Play** again to compare the much lower global WCSS.
+4. **Break $k$-Means on Non-Round Data (`Rings (k-Means Limit)` in 2D)**:
+   - Press **Play** on `Rings` with $k = 2$. Notice that straight Voronoi boundaries slice both the inner and outer rings in half instead of separating inner from outer—visually proving why non-spherical data needs DBSCAN!
+5. **Watch the Elbow Effect (`3 Clusters` in 3D)**:
+   - Sweep **Number of Clusters ($k$)** from `2` $\to$ `3` $\to$ `4` $\to$ `5` and press **Play** each time. Notice Inertia plunges from $k=2$ to $k=3$, then barely improves for $k=4, 5$ as genuine clusters get over-split.
 
 </Section>
 
@@ -189,6 +262,18 @@ $$
 \begin{aligned}
 J &= \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2 \\
 \mu_j &= \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
+\end{aligned}
+$$
+
+</Formula>
+
+<Formula label="Calculus Proof: Why the Mean Minimizes Cluster WCSS">
+
+$$
+\begin{aligned}
+\nabla_{\mu_j}\!\left(\sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2\right) &= 0 \\
+-2 \sum_{x_i \in C_j} (x_i - \mu_j) &= 0 \\
+\mu_j^* &= \frac{1}{|C_j|} \sum_{x_i \in C_j} x_i
 \end{aligned}
 $$
 
@@ -218,14 +303,14 @@ $$
 
 <SymbolTable
   rows={[
-    { symbol: 'k', meaning: 'Number of clusters chosen beforehand' },
+    { symbol: 'k', meaning: 'Number of clusters (groups) chosen before running the algorithm' },
     { symbol: 'C_j', meaning: 'Set of data points currently assigned to cluster j' },
-    { symbol: 'μ_j', meaning: 'Centroid (mean feature vector) of cluster j' },
+    { symbol: 'μ_j', meaning: 'Centroid (average feature vector) representing cluster j' },
     { symbol: 'J / WCSS', meaning: 'Inertia: total squared Euclidean distance from points to their assigned centroids' },
     { symbol: 'D(x_i)', meaning: 'Shortest distance from point x_i to any already-selected k-means++ centroid' },
-    { symbol: 'a(i)', meaning: 'Mean intra-cluster distance from point i to other points in its own cluster' },
-    { symbol: 'b(i)', meaning: 'Mean distance from point i to points in the nearest neighboring cluster' },
-    { symbol: 's(i)', meaning: 'Silhouette coefficient in [-1, +1] measuring cluster cohesion vs. separation' },
+    { symbol: 'a(i)', meaning: 'Average distance from point i to all other points in its own cluster' },
+    { symbol: 'b(i)', meaning: 'Average distance from point i to points in the nearest neighboring cluster' },
+    { symbol: 's(i)', meaning: 'Silhouette score in [-1, +1] measuring how tightly matched and separated point i is' },
   ]}
 />
 
@@ -240,15 +325,15 @@ $$
     {
       id: 'kmeans-q1',
       kind: 'mcq',
-      text: 'What type of machine learning task is $k$-Means Clustering?',
+      text: 'In our T-Shirt Sizing motivating example, why is $k$-Means considered an **unsupervised** algorithm?',
       options: [
-        'Supervised classification requiring class labels $y_i$',
-        'Unsupervised learning that partitions unlabeled points into $k$ groups',
-        'Reinforcement learning using reward signals',
-        'Dimensionality reduction via singular vectors',
+        'Because it requires a human to label every shopper as S, M, or L before training',
+        'Because it discovers the 3 size groups purely from unlabeled Height and Weight measurements without a target label column',
+        'Because it predicts exact future weight from height using a straight line',
+        'Because it learns by receiving reward points for every T-shirt sold',
       ],
       correctIndex: 1,
-      explanation: '$k$-Means operates purely on unlabeled feature vectors $x_i$ to group similar observations into $k$ clusters without target labels.',
+      explanation: 'Unsupervised learning receives only input features $x_i$ (Height, Weight) with no pre-assigned labels $y_i$, discovering natural groupings directly from distances.',
     },
     {
       id: 'kmeans-q2',
@@ -257,25 +342,25 @@ $$
       options: [
         'Classification cross-entropy loss',
         'Within-Cluster Sum of Squares (WCSS / Inertia) $\\sum_{j=1}^k \\sum_{x_i \\in C_j} \\|x_i - \\mu_j\\|_2^2$',
-        'Between-cluster variance',
-        'The number of empty clusters',
+        'The distance between different centroids',
+        'The number of features in the dataset',
       ],
       correctIndex: 1,
-      explanation: 'Inertia (WCSS) sums the squared Euclidean distances from every point to its assigned cluster centroid $\\mu_j$.',
+      explanation: 'Inertia (WCSS) sums the squared Euclidean distances from every point to its assigned cluster centroid $\\mu_j$. Smaller WCSS means tighter, more compact clusters.',
     },
     {
       id: 'kmeans-q3',
       kind: 'mcq',
-      text: 'What are the two alternating steps of Lloyd’s algorithm after initialization?',
+      text: 'What are the two alternating steps of Lloyd’s algorithm after placing the starting centers?',
       options: [
         'Compute PCA projections, then fit a decision tree',
-        'Assign each point to its nearest centroid, then update each centroid to the mean of its assigned points',
+        'Assign every point to its closest centroid, then slide each centroid to the average (mean) of its assigned points',
+        'Delete outliers, then average all centroids into a single point',
         'Standardize features, then compute covariance eigenvalues',
-        'Drop outliers, then average all centroids together',
       ],
       correctIndex: 1,
-      explanation: 'Lloyd’s algorithm alternates between nearest-centroid assignment (E-step) and centroid mean recalculation (M-step) until convergence.',
-      figureHint: 'Press Step repeatedly in the 3D simulation to watch Points Assigned alternate with Centroids Moved.',
+      explanation: 'Lloyd’s algorithm repeats the 2-step dance: nearest-centroid assignment (E-step) followed by centroid mean recalculation (M-step) until assignments stop changing.',
+      figureHint: 'Press Step repeatedly in the 2D T-Shirt playground and read the step narrator banner at the top.',
     },
     {
       id: 'kmeans-q4',
@@ -283,170 +368,200 @@ $$
       text: 'Why is the arithmetic mean used to update each centroid $\\mu_j$ during the update step?',
       options: [
         'Because the mean ignores outliers completely',
-        'Because the sample mean uniquely minimizes the sum of squared Euclidean distances inside cluster $C_j$',
-        'Because the mean guarantees all clusters have equal point counts',
-        'Because the median cannot be computed in 3D',
+        'Because setting the gradient $\\nabla_{\\mu_j} \\sum_{x_i \\in C_j} \\|x_i - \\mu_j\\|_2^2 = 0$ proves the mean uniquely minimizes squared Euclidean distance',
+        'Because the mean guarantees every cluster contains the exact same number of points',
+        'Because medians do not exist for Height and Weight',
       ],
       correctIndex: 1,
-      explanation: 'Setting $\\nabla_\\mu \\sum_{x_i \\in C_j} \\|x_i - \\mu\\|_2^2 = 0$ solves directly to $\\mu_j = \\frac{1}{|C_j|}\\sum_{x_i \\in C_j} x_i$.',
+      explanation: 'Differentiating the cluster WCSS with respect to $\\mu_j$ yields $-2\\sum(x_i - \\mu_j) = 0 \\implies \\mu_j^* = \\frac{1}{|C_j|}\\sum_{x_i \\in C_j} x_i$.',
     },
     {
       id: 'kmeans-q5',
       kind: 'mcq',
-      text: 'Why can’t we choose the optimal $k$ simply by picking the $k$ with the lowest WCSS?',
+      text: 'Three shoppers form the Small group at $(156, 52)$, $(160, 55)$, and $(158, 50)$. Where does their centroid $\\mu_1$ move in the Update step?',
       options: [
-        'Because WCSS fluctuates randomly as $k$ grows',
-        'Because WCSS decreases monotonically as $k$ increases and reaches $0$ when $k = n$',
-        'Because WCSS is undefined for $k > 3$',
-        'Because WCSS increases when clusters become tighter',
+        '$(156, 50)$',
+        '$(158.0, 52.3)$',
+        '$(160, 55)$',
+        '$(174, 52.3)$',
       ],
       correctIndex: 1,
-      explanation: 'Adding more centroids can never worsen nearest-centroid squared distance; when every point is its own centroid ($k = n$), WCSS is trivially $0$.',
-      figureHint: 'Sweep the k slider from 2 to 5 on the 3 Clusters preset and compare the converged Inertia values.',
+      explanation: 'The centroid moves to the component-wise average: Height $= (156+160+158)/3 = 158.0$ cm and Weight $= (52+55+50)/3 \\approx 52.3$ kg.',
+      figureHint: 'Run the T-Shirt Sizing preset in the 2D playground to convergence and check the Small (S) star center.',
     },
     {
       id: 'kmeans-q6',
       kind: 'mcq',
-      text: 'What problem does `k-means++` initialization solve compared to pure random initialization?',
+      text: 'Why can’t we choose the best $k$ simply by picking whichever $k$ achieves the smallest WCSS?',
       options: [
-        'It eliminates the need to pick $k$',
-        'It spreads initial centroids apart proportional to $D(x)^2$, reducing poor local optima and speeding convergence',
-        'It converts non-spherical rings into linear clusters',
-        'It removes the need for feature scaling',
+        'Because WCSS fluctuates randomly as $k$ grows',
+        'Because WCSS always decreases as $k$ increases and hits $0$ trivially when $k = n$ (every point is its own cluster)',
+        'Because WCSS is undefined when $k > 3$',
+        'Because WCSS increases when clusters become tighter',
       ],
       correctIndex: 1,
-      explanation: '`k-means++` samples each subsequent center with probability proportional to squared distance $D(x)^2$ from existing centers, avoiding clustered bad starts.',
-      figureHint: 'Compare the Bad Init (Local Opt) preset against 3 Clusters in the 3D simulation.',
+      explanation: 'Adding more centroids can never increase nearest-centroid distance; when $k = n$, every shopper gets a bespoke size and WCSS $= 0$, which defeats clustering.',
+      figureHint: 'Sweep the k slider from 2 to 5 on the 3 Clusters preset and watch converged Inertia keep falling.',
     },
     {
       id: 'kmeans-q7',
       kind: 'mcq',
-      text: 'Why should numerical features usually be scaled (e.g., with `StandardScaler`) before running $k$-Means?',
+      text: 'What problem does `k-means++` initialization solve compared to pure random initialization?',
       options: [
-        'Because $k$-Means crashes on negative numbers',
-        'Because Euclidean distance is scale-sensitive, so features with larger numeric ranges dominate cluster assignments',
-        'Because scaling makes clusters non-convex',
-        'Because `k-means++` requires integers',
+        'It automatically selects the optimal number of clusters $k$',
+        'It spreads initial centroids far apart proportional to $D(x)^2$, reducing bad local optima and speeding convergence',
+        'It transforms concentric rings into circular blobs',
+        'It eliminates the need to scale features',
       ],
       correctIndex: 1,
-      explanation: 'If feature A ranges from $0$ to $100{,}000$ while feature B ranges from $0$ to $1$, squared differences on feature A overwhelm feature B unless scaled.',
+      explanation: '`k-means++` picks each subsequent starting center with probability proportional to squared distance $D(x)^2$ from existing centers, preventing centroids from bunching up inside one blob.',
+      figureHint: 'Compare the Bad Init (Local Trap) preset before and after clicking Randomize Starting Centers.',
     },
     {
       id: 'kmeans-q8',
       kind: 'mcq',
-      text: 'What geometric partition of feature space do fixed $k$-Means centroids induce?',
+      text: 'You cluster customers using **Age** (20–60 years) and **Annual Income** (20,000–150,000 dollars) without scaling. What happens?',
       options: [
-        'Concentric hyperspheres around the origin',
-        'Convex Voronoi cells bounded by hyperplanes equidistant between centroids',
-        'Axis-aligned decision tree boxes only',
-        'Non-linear spiral manifolds',
+        'Age and Income contribute equally because $k$-Means auto-scales internally',
+        'Income completely dominates Euclidean distance because squared dollar differences are millions of times larger than squared age differences',
+        '$k$-Means throws an error when columns have different units',
+        'Only Age affects cluster assignments',
       ],
       correctIndex: 1,
-      explanation: 'Assigning each point to its nearest centroid under Euclidean distance partitions space into convex Voronoi cells.',
+      explanation: 'Euclidean distance treats 1 unit in every feature equally; a 1,000-dollar income gap adds $10^6$ to squared distance while a 10-year age gap adds only $100$. Always apply `StandardScaler` first.',
     },
     {
       id: 'kmeans-q9',
       kind: 'mcq',
-      text: 'A point $i$ has Silhouette score $s(i) = 0.82$. What does this indicate?',
+      text: 'What geometric shape are the colored territory zones created by fixed $k$-Means centroids in 2D?',
       options: [
-        'The point is likely assigned to the wrong cluster',
-        'The point lies right on the boundary between two clusters',
-        'The point is tightly matched to its own cluster ($a(i) \\ll b(i)$) and well separated from neighboring clusters',
-        'The model failed to converge',
+        'Concentric circles around the origin',
+        'Convex Voronoi cells bounded by straight perpendicular bisectors between centroids',
+        'Curved spiral bands',
+        'Axis-aligned rectangles only',
       ],
-      correctIndex: 2,
-      explanation: 'In $s(i) = \\frac{b(i) - a(i)}{\\max(a(i), b(i))}$, values close to $+1$ mean intra-cluster distance $a(i)$ is much smaller than nearest-neighbor cluster distance $b(i)$.',
+      correctIndex: 1,
+      explanation: 'Every point closer to $\\mu_j$ than to any other centroid under Euclidean distance lies inside a convex Voronoi polygon bounded by straight bisector lines.',
+      figureHint: 'Toggle Territory Zones (Voronoi) on in the 2D playground and drag a star center around.',
     },
     {
       id: 'kmeans-q10',
       kind: 'mcq',
-      text: 'In the 1D worked example with $x = \\{2, 4, 10, 12\\}$ and $k = 2$, what are the converged centroids and WCSS?',
+      text: 'A data point $i$ has Silhouette score $s(i) = 0.82$. What does this tell you?',
       options: [
-        '$\\mu_1 = 2, \\mu_2 = 12$, WCSS $= 8$',
-        '$\\mu_1 = 3, \\mu_2 = 11$, WCSS $= 4$',
-        '$\\mu_1 = 4, \\mu_2 = 10$, WCSS $= 8$',
-        '$\\mu_1 = 7, \\mu_2 = 7$, WCSS $= 68$',
+        'The point is probably assigned to the wrong cluster',
+        'The point sits right on the boundary between two clusters',
+        'The point is tightly grouped inside its own cluster ($a(i) \\ll b(i)$) and well separated from neighboring clusters',
+        'The algorithm failed to converge',
       ],
-      correctIndex: 1,
-      explanation: 'The two clusters converge to $\\{2, 4\\}$ (mean $3$, SSE $= 1 + 1 = 2$) and $\\{10, 12\\}$ (mean $11$, SSE $= 1 + 1 = 2$), giving total WCSS $= 4$.',
+      correctIndex: 2,
+      explanation: 'In $s(i) = \\frac{b(i) - a(i)}{\\max(a(i), b(i))}$, scores close to $+1$ mean intra-cluster distance $a(i)$ is much smaller than nearest-neighbor cluster distance $b(i)$.',
     },
     {
       id: 'kmeans-q11',
       kind: 'mcq',
       text: 'Which dataset geometry is a classic failure mode for standard $k$-Means?',
       options: [
-        'Well-separated spherical Gaussian clouds of similar size',
+        'Well-separated spherical clouds of similar spread',
         'Concentric rings or intertwined crescent moons',
-        'Three compact clusters in 3D space',
-        'Standardized tabular segments with globular density',
+        'Three compact customer segments after standardization',
+        'Shoppers naturally grouped into S, M, and L sizes',
       ],
       correctIndex: 1,
-      explanation: 'Because $k$-Means relies on linear Voronoi boundaries around cluster means, it cannot separate non-convex shapes like concentric rings or moons.',
+      explanation: 'Because $k$-Means partitions space using straight-line Voronoi boundaries around cluster means, it slices concentric rings in half instead of separating inner from outer.',
+      figureHint: 'Select the Rings (k-Means Limit) preset in the 2D playground and press Play.',
     },
     {
       id: 'kmeans-q12',
       kind: 'mcq',
-      text: 'Is $k$-Means guaranteed to stop in a finite number of iterations?',
+      text: 'Is Lloyd’s $k$-Means algorithm guaranteed to terminate in a finite number of steps?',
       options: [
-        'No, inertia can increase and oscillate forever',
-        'Yes—there are finitely many partitions of $n$ points into $k$ clusters and each step strictly reduces (or preserves) WCSS',
-        'Only if $k = 2$',
-        'Only if `n_init=1`',
+        'No, WCSS can jump up and down forever',
+        'Yes—there are finitely many partitions of $n$ points into $k$ clusters and neither step can ever increase WCSS',
+        'Only when $k = 2$',
+        'Only when `k-means++` is disabled',
       ],
       correctIndex: 1,
-      explanation: 'Both assignment and mean-update steps never increase WCSS, and since the set of possible partitions is finite, Lloyd’s algorithm must terminate.',
+      explanation: 'Both the Assignment step and Mean-Update step monotonically decrease (or preserve) WCSS, and since the number of possible assignments is finite, Lloyd’s algorithm must stop.',
     },
     {
       id: 'kmeans-q13',
       kind: 'mcq',
-      text: 'How do outliers affect $k$-Means clustering?',
+      text: 'How does a single extreme outlier affect $k$-Means clustering?',
       options: [
-        'Outliers are automatically discarded before updates',
-        'Because WCSS squares distances and centroids use the mean, extreme outliers strongly pull centroids toward themselves',
-        'Outliers reduce WCSS to zero',
-        'Outliers only affect `k-means++`, not standard Lloyd updates',
+        'Outliers are automatically ignored during centroid updates',
+        'Because WCSS squares distances and centroids use the mean, the outlier pulls its cluster centroid toward itself',
+        'Outliers force WCSS down to zero',
+        'Outliers only affect the Elbow curve, not the centroids',
       ],
       correctIndex: 1,
-      explanation: 'Squared Euclidean error gives disproportionately high weight to distant points, pulling cluster means toward outliers (k-medoids / DBSCAN are more robust).',
+      explanation: 'Squared Euclidean error gives disproportionate leverage to faraway points, dragging the arithmetic mean away from the true cluster core.',
+      figureHint: 'Drag one shopper dot far into a corner in the 2D playground and press Step to watch its star center get pulled!',
     },
     {
       id: 'kmeans-q14',
       kind: 'mcq',
-      text: 'In `scikit-learn` `KMeans`, what does `n_init` control?',
+      text: 'In `scikit-learn` `KMeans`, what does the `n_init` parameter do?',
       options: [
-        'The number of features sampled at each split',
-        'How many independent centroid initializations are run, returning the clustering with lowest final inertia',
-        'The maximum depth of each cluster tree',
-        'The number of Elbow plot points',
+        'Sets the number of features sampled at each step',
+        'Runs $k$-Means from multiple independent starting initializations and returns the clustering with the lowest final inertia',
+        'Sets the maximum depth of each cluster tree',
+        'Automatically draws the Elbow plot',
       ],
       correctIndex: 1,
-      explanation: 'Running multiple restarts (`n_init`) helps overcome local minima by keeping whichever initialization achieved the lowest WCSS.',
+      explanation: 'Because $k$-Means can get stuck in local optima depending on starting centers, `n_init` tries multiple restarts and keeps the lowest-WCSS solution.',
     },
     {
       id: 'kmeans-q15',
       kind: 'mcq',
-      text: 'What happens in the Elbow Method when $k$ passes the true number of well-separated clusters?',
+      text: 'What happens in the Elbow Method once $k$ exceeds the true number of compact clusters?',
       options: [
-        'WCSS suddenly jumps upward',
-        'The rate of decrease in WCSS flattens noticeably, forming an "elbow" bend',
-        'The Silhouette score always reaches $+1.0$',
-        'Centroids stop moving at iteration 0',
+        'WCSS suddenly increases',
+        'The drop in WCSS flattens sharply into diminishing returns, creating an "elbow" bend',
+        'The Silhouette score always hits $+1.0$',
+        'Centroids refuse to move at iteration 1',
       ],
       correctIndex: 1,
-      explanation: 'Before the true $k$, new centroids separate distinct groups and drop WCSS sharply; beyond it, extra centroids merely split compact clusters for small gains.',
+      explanation: 'Up to the true $k$, each new centroid separates a distinct group and drops WCSS sharply; beyond it, extra centroids merely chop tight groups into halves for small WCSS gains.',
     },
     {
       id: 'kmeans-q16',
       kind: 'mcq',
-      text: 'Suppose in one assignment step, no point switches its assigned cluster. What happens next?',
+      text: 'Suppose during an Assignment step, not a single point changes its cluster. What happens next?',
       options: [
-        'Centroids jump randomly to escape convergence',
-        'The cluster means remain unchanged and the algorithm has converged',
+        'Centroids jump randomly to keep searching',
+        'All cluster means remain identical and the algorithm has converged',
         'All clusters merge into $k = 1$',
-        'WCSS doubles on the next step',
+        'WCSS doubles on the next iteration',
       ],
       correctIndex: 1,
-      explanation: 'If cluster memberships $C_1, \\dots, C_k$ do not change, the means $\\mu_j$ are identical to the previous step, signaling convergence.',
+      explanation: 'If cluster sets $C_1, \\dots, C_k$ do not change, their averages $\\mu_j$ are unchanged too—meaning the algorithm has reached a fixed point (convergence).',
+    },
+    {
+      id: 'kmeans-q17',
+      kind: 'mcq',
+      text: 'A shopper sits at $(170, 68)$ with two centroids at $\\mu_1 = (163, 63)$ and $\\mu_2 = (177, 62)$. Which cluster does the shopper join?',
+      options: [
+        'Cluster 1 ($\\mu_1$), because squared distance $7^2 + 5^2 = 74$ is smaller than $7^2 + 6^2 = 85$',
+        'Cluster 2 ($\\mu_2$), because $177$ is larger than $163$',
+        'Neither, because distances must be negative',
+        'Both clusters equally (soft assignment)',
+      ],
+      correctIndex: 0,
+      explanation: 'Comparing squared Euclidean distances avoids even taking square roots: $d_1^2 = 49 + 25 = 74 < d_2^2 = 49 + 36 = 85$, so the shopper joins Cluster 1.',
+    },
+    {
+      id: 'kmeans-q18',
+      kind: 'mcq',
+      text: 'If a point has a **negative** Silhouette score (e.g., $s(i) = -0.25$), what does that imply?',
+      options: [
+        'The clustering is globally optimal',
+        'On average, the point is closer to a neighboring cluster than to its own assigned cluster—suggesting misassignment or a poor choice of $k$',
+        'The point is an exact centroid',
+        'The dataset has zero variance',
+      ],
+      correctIndex: 1,
+      explanation: 'Since $s(i) = \\frac{b(i) - a(i)}{\\max(a(i), b(i))}$, $s(i) < 0$ occurs precisely when $a(i) > b(i)$ (the point is closer to a neighboring cluster than to its own!).',
     },
   ]}
 />
@@ -459,25 +574,25 @@ $$
 
 <TeachThisCard
   topic="k-Means Clustering"
-  oneLiner="Pick k starting centers, repeatedly assign every point to its nearest center and slide each center to the average of its assigned points, and stop when nobody switches clusters—minimizing within-cluster squared distance."
+  oneLiner="Drop k starting centers onto unlabeled data, repeatedly assign every point to its nearest center and slide each center to the average of its group, and stop when nobody switches—minimizing within-cluster squared distance."
   takeaways={[
-    'k-Means is unsupervised: it minimizes Within-Cluster Sum of Squares (Inertia) without target labels.',
-    'Lloyd’s algorithm alternates between Voronoi nearest-centroid assignment and mean-update steps, monotonically reducing WCSS.',
-    'Because WCSS is non-convex, poor initialization gets trapped in local optima—use k-means++ and multiple restarts (n_init).',
-    'Always scale features before clustering, and pair the Elbow Method with Silhouette score to choose k.',
+    'k-Means is unsupervised: it discovers k compact groups directly from distances without needing a label column (e.g., turning raw Height & Weight measurements into S, M, L T-shirt sizes).',
+    'Lloyd’s 2-step dance (Assign to nearest center → Slide center to group mean) strictly reduces or preserves Inertia (WCSS) at every step, guaranteeing finite convergence.',
+    'Because WCSS is non-convex, bad starting centers can trap k-Means in local optima—use k-means++ and multiple restarts (n_init).',
+    'Always standardize features first, pair the Elbow Method with Silhouette score to choose k, and switch to DBSCAN or GMMs for non-round shapes like rings.',
   ]}
-  commonTrap="Choosing k by picking the lowest WCSS alone (which trivially picks k = n), forgetting to standardize features with different scales, or applying k-Means to non-spherical/ring-shaped clusters where DBSCAN or GMMs belong."
+  commonTrap="Choosing k by picking the lowest WCSS alone (which trivially picks k = n), forgetting to standardize features with vastly different units (like Age vs. Income), or forcing straight Voronoi boundaries onto rings and crescents."
 />
 
 <ExplainInOwnWords
   subchapterSlug="kmeans"
   topicTitle="k-Means Clustering"
   referenceChecklist={[
-    'WCSS / Inertia objective function and what centroids represent',
-    'Two alternating steps of Lloyd’s algorithm (assignment + mean update)',
-    'Why k-Means can get stuck in local optima and how k-means++ helps',
-    'How to select k using the Elbow Method and Silhouette score',
-    'Why feature scaling and spherical cluster assumptions matter',
+    'A motivating real-world example of clustering unlabeled data (e.g., T-shirt sizes or customer segments)',
+    'The two alternating steps of Lloyd’s algorithm (nearest-center assignment + mean update)',
+    'What WCSS / Inertia measures and why the arithmetic mean minimizes it',
+    'Why poor initialization gets stuck in local optima and how k-means++ fixes it',
+    'How to choose k with the Elbow Method & Silhouette score, plus why feature scaling and cluster shape matter',
   ]}
 />
 
@@ -499,8 +614,14 @@ $$
     {
       title: 'StatQuest: K-means clustering',
       type: 'video',
-      description: 'Intuitive step-by-step visual explanation of centroid updates, restarts, and picking k.',
+      description: 'Friendly step-by-step visual explanation of centroid updates, restarts, and picking k.',
       url: 'https://www.youtube.com/watch?v=4b5d3muPQmA',
+    },
+    {
+      title: 'Naftali Harris: Visualizing K-Means Clustering',
+      type: 'code',
+      description: 'Classic interactive web playground demonstrating Voronoi boundaries and initialization traps.',
+      url: 'https://www.naftaliharris.com/blog/visualizing-k-means-clustering/',
     },
     {
       title: 'scikit-learn KMeans & Clustering Guide',
