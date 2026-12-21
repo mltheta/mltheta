@@ -95,11 +95,12 @@ export const metadata = {
 Every concept page must use `<Section label="...">` (not `title=`) with these exact 8 sections:
 
 1. **`<Section label="What is it?">`**
-   - Clear beginner-friendly definition + motivating real-world table/example.
+   - Open in plain everyday language (no jargon wall) and immediately introduce a **concrete motivating real-world example** with a small data table and visual diagram (see **Section 2a** below) before formal notation.
 2. **`<Section label="Why we need it">`**
    - 3–4 concrete real-world applications and why simpler baselines fail.
 3. **`<Section label="Explained in detail">`**
-   - Place your interactive `<YourTopicFigure />` right at the start or core of the explanation.
+   - Place your interactive 2D `<YourTopicFigure />` right at the start or core of the explanation (if you also add a 3D Three.js figure, introduce the 2D intuition first).
+   - Walk through a **concrete worked numerical example** using the same motivating dataset from `What is it?` before generalizing to formal equations and derivations.
    - Build geometric/visual intuition first before formal math.
    - Use `<Analogy>` for everyday mental models and `<Callout kind="tip" | "warning" | "info">` for key insights and common pitfalls.
    - Embed static diagrams from `public/images/<topic-slug>/`.
@@ -115,6 +116,31 @@ Every concept page must use `<Section label="...">` (not `title=`) with these ex
    - `<ExplainInOwnWords subchapterSlug="<topic-slug>" topicTitle="..." referenceChecklist={[...]} />`
 8. **`<Section label="Resources & GitHub">`**
    - `<ResourcesSection githubPath="mltheta/resources/<part>/<chapter>/<topic-slug>" items={[...]} />`
+
+---
+
+### 2a. Motivating Example Rules (Required for First-Time Readers)
+
+Every concept lesson must be understandable to a **first-time reader** before a single Greek symbol or optimization formula appears. Anchor each lesson around **one relatable, concrete motivating example**:
+
+1. **Start with an everyday question (2–3 sentences, zero jargon):**
+   - *Supervised example (`linear-regression.mdx`):* Predicting a student's **Exam Score** from **Study Hours**.
+   - *Unsupervised example (`kmeans.mdx`):* Designing **3 standard T-Shirt sizes (S, M, L)** from raw customer **Height (cm)** and **Weight (kg)** when no size labels exist yet.
+2. **Include a small concrete data table (6–10 rows) with real units:**
+   ```mdx
+   ### A Motivating Example: Designing T-Shirt Sizes (S, M, L)
+
+   | Shopper | Height (cm) | Weight (kg) | Size Label? |
+   | :--- | :---: | :---: | :---: |
+   | Amina | 156 | 52 | ? |
+   | Tariq | 170 | 68 | ? |
+   | Imran | 184 | 84 | ? |
+   ```
+3. **Pair with a beginner visual:** Include a clean diagram in `public/images/<topic-slug>/` illustrating the motivating problem and what the algorithm produces (e.g., *Raw Unlabeled Data → Grouped Centers → Actionable Output*).
+4. **Carry the exact same dataset through the whole lesson:**
+   - **Interactive Figure (Default Preset):** Load the same real-world dataset on initial render with labeled axes (e.g., `Height (cm)` vs. `Weight (kg)`) so readers immediately connect the table to the visualization.
+   - **Worked By-Hand Walkthrough:** Do 1–2 concrete arithmetic steps in `<Section label="Explained in detail">` using those exact numbers before writing the general formula.
+   - **Quiz Bank:** Reference the motivating dataset in at least 1–2 conceptual or calculation MCQs.
 
 ---
 
@@ -152,7 +178,9 @@ Use [`src/components/figures/LinearRegressionFigure.tsx`](src/components/figures
   - Use `d3` inside a responsive SVG (`viewBox="0 0 W H"`, `preserveAspectRatio="xMidYMid meet"`).
   - Support **direct manipulation** where applicable (e.g., draggable data points via `d3.drag()`, clickable class toggles, live decision boundary/curve updates, hover tooltips).
 - **Presets & Modes**:
-  - Include **4 curated presets** (e.g., clean/ideal data, noisy/overlapping data, outlier sensitivity, edge case) and at least one view `Toggle` (e.g., showing residuals, loss contours, or decision regions).
+  - Make **Preset 1 (the default view)** match your **motivating example dataset** with clearly labeled real-world axes and an immediately visible initial state (never open on unlabeled abstract dots or a blank canvas).
+  - Include **4 curated presets** (e.g., motivating real-world data, noisy/overlapping data, outlier/initialization trap, edge case or failure mode) and at least one view `Toggle` (e.g., showing residuals, Voronoi regions, loss contours, or decision boundaries).
+  - If your topic also benefits from a **3D Three.js figure** (`src/components/figures/three/ThreeCanvas.tsx`), always keep a clear **2D D3 figure** first so first-time readers build intuition before orbiting 3D geometry.
 
 ---
 
